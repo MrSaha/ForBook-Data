@@ -1391,6 +1391,9 @@ function stopTimer(id){openAnswers.delete(id);if(!openTimers[id])return;const st
  saveMarks()}
 function stopAllTimers(){Object.keys(openTimers).forEach(stopTimer);openAnswers.clear()}
 function startTimer(id){if((S.time[id]||0)>=MAX_READ_SEC)return;if(!openTimers[id])openTimers[id]=Date.now();openAnswers.add(id)}
+/* সর্বোচ্চ ৩টি প্রশ্নের টাইমার একসাথে চলবে; ৪র্থ খুললে সবচেয়ে পুরনোটির টাইমার ফ্রিজ হবে (উত্তর খোলাই থাকবে) */
+var MAX_RUNNING_TIMERS=3;
+function limitRunningTimers(keepId){var ids=Object.keys(openTimers);while(ids.length>MAX_RUNNING_TIMERS){var oldest=null;ids.forEach(function(k){if(k===keepId)return;if(oldest===null||openTimers[k]<openTimers[oldest])oldest=k});if(oldest===null)break;stopTimer(oldest);openAnswers.add(oldest);ids=Object.keys(openTimers)}}
 function isAutoRev(id,avg){const t=+(S.time&&S.time[id]||0);if(!t)return false;if(avg===undefined)avg=avgReadTime();return t>=MAX_READ_SEC||(avg>0&&t>avg*1.6)}
 function isRev(id,avg){return !!S.rev[id]||(isAutoRev(id,avg)&&!(S.dis&&S.dis[id]))}
 function avgReadTime(){const vals=Object.values(S.time||{}).filter(v=>v>0);if(!vals.length)return 0;return vals.reduce((a,b)=>a+b,0)/vals.length}
@@ -1575,7 +1578,7 @@ function render(){const t=(typeof I18N!=='undefined'&&I18N[LANG])||{roleA:'অ�
 }
 function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,y=window.scrollY;
  if(a==='share'){shareOpen('w',id);return}
- if(a==='show'){const d=b.nextElementSibling;const opening=d.hidden;d.hidden=!d.hidden;if(opening){openAnswers.add(id);startTimer(id)}else{stopTimer(id);openAnswers.delete(id)}return}
+ if(a==='show'){const d=b.nextElementSibling;const opening=d.hidden;d.hidden=!d.hidden;if(opening){openAnswers.add(id);startTimer(id);limitRunningTimers(id)}else{stopTimer(id);openAnswers.delete(id)}return}
  if(a==='filterslow'){stopAllTimers();openAnswers.clear();$('st').value='slow';$('s').value='';limit=100;document.body.classList.remove('menu');render();window.scrollTo(0,0);return}
  if(a==='resettimer'){
   delete openTimers[id];
