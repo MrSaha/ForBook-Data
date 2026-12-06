@@ -18,6 +18,7 @@
         "**BCNF:** প্রতিটি determinant একটি candidate key; **4NF** Multi-valued dependency দূর করে"
       ],
       "tip": "১ → Atomic, ২ → Partial নয়, ৩ → Transitive নয়। সংখ্যা বাড়লে শর্তও বাড়ে।",
+      "blurt": true,
       "questionCount": 11,
       "quickCheck": {
         "mcqId": "pdf11-20-136",
@@ -48,6 +49,7 @@
         "**Durability:** Commit-এর পর ডাটা স্থায়ীভাবে সংরক্ষিত থাকে"
       ],
       "tip": "ব্যাংকে টাকা ট্রান্সফার: কাটা হলে জমাও হবে (Atomicity), নয়তো কিছুই না।",
+      "blurt": true,
       "questionCount": 16,
       "quickCheck": {
         "mcqId": "pdf11-20-155",
@@ -78,6 +80,7 @@
         "**FULL JOIN:** দুই পাশের সব রো; **SELF JOIN:** টেবিলকে নিজের সাথেই জোড়া"
       ],
       "tip": "ভেন ডায়াগ্রাম আঁকুন: INNER = দুই বৃত্তের মাঝের অংশ।",
+      "blurt": true,
       "questionCount": 11,
       "quickCheck": {
         "mcqId": "ln-192",
@@ -108,6 +111,7 @@
         "**Physical:** bit-এর বৈদ্যুতিক/আলোর সংকেত, Hub ও cable"
       ],
       "tip": "All People Seem To Need Data Processing = Application থেকে Physical।",
+      "blurt": true,
       "questionCount": 31,
       "quickCheck": {
         "mcqId": "ln-16",
@@ -138,6 +142,7 @@
         "**ব্যবহার:** TCP → Web, Email, File; UDP → Streaming, VoIP, DNS"
       ],
       "tip": "TCP = রেজিস্টার্ড ডাক, UDP = পোস্টকার্ড।",
+      "blurt": true,
       "questionCount": 36,
       "quickCheck": {
         "mcqId": "pdf244-networkmcq-046",
@@ -168,6 +173,7 @@
         "Network ও Broadcast address কোনো host-কে দেওয়া যায় না"
       ],
       "tip": "/n যত বড়, subnet তত ছোট, host তত কম।",
+      "blurt": true,
       "questionCount": 82,
       "quickCheck": {
         "mcqId": "ln-328",
@@ -198,6 +204,7 @@
         "**DNS Cache Poisoning:** ভুয়া record ঢুকিয়ে ইউজারকে ক্ষতিকর সাইটে পাঠানো"
       ],
       "tip": "নাম মনে রাখা সহজ, নম্বর নয়। সেই কাজটাই DNS করে।",
+      "blurt": true,
       "questionCount": 24,
       "quickCheck": {
         "mcqId": "pdf21-30-233",
@@ -228,6 +235,7 @@
         "Prevention-এ সবচেয়ে সহজে ভাঙা যায় **Circular Wait**"
       ],
       "tip": "চার শর্তের যেকোনো একটি ভাঙলেই Deadlock আর হয় না।",
+      "blurt": true,
       "questionCount": 31,
       "quickCheck": {
         "mcqId": "pdf181-os-036",
@@ -258,6 +266,7 @@
         "Replacement: **FIFO, LRU, Optimal**"
       ],
       "tip": "Virtual memory বাস্তবে থাকে Secondary storage-এ।",
+      "blurt": true,
       "questionCount": 36,
       "quickCheck": {
         "mcqId": "pdf-370",
@@ -288,6 +297,7 @@
         "Process পরস্পর আলাদা, তাই একটি crash করলে অন্যটি সাধারণত নিরাপদ"
       ],
       "tip": "Process = বাড়ি, Thread = বাড়ির সদস্য।",
+      "blurt": true,
       "questionCount": 16,
       "quickCheck": {
         "mcqId": "pdf-689",
