@@ -1229,11 +1229,12 @@ h1 #appName{min-width:0}
 .mcq-toolbar{flex-wrap:nowrap!important;gap:6px!important}
 .mcq-toolbar select{min-width:0!important;font-size:13px;text-overflow:ellipsis}
 .dchip{display:inline-block;margin:2px 3px 0 0;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600}
-.amod{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}
+.amod{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}
 .amod .box{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:var(--shadow-lg)}
 .amod .box p{margin:0 0 14px;line-height:1.6;font-weight:600}
 .amod .box .bar{display:flex;gap:8px}
 .amod .box .bar button{flex:1}
+.bar.rembtns{flex-wrap:nowrap;gap:6px}.bar.rembtns button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shmod{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}
 .shmod .box{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:18px;padding:14px;width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
 .shmod .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
@@ -1295,7 +1296,7 @@ h1 #appName{min-width:0}
 <div id="remDaily" style="margin:6px 0"></div>
 <div class="bar" style="align-items:center;justify-content:flex-end;margin:5px 0"><label for="remOrder" class="meta" style="margin:0">ক্রম:</label><select id="remOrder" aria-label="পড়ার লগ সাজানোর ক্রম" style="width:auto;min-width:145px;padding:5px 8px;font-size:12px"><option value="asc">প্রথম → শেষ</option><option value="desc" selected>শেষ → প্রথম</option></select></div>
 <div id="remLogs" style="max-height:260px;overflow:auto;font-size:13px"></div>
-<div class="bar" style="margin-top:10px"><button type="button" class="o" id="resetStudyTime">⏱ সময় রিসেট</button><button type="button" class="o dg" id="resetRemLogs">🗑 লগ রিসেট</button><button type="button" class="o" id="binOpenBtn">♻️ রিসাইকেল বিন</button></div>
+<div class="bar rembtns" style="margin-top:10px"><button type="button" class="o" id="resetStudyTime">⏱ সময় মুছুন</button><button type="button" class="o dg" id="resetRemLogs">🗑 লগ মুছুন</button><button type="button" class="o" id="binOpenBtn">♻️ রিসাইকেল বিন</button></div>
 <div class="meta">ডিভাইসের স্থানীয় সময় ব্যবহার হবে। প্রতিদিন রাত ১২টায় লগ স্বয়ংক্রিয়ভাবে নতুন হবে।</div>
 </section>
 <section id="dtd" class="help-panel" style="margin-top:10px">
@@ -2196,7 +2197,7 @@ const HELP = {
 <li>সাইডবারের এই অংশে ওপরে <b>ডেইলি প্রগ্রেস (অধ্যায় অনুযায়ী)</b>: আজ কোন অধ্যায়ের কতগুলো প্রশ্ন পড়েছেন তার বার।</li>
 <li>নিচে লগ: কোন প্রশ্ন কখন থেকে কখন, কত সময়। <b>ক্রম</b> বদলে “প্রথম → শেষ” বা “শেষ → প্রথম” করা যায়; পছন্দ মনে থাকে।</li>
 <li>রাত ১২টার পর এটি নিজে রিসেট হয়ে যায়, এবং আগের দিনের পড়া প্রশ্নগুলো আগে Day to day-তে চলে যায়।</li>
-<li><b>⏱ সময় রিসেট</b> — সব প্রশ্নের জমা সময় মুছে। <b>🗑 লগ রিসেট</b> — শুধু আজকের লগ ও ডেইলি বার মুছে। দুটোতেই অ্যাপের ভেতরেই একটি কনফার্ম উইন্ডো আসে: <b>বাতিল</b> বা <b>মুছুন</b> চাপুন (বাইরে ট্যাপ বা Esc দিলে বাতিল)।</li>
+<li><b>⏱ সময় মুছুন</b> — সব প্রশ্নের জমা সময় মুছে। <b>🗑 লগ মুছুন</b> — শুধু আজকের লগ ও ডেইলি বার মুছে। দুটোতেই অ্যাপের ভেতরেই একটি কনফার্ম উইন্ডো আসে: <b>বাতিল</b> বা <b>মুছুন</b> চাপুন (বাইরে ট্যাপ বা Esc দিলে বাতিল)।</li>
 <li>ডিভাইসের স্থানীয় সময় ধরা হয়।</li>
 </ul>
 <h3>📅 Day to day progress — গত ৭ দিন</h3>
