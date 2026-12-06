@@ -1295,7 +1295,7 @@ h1 #appName{min-width:0}
 <div id="remDaily" style="margin:6px 0"></div>
 <div class="bar" style="align-items:center;justify-content:flex-end;margin:5px 0"><label for="remOrder" class="meta" style="margin:0">ক্রম:</label><select id="remOrder" aria-label="পড়ার লগ সাজানোর ক্রম" style="width:auto;min-width:145px;padding:5px 8px;font-size:12px"><option value="asc">প্রথম → শেষ</option><option value="desc" selected>শেষ → প্রথম</option></select></div>
 <div id="remLogs" style="max-height:260px;overflow:auto;font-size:13px"></div>
-<div class="bar" style="margin-top:10px"><button type="button" class="o" id="resetStudyTime">⏱ সময় রিসেট</button><button type="button" class="o dg" id="resetRemLogs">🗑 লগ রিসেট</button></div>
+<div class="bar" style="margin-top:10px"><button type="button" class="o" id="resetStudyTime">⏱ সময় রিসেট</button><button type="button" class="o dg" id="resetRemLogs">🗑 লগ রিসেট</button><button type="button" class="o" id="binOpenBtn">♻️ রিসাইকেল বিন</button></div>
 <div class="meta">ডিভাইসের স্থানীয় সময় ব্যবহার হবে। প্রতিদিন রাত ১২টায় লগ স্বয়ংক্রিয়ভাবে নতুন হবে।</div>
 </section>
 <section id="dtd" class="help-panel" style="margin-top:10px">
@@ -1303,6 +1303,7 @@ h1 #appName{min-width:0}
 <div class="meta" id="dtdSummary"></div>
 <div id="dtdBody" style="max-height:320px;overflow:auto;font-size:13px"></div>
 <button type="button" class="o" id="rpOpenBtn" style="width:100%;margin-top:10px">📄 প্রগ্রেস রিপোর্ট ডাউনলোড (PDF / ছবি)</button>
+<button type="button" class="o" id="dlOpenBtn" style="width:100%;margin-top:6px">📥 ডাউনলোডস</button>
 </section>
 <div id="admin" class="ad-box" hidden><h3>অ্যাডমিন প্যানেল</h3>
 <details><summary><b>✍️ Written — নতুন প্রশ্ন ও উত্তর যোগ করুন</b></summary><div style="margin-top:8px">
@@ -1485,7 +1486,7 @@ function init(){const o=chapters().map(([n,t])=>'<option value="'+n+'">'+n+'. '+
  $('addBtn').onclick=addQ;$('exp').onclick=expJ;$('imp').onclick=()=>$('file').click();$('file').onchange=impJ;
  $('pw').onclick=()=>{const b=$('pwb');b.hidden=!b.hidden;$('pwm').textContent='';if(b.hidden)blurK();else $('npw').focus()};
  $('pws').onclick=savePw;$('npw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();savePw()}};
- $('rst').onclick=()=>{if(confirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন মুছে ফেলবেন?')){try{localStorage.removeItem('itqa_db')}catch(e){}location.reload()}};
+ $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন মুছে ফেলবেন?','মুছুন',()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup')}catch(e){}location.reload()});
  $('list').onclick=onAct;applyTheme();applyLang();applyFont();render()}
 const uLab=x=>(x.a?'✓ ':'○ ')+x.ch+'.'+(String(x.id).split('-')[1]||'')+' '+(x.q.length>70?x.q.slice(0,70)+'…':x.q);
 function uList(){const v=+$('uch').value,e=$('uemp').checked,prev=$('uq').value,items=DB.filter(x=>keyW(x)===($('usrc')?$('usrc').value:'py')&&(!v||x.ch===v)&&(!e||!x.a));
@@ -1623,6 +1624,7 @@ function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;cons
   delete openTimers[id];
   openAnswers.delete(id);
   S.time=S.time||{};
+  try{window.BIN&&BIN.addTime1(id)}catch(e){}
   delete S.time[id];
   if(S.lastRead)delete S.lastRead[id];
   saveMarks();
@@ -1638,7 +1640,7 @@ function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;cons
  else if(a==='edit'){stopTimer(id);openAnswers.delete(id);edit=id}
  else if(a==='cancel')edit=null;
  else if(a==='save'){const x=DB.find(i=>i.id===id);if(x){x.q=$('eq').value.trim()||x.q;x.a=clean($('ea').value.trim());x.d=+$('ed').value;x.tags=tags($('et').value);if($('eex'))x.exam=examList({exam:$('eex').value});saveDB()}edit=null}
- else if(a==='del'){if(confirm('প্রশ্নটি মুছে ফেলবেন?')){stopTimer(id);openAnswers.delete(id);DB=DB.filter(i=>i.id!==id);saveDB()}}
+ else if(a==='del'){appConfirm('প্রশ্নটি মুছে ফেলবেন?','মুছুন',()=>{stopTimer(id);openAnswers.delete(id);DB=DB.filter(i=>i.id!==id);saveDB()})}
  render();window.scrollTo(0,y)}
 
 
@@ -2099,9 +2101,14 @@ const HELP = {
 <li>মোট ও অধ্যায়ভিত্তিক অগ্রগতি বার</li>
 <li><b>🕰 Reminisce</b> — ডেইলি প্রগ্রেস (অধ্যায় অনুযায়ী) ও আজকের লগ</li>
 <li><b>📅 Day to day progress</b> — গত ৭ দিনের কোন দিন কোন প্রশ্ন পড়েছেন</li>
-<li>লগ/সময় মুছতে অ্যাপের ভেতরের কনফার্ম উইন্ডো</li>
+<li>মুছা/রিসেটের আগে অ্যাপের ভেতরের কনফার্ম উইন্ডো (ফিল্টার রিসেট, সময় মুছুন, লগ, ফ্ল্যাশকার্ড অগ্রগতি, প্রশ্ন মোছা)</li>
 <li><b>🎨 থিম</b> (১১টি), <b>🌐 ভাষা</b>, <b>🔤 ফন্ট</b> (১০টি), <b>🔢 সাইজ</b> (১–৫) — এক লাইনে আইকন দিয়ে</li>
 <li>অ্যাডমিন: Written ও MCQ — দুটোতেই নতুন যোগ ও পুরাতন আপডেট, MCQ-তে ব্যাখ্যা যোগ/আপডেট ও কার্ডেই ✎ সম্পাদনা, JSON এক্সপোর্ট/ইমপোর্ট, পাসকোড</li>
+<li><b>🎯 Self Assessment</b> — সময়বাঁধা MCQ পরীক্ষা, লাইফ টোকেন ও রিপোর্ট</li>
+<li><b>📚 সিলেবাস</b> — নিজের সিলেবাস যোগ করে টপিক ধরে টিক দেওয়া</li>
+<li><b>🃏 ফ্ল্যাশকার্ড</b> ও <b>🧠 ব্লারটিং</b> — গুরুত্বপূর্ণ টার্মিনোলজি মুখস্থ ও যাচাই</li>
+<li><b>📄 প্রগ্রেস রিপোর্ট</b> — গত ১–৭ দিনের পড়ার রিপোর্ট PDF / ছবিতে</li>
+<li><b>⬅ ব্যাক বাটন</b> ও অ্যাপ বন্ধের নিশ্চিতকরণ</li>
 <li>ডেটা কোথায় থাকে</li>
 </ol>
 <p>নিচে একটি একটি করে বিস্তারিত দেওয়া হলো।</p>
@@ -2122,10 +2129,10 @@ const HELP = {
 <ul>
 <li>খুলতে <b>☰</b> বোতাম চাপুন, বা স্ক্রিনের বাঁ প্রান্ত থেকে ডানে সোয়াইপ করুন।</li>
 <li>বন্ধ করতে বাইরে ট্যাপ, <b>✕</b>, বামে সোয়াইপ বা কীবোর্ডে <b>Esc</b>। সার্চ বক্সে <b>Enter</b> দিলেও মেনু বন্ধ হয়ে ফল দেখায়।</li>
-<li>সাইডবারে আছে: থিম/ভাষা/ফন্ট/সাইজ, অ্যাডমিন লগইন, সার্চ, দুর্বল টপিক, তিন আইকন বাটন, Reminisce লগ।</li>
+<li>সাইডবারে আছে: থিম/ভাষা/ফন্ট/সাইজ, অ্যাডমিন লগইন, সার্চ, দুর্বল টপিক, তিন আইকন বাটন, <b>📝 MCQ প্র্যাকটিস</b>, <b>🎯 Self Assessment</b>, <b>📚 সিলেবাস</b>, <b>🃏 ফ্ল্যাশকার্ড</b>, Reminisce লগ, Day to day ও <b>📄 প্রগ্রেস রিপোর্ট</b> বাটন।</li>
 <li><b>তিন আইকন বাটন</b> (সার্চ বক্সের নিচে এক লাইনে) — প্রতিটি আইকনের নিচে ছোট লেখা আছে, যাতে আইকন না চিনলেও কাজ বোঝা যায়:
 <ul>
-<li><b>রিসেট</b> (ফিল্টার আইকন) — বর্তমান পার্টের সব ফিল্টার ফাঁকা করে।</li>
+<li><b>রিসেট</b> (ফিল্টার আইকন) — বর্তমান পার্টের সব ফিল্টার ফাঁকা করে (নিশ্চিত করতে বলবে)।</li>
 <li><b>সময় মুছুন</b> (ঘড়ি আইকন) — সব প্রশ্নের জমা পড়ার সময় একসাথে মুছে (নিশ্চিত করতে বলবে)।</li>
 <li><b>গাইড</b> (প্রশ্নচিহ্ন আইকন) — এই অ্যাপ গাইড খোলে।</li>
 </ul></li>
@@ -2176,7 +2183,7 @@ const HELP = {
 <li>MCQ-তেও তিনটি: <b>অধ্যায়</b>, <b>লেভেল</b>, <b>স্ট্যাটাস</b> (সম্পন্ন / বাকি / স্টার)।</li>
 <li>Previous Year-এ যা বেছেছেন Custom Made-এ তা মেশে না; ট্যাব বদলালে ঐ ট্যাবের নিজের পছন্দ ফিরে আসে।</li>
 <li>সাইডবারের সার্চ বক্সে কিওয়ার্ড লিখলে প্রশ্ন, ট্যাগ ও উত্তরে খোঁজে। শুধু ট্যাগ খুঁজতে <b>#ট্যাগ</b> লিখুন। কার্ডের ট্যাগে ট্যাপ করলেও ফিল্টার হয়।</li>
-<li>সাইডবারের <b>রিসেট</b> (ফিল্টার আইকন) বাটন বর্তমান পার্টের সব ফিল্টার ফাঁকা করে।</li>
+<li>সাইডবারের <b>রিসেট</b> (ফিল্টার আইকন) বাটন বর্তমান পার্টের সব ফিল্টার ফাঁকা করে; আগে অ্যাপের ভেতরের কনফার্ম উইন্ডো আসে।</li>
 </ul>
 <h3>অগ্রগতি বার</h3>
 <ul>
@@ -2229,9 +2236,44 @@ const HELP = {
 <li><b>JSON এক্সপোর্ট / ইমপোর্ট</b> (প্রশ্ন ও MCQ সহ), <b>পাসকোড বদলান</b>, <b>লোকাল পরিবর্তন মুছুন</b>।</li>
 <li>অ্যাডমিন পরিবর্তন শুধু এই ডিভাইস/ব্রাউজারে সেভ হয়। সবার জন্য প্রকাশ করতে এক্সপোর্ট করা questions-py.json, questions-cm.json ও mcqs.json দিয়ে সার্ভারের ফাইল বদলান।</li>
 </ul>
+<h3>🎯 Self Assessment</h3>
+<ul>
+<li>সাইডবারের <b>🎯 Self Assessment</b> বাটনে খোলে — নিজের প্রস্তুতি যাচাইয়ের সময়বাঁধা MCQ পরীক্ষা। প্রশ্ন সংখ্যা (২০–৫০), অধ্যায় ও লেভেল (সহজ / মাঝারি / কঠিন) বেছে <b>▶ পরীক্ষা শুরু করুন</b> চাপুন।</li>
+<li>পাস করলে <b>🛡 লাইফ টোকেন</b> মেলে; ফলাফল <b>📋 রিপোর্ট</b> ট্যাবে ৩০ দিন থাকে। মার্ক, সময় ও টোকেনের পূর্ণ নিয়ম এই গাইডের একদম নিচের <b>Self Assessment</b> অংশে আছে।</li>
+</ul>
+<h3>📚 সিলেবাস</h3>
+<ul>
+<li>সাইডবারের <b>📚 সিলেবাস</b> বাটনে খোলে। প্রথমবার ফাঁকা থাকে; <b>✎ এডিট</b> চেপে সিলেবাসের নাম, ছোট বর্ণনা ও সিলেবাস লিখুন বা পেস্ট করে <b>💾 সেভ করুন</b>।</li>
+<li>লেখার নিয়ম: অধ্যায়ের নাম আলাদা লাইনে (শুরুতে <b>#</b> বা “অধ্যায় ১: …”), তার নিচে প্রতি লাইনে একটি টপিক। কমা (,) দিয়ে লিখলে টপিকগুলো ছোট ট্যাগ আকারে সাজে।</li>
+<li>লেখা থেকে অধ্যায়ভিত্তিক কার্ড তৈরি হয়। প্রতিটি টপিকে <b>টিক</b> দিয়ে সম্পন্ন মার্ক করুন। উপরে অধ্যায়, টপিক ও সম্পন্নের সংখ্যা এবং শতকরা রিং দেখায়; প্রতিটি কার্ডে ছোট প্রগ্রেস বার থাকে।</li>
+<li><b>🔍 টপিক খুঁজুন</b> বক্সে সার্চ করুন; <b>↕ সব</b> বাটনে সব কার্ড একসাথে খোলা/বন্ধ হয়। বন্ধ করতে <b>✕ বন্ধ</b>, Esc বা ব্যাক।</li>
+<li>সিলেবাস ও টিক এই ডিভাইসের localStorage-এ থাকে।</li>
+</ul>
+<h3>🃏 ফ্ল্যাশকার্ড ও 🧠 ব্লারটিং</h3>
+<ul>
+<li>সাইডবারের <b>🃏 ফ্ল্যাশকার্ড</b> বাটনে (পাশে কার্ডের সংখ্যা) গুরুত্বপূর্ণ টার্মিনোলজির কার্ড খোলে। কার্ডের সামনে টার্ম, ক্যাটাগরি ও (থাকলে) প্রশ্নব্যাংকে কতটি প্রশ্নে এসেছে তা দেখায়।</li>
+<li>কার্ডে ট্যাপ করলে উল্টে সংজ্ঞা, পয়েন্ট, <b>💡 মনে রাখার কৌশল</b> ও <b>⚡ দ্রুত যাচাই</b> (ছোট MCQ) দেখায়; কার্ডের ফাঁকা জায়গায় ট্যাপ করলে আবার সামনে ফেরে।</li>
+<li><b>‹ ›</b> দিয়ে আগের/পরের কার্ড (কীবোর্ডে <b>← →</b>), উল্টাতে <b>Space</b>, বন্ধ করতে <b>Esc</b>।</li>
+<li><b>✓ জানি</b> বা <b>↻ আবার দেখব</b> মার্ক করুন। উপরের চিপ (<b>সব / আবার দেখব / জানি</b>) দিয়ে ছেঁকে নিন; উপরে প্রগ্রেস বার ও “আয়ত্তে” সংখ্যা দেখায়।</li>
+<li><b>🔀 এলোমেলো করুন</b> কার্ডের ক্রম বদলায়। <b>🗑️ অগ্রগতি মুছুন</b> চাপলে কনফার্ম উইন্ডো আসে; নিশ্চিত করলে মার্কগুলো মুছে যায়।</li>
+<li><b>🧠 ব্লারটিং</b> মোড (উপরের মোড বাটনে): টপিক দেখে বই না দেখে নিজে মনে করে লিখুন → <b>👁 Key Points দেখুন</b> (Ctrl+Enter-ও চলে) → যে পয়েন্টগুলো মনে ছিল সেগুলোতে টিক দিন। স্কোর দেখায়; <b>✍️ আবার লিখুন</b> বা <b>পরের টপিক ›</b> চাপুন। এটি শুধু নির্বাচিত কিছু টপিকে চালু। এই মোডে চিপগুলো <b>সব / অসম্পূর্ণ / সম্পূর্ণ</b>।</li>
+<li>অগ্রগতি এই ডিভাইসের localStorage-এ থাকে।</li>
+</ul>
+<h3>📄 প্রগ্রেস রিপোর্ট (PDF / ছবি)</h3>
+<ul>
+<li>সাইডবারে <b>📅 Day to day progress</b>-এর নিচে <b>📄 প্রগ্রেস রিপোর্ট ডাউনলোড (PDF / ছবি)</b> বাটন আছে।</li>
+<li>উইন্ডোতে কত দিনের রিপোর্ট চাই তা বেছে নিন (আজ থেকে শুরু করে ১ থেকে ৭ দিন); নিচে পড়া প্রশ্ন, সেশন ও মোট সময়ের সারাংশ দেখায়। <b>রিপোর্ট তৈরি করুন</b> চাপলে প্রিভিউ আসে।</li>
+<li>রিপোর্টে প্রতিদিনের অধ্যায়ভিত্তিক পড়া, শুরু–শেষ ও সময়, এবং স্টার / রিভিশন / দুর্বল অবস্থা থাকে। শুধু <b>Written</b> প্রশ্ন ধরা হয়; স্টার, রিভিশন ও দুর্বল অবস্থা রিপোর্ট তৈরির সময়কার।</li>
+<li>তৈরির পর <b>PDF</b> ও <b>ছবি</b> বোতামে শেয়ার বা সেভ করা যায় (ফোনে শেয়ার মেনু, কম্পিউটারে ডাউনলোড); <b>ছবি দেখুন</b> চেপে ছবি দেখাও যায়। রিপোর্ট একাধিক পাতার হতে পারে।</li>
+</ul>
+<h3>⬅ ব্যাক বাটন ও অ্যাপ বন্ধ</h3>
+<ul>
+<li>ব্যাক চাপলে আগে সবচেয়ে উপরের খোলা অংশ বন্ধ হয়: কনফার্ম/শেয়ার উইন্ডো, সাইডবার, Self Assessment, সিলেবাস, ফ্ল্যাশকার্ড; MCQ মোডে থাকলে Written-এ ফেরে।</li>
+<li>হোমে থাকা অবস্থায় ব্যাক চাপলে “⚠️ সতর্কতা: আপনি কি অ্যাপটি বন্ধ করতে চান?” উইন্ডো আসে। <b>না, থাকব</b> চাপলে অ্যাপেই থাকবেন; <b>হ্যাঁ, বন্ধ করুন</b> চাপলে তবেই বের হবে।</li>
+</ul>
 <h3>ডেটা কোথায় থাকে?</h3>
 <ul>
-<li>পড়া, স্টার, রিভিশন, সময়, MCQ-র অবস্থা, Reminisce লগ ও সব সেটিং <b>এই ডিভাইসের ব্রাউজার localStorage</b>-এ সেভ হয়। অন্য ফোন বা ব্রাউজারে যাবে না।</li>
+<li>পড়া, স্টার, রিভিশন, সময়, MCQ-র অবস্থা, Reminisce লগ, সিলেবাস ও টিক, ফ্ল্যাশকার্ড/ব্লারটিং অগ্রগতি, Self Assessment-এর টোকেন ও রিপোর্ট এবং সব সেটিং <b>এই ডিভাইসের ব্রাউজার localStorage</b>-এ সেভ হয়। অন্য ফোন বা ব্রাউজারে যাবে না।</li>
 </ul>
 <h3>সাধারণ সমস্যা</h3>
 <ul>
@@ -2259,9 +2301,14 @@ const HELP = {
 <li>Overall &amp; per-chapter progress bars</li>
 <li><b>🕰 Reminisce</b> — daily progress (by chapter) &amp; today’s log</li>
 <li><b>📅 Day to day progress</b> — what you read on each of the last 7 days</li>
-<li>In-app confirm window for removing logs/times</li>
+<li>In-app confirm window before deleting/resetting (reset filters, clear time, logs, flashcard progress, deleting a question)</li>
 <li><b>🎨 Theme</b> (11), <b>🌐 Language</b>, <b>🔤 Font</b> (10), <b>🔢 Size</b> (1–5) — one icon row</li>
 <li>Admin: Written and MCQ both — add new &amp; update old, MCQ explanation add/update and in-card ✎ edit, JSON export/import, passcode</li>
+<li><b>🎯 Self Assessment</b> — timed MCQ exam, Life Tokens and reports</li>
+<li><b>📚 Syllabus</b> — add your syllabus and tick off topics</li>
+<li><b>🃏 Flashcards</b> and <b>🧠 Blurting</b> — memorise and self-check key terminology</li>
+<li><b>📄 Progress report</b> — last 1–7 days of reading as PDF / image</li>
+<li><b>⬅ Back button</b> and the exit confirmation</li>
 <li>Where data is stored</li>
 </ol>
 <p>Each one is explained in detail below.</p>
@@ -2282,10 +2329,10 @@ const HELP = {
 <ul>
 <li>Open with the <b>☰</b> button or by swiping right from the left screen edge.</li>
 <li>Close by tapping outside, <b>✕</b>, swiping left or pressing <b>Esc</b>. Pressing <b>Enter</b> in the search box also closes it and shows results.</li>
-<li>It holds: theme/language/font/size, admin login, search, weak topics, three icon buttons and the Reminisce log.</li>
+<li>It holds: theme/language/font/size, admin login, search, weak topics, three icon buttons, <b>📝 MCQ practice</b>, <b>🎯 Self Assessment</b>, <b>📚 Syllabus</b>, <b>🃏 Flashcards</b>, the Reminisce log, Day to day and the <b>📄 Progress report</b> button.</li>
 <li><b>Three icon buttons</b> (one row below the search box) — each icon has a small text label so the purpose is clear even if you do not recognise the icon:
 <ul>
-<li><b>Reset</b> (filter icon) — clears all filters of the current part.</li>
+<li><b>Reset</b> (filter icon) — clears all filters of the current part (asks to confirm).</li>
 <li><b>Clear time</b> (clock icon) — removes every stored reading time at once (asks to confirm).</li>
 <li><b>Guide</b> (question-mark icon) — opens this app guide.</li>
 </ul></li>
@@ -2336,7 +2383,7 @@ const HELP = {
 <li>MCQ has three too: <b>Chapter</b>, <b>Level</b>, <b>Status</b> (done / pending / starred).</li>
 <li>What you pick in Previous Year never mixes with Custom Made; switching tabs restores that tab’s own choices.</li>
 <li>The sidebar search looks through questions, tags and answers. Type <b>#tag</b> to search tags only; tapping a tag on a card also filters.</li>
-<li>The sidebar <b>Reset</b> (filter icon) button clears all filters of the current part.</li>
+<li>The sidebar <b>Reset</b> (filter icon) button clears all filters of the current part; an in-app confirm window opens first.</li>
 </ul>
 <h3>Progress bars</h3>
 <ul>
@@ -2389,9 +2436,44 @@ const HELP = {
 <li><b>JSON export / import</b> (questions and MCQs), <b>Change passcode</b>, <b>Clear local changes</b>.</li>
 <li>Admin changes are saved only on this device/browser. To publish for everyone, replace the server’s questions-py.json, questions-cm.json and mcqs.json with the exported files.</li>
 </ul>
+<h3>🎯 Self Assessment</h3>
+<ul>
+<li>Open it from the <b>🎯 Self Assessment</b> button in the sidebar — a timed MCQ exam to check your preparation. Choose the number of questions (20–50), the chapters and a level (Easy / Medium / Hard), then press <b>▶ Start exam</b>.</li>
+<li>Passing earns a <b>🛡 Life Token</b>; results stay in the <b>📋 Reports</b> tab for 30 days. The full rules for marks, time and tokens are in the <b>Self Assessment</b> part at the very bottom of this guide.</li>
+</ul>
+<h3>📚 Syllabus</h3>
+<ul>
+<li>Open it with the <b>📚 Syllabus</b> button in the sidebar. It starts empty; press <b>✎ Edit</b>, type or paste a title, a short description and the syllabus, then <b>💾 Save</b>.</li>
+<li>How to write it: put each chapter name on its own line (start it with <b>#</b> or write “Chapter 1: …”), then one topic per line below it. Topics separated by commas are shown as small tags.</li>
+<li>Your text turns into one card per chapter. Tick a topic when it is done. The top shows chapters, topics, done count and a percentage ring; every card has its own small progress bar.</li>
+<li>Use the <b>🔍 search</b> box to find a topic and <b>↕ All</b> to open/close every card at once. Close with <b>✕</b>, Esc or Back.</li>
+<li>The syllabus and your ticks are stored in this device’s localStorage.</li>
+</ul>
+<h3>🃏 Flashcards &amp; 🧠 Blurting</h3>
+<ul>
+<li>The <b>🃏 Flashcards</b> button in the sidebar (with the card count beside it) opens key-terminology cards. The front shows the term, its category and, where available, how many question-bank questions it appeared in.</li>
+<li>Tap a card to flip it: definition, key points, a <b>💡 memory trick</b> and a <b>⚡ quick check</b> (a small MCQ). Tap the empty area of the card to flip back.</li>
+<li>Use <b>‹ ›</b> for the previous/next card (keyboard <b>← →</b>), <b>Space</b> to flip and <b>Esc</b> to close.</li>
+<li>Mark a card <b>✓ Know</b> or <b>↻ Review again</b>. The chips at the top (<b>All / Review again / Know</b>) filter the deck, and a progress bar shows how many you have mastered.</li>
+<li><b>🔀 Shuffle</b> changes the card order. <b>🗑️ Clear progress</b> opens a confirm window; confirming removes your marks.</li>
+<li><b>🧠 Blurting</b> mode (switch at the top): look at the topic, write what you remember without peeking → <b>👁 Show key points</b> (Ctrl+Enter also works) → tick the points you remembered. You get a score; then <b>✍️ Write again</b> or <b>Next topic ›</b>. It is switched on for selected topics only, and the chips become <b>All / Incomplete / Complete</b>.</li>
+<li>Progress is stored in this device’s localStorage.</li>
+</ul>
+<h3>📄 Progress report (PDF / image)</h3>
+<ul>
+<li>Under <b>📅 Day to day progress</b> in the sidebar there is a <b>📄 Download progress report (PDF / image)</b> button.</li>
+<li>In the window pick how many days you want (1 to 7, counting from today); a summary of questions read, sessions and total time is shown. Press the generate button to get a preview.</li>
+<li>The report lists, per day, what you read by chapter with start, end and time, plus Star / Revision / Weak status. Only <b>Written</b> questions are included, and the status reflects the moment the report is created.</li>
+<li>Afterwards use the <b>PDF</b> and <b>image</b> buttons to share or save (share sheet on phones, download on a computer); <b>View image</b> shows the picture. A report can have several pages.</li>
+</ul>
+<h3>⬅ Back button &amp; closing the app</h3>
+<ul>
+<li>Back first closes the topmost open layer: a confirm/share window, the sidebar, Self Assessment, Syllabus or Flashcards; in MCQ mode it returns to Written.</li>
+<li>Pressing Back on the home screen shows “⚠️ Warning: do you want to close the app?”. <b>No, stay</b> keeps you in the app; the app closes only if you press <b>Yes, close</b>.</li>
+</ul>
 <h3>Where is data stored?</h3>
 <ul>
-<li>Read/star/revision marks, times, MCQ progress, the Reminisce log and all settings live in this browser’s <b>localStorage</b> only. They do not sync to other phones or browsers.</li>
+<li>Read/star/revision marks, times, MCQ progress, the Reminisce log, the syllabus and its ticks, flashcard/blurting progress, Self Assessment tokens and reports, and all settings live in this browser’s <b>localStorage</b> only. They do not sync to other phones or browsers.</li>
 </ul>
 <h3>Common problems</h3>
 <ul>
@@ -2791,7 +2873,7 @@ function rpOpen(){var old=$('rpmod');if(old)old.remove();var T=rpT(),w=document.
    var base='turing-it-progress-'+localDayKey()+'-'+D.days+'d';
    $('rppdf').onclick=function(){shDeliver(rpPdf(pages),base+'.pdf','application/pdf','Turing IT Job Solution',note)};
    $('rpimg').onclick=function(){rpDeliverImgs(pages,base,note)};
-   $('rpvw').onclick=function(){rpView(urls)};
+   $('rpvw').onclick=function(){try{FS.addPages(pages,base)}catch(e){}rpView(urls)};
    $('rpact').hidden=false;note(T.pages(total)+(shWV()&&!shNative()?' · '+T.wvHint:''))
   }catch(e){note(T.err)}
   busy=false;if($('rpgen')){$('rpgen').disabled=false;$('rpdays').disabled=false}}}
@@ -2835,14 +2917,14 @@ var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();fillMcqCh
 loadRem();renderRem();$('remOrder')&&($('remOrder').onchange=e=>{REM_ORDER=e.target.value==='asc'?'asc':'desc';try{localStorage.setItem('itqa_rem_order',REM_ORDER)}catch(err){}renderRem()});
 load();
 (function(){const B=document.body,open=()=>B.classList.add('menu'),close=()=>B.classList.remove('menu');
-$('rf').onclick=()=>{$('ch').value='0';$('df').value='-1';$('st').value='all';$('s').value='';limit=100;render();window.scrollTo(0,0)};
-(function(){const ct=$('cleartimes');if(!ct)return;ct.onclick=function(){if(!confirm(LANG==='en'?'Delete all reading times from local storage?':'সব প্রশ্নের পড়ার সময় মুছে ফেলবেন? localStorage থেকে ডিলিট হবে।'))return;
+$('rf').onclick=()=>appConfirm(LANG==='en'?'Reset all filters?':'সব ফিল্টার রিসেট করবেন?',LANG==='en'?'Reset':'রিসেট',()=>{$('ch').value='0';$('df').value='-1';$('st').value='all';$('s').value='';limit=100;render();window.scrollTo(0,0)});
+(function(){const ct=$('cleartimes');if(!ct)return;ct.onclick=function(){appConfirm(LANG==='en'?'Delete all reading times from local storage?':'সব প্রশ্নের পড়ার সময় মুছে ফেলবেন? localStorage থেকে ডিলিট হবে।',LANG==='en'?'Clear':'মুছুন',function(){
   Object.keys(openTimers).forEach(function(k){delete openTimers[k]});
   openAnswers.clear();
   S.time={};S.lastRead={};
   saveMarks();
   render();
-};})();
+})};})();
 $('helpBtn')&&($('helpBtn').onclick=()=>showHelp(true));
 $('helpClose')&&($('helpClose').onclick=()=>showHelp(false));
 $('mcqBtn')&&($('mcqBtn').onclick=()=>setMode('mcq'));
@@ -3031,7 +3113,7 @@ function nrReportOpen(){var old=$('nrmod');if(old)old.remove();
    var base='turing-it-next-read-'+localDayKey();
    $('nrpdfb').onclick=function(){shDeliver(rpPdf(pages),base+'.pdf','application/pdf','Turing IT Job Solution',note)};
    $('nrimgb').onclick=function(){rpDeliverImgs(pages,base,note)};
-   $('nrvw').onclick=function(){rpView(urls)};
+   $('nrvw').onclick=function(){try{FS.addPages(pages,base)}catch(e){}rpView(urls)};
    $('nract').hidden=false;note(RT.pages(total)+(shWV()&&!shNative()?' · '+RT.wvHint:''))
   }catch(e){note(RT.err)}
   busy=false;if($('nrgen')){$('nrgen').disabled=false;$('nrscope').disabled=false}}}
@@ -3040,6 +3122,116 @@ nrLoad();nrLabels();nrUi();
 var _nrIn=init;init=function(){nrLoad();nrSyncOpt();_nrIn.apply(this,arguments);nrLabels();nrUi()};
 var _nrAl=applyLang;applyLang=function(){_nrAl.apply(this,arguments);nrLabels();nrUi()};
 })();
+</script><style id="fsStyle">
+.shmod .fslist{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;min-height:80px;max-height:55vh;border:1px solid var(--border);border-radius:12px;padding:2px 10px;margin-top:8px}
+.fsrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}.fsrow:last-child{border-bottom:0}
+.fsi{font-size:22px;flex:none}.fsm{flex:1;min-width:0;font-size:13px;word-break:break-word}.fsm b{font-weight:600}
+.shmod button.dg,.shmod button.o.dg{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fsa{display:flex;gap:6px;flex:none}.fsa .fsb{padding:6px 10px;min-width:0;font-size:14px}
+</style>
+<script id="fsScript">
+/* ===== Downloads (IndexedDB) + Recycle Bin (localStorage, auto-expiring) ===== */
+(function(){
+var en=function(){return typeof LANG!=='undefined'&&LANG==='en'};
+var t=function(bn,e){return en()?e:bn};
+var nb=function(n){n=String(n);return en()?n:n.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})};
+var DBN='itqa_files',ST='files',dbp=null;
+function sz(b){b=+b||0;if(b<1024)return nb(b)+' B';if(b<1048576)return nb((b/1024).toFixed(1))+' KB';return nb((b/1048576).toFixed(2))+' MB'}
+function when(ts){try{return new Date(ts).toLocaleString(en()?'en-US':'bn-BD',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function openDb(){if(dbp)return dbp;
+ dbp=new Promise(function(res,rej){try{if(!window.indexedDB)return rej(new Error('noidb'));var r=indexedDB.open(DBN,1);
+  r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:'id',autoIncrement:true});s.createIndex('name','name',{unique:false})}};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});
+ dbp.catch(function(){dbp=null});return dbp}
+function run(mode,fn){return openDb().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,mode),out=fn(tx.objectStore(ST));tx.oncomplete=function(){res(out&&out.result!==undefined?out.result:undefined)};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}
+var FS=window.FS={_mute:0,
+ /* same file name replaces the older copy, so regenerating a report never grows storage */
+ add:function(blob,name,type){if(!blob||!window.indexedDB)return Promise.resolve();name=String(name||'file');
+  return openDb().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,'readwrite'),s=tx.objectStore(ST),rec={name:name,type:type||blob.type||'',size:blob.size||0,ts:Date.now(),blob:blob},cr=s.index('name').openKeyCursor(IDBKeyRange.only(name));
+   cr.onsuccess=function(){var c=cr.result;if(c){s.delete(c.primaryKey);c.continue()}else s.add(rec)};
+   tx.oncomplete=function(){res()};tx.onerror=tx.onabort=function(){rej(tx.error)}})}).then(badge,function(){})},
+ addPages:function(pages,base){try{if(!pages||!pages.length)return;if(pages.length===1)return FS.add(pages[0].png,base+'.png','image/png');pages.forEach(function(p,i){FS.add(p.png,base+'-p'+(i+1)+'.png','image/png')})}catch(e){}},
+ addMany:function(blobs,base){try{if(!blobs||!blobs.length)return;if(blobs.length===1)return FS.add(blobs[0],base+'.png','image/png');blobs.forEach(function(b,i){FS.add(b,base+'-p'+(i+1)+'.png','image/png')})}catch(e){}},
+ list:function(){return openDb().then(function(d){return new Promise(function(res,rej){var a=[],tx=d.transaction(ST,'readonly'),cr=tx.objectStore(ST).openCursor();cr.onsuccess=function(){var c=cr.result;if(c){a.push(c.value);c.continue()}};tx.oncomplete=function(){a.sort(function(x,y){return y.ts-x.ts});res(a)};tx.onerror=tx.onabort=function(){rej(tx.error)}})})},
+ del:function(id){return run('readwrite',function(s){return s.delete(id)})},
+ clear:function(){return run('readwrite',function(s){return s.clear()})},
+ count:function(){return run('readonly',function(s){return s.count()})}};
+function badge(){var b=document.getElementById('dlOpenBtn');if(!b)return;
+ FS.count().then(function(n){b.textContent='📥 '+t('ডাউনলোডস','Downloads')+' ('+nb(n||0)+')'},function(){b.textContent='📥 '+t('ডাউনলোডস','Downloads')})}
+/* route every report through the store */
+if(typeof shDeliver==='function'){var _sh=shDeliver;shDeliver=function(blob,name,type){if(!FS._mute)FS.add(blob,name,type);return _sh.apply(this,arguments)};FS._sh=_sh}
+if(typeof rpSave==='function'){var _rs=rpSave;rpSave=function(blob,name){if(!FS._mute)FS.add(blob,name,blob&&blob.type);return _rs.apply(this,arguments)};FS._rs=_rs}
+
+function modal(id,title,extra){var old=document.getElementById(id);if(old)old.remove();var w=document.createElement('div');w.className='shmod';w.id=id;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ w.innerHTML='<div class="box"><div class="hd"><span>'+title+'</span><button type="button" class="o" data-x="1" aria-label="close">✕</button></div>'+extra+'</div>';
+ function close(){w.remove();document.removeEventListener('keydown',kd)}
+ function kd(e){if(e.key==='Escape'&&!document.querySelector('.shview'))close()}
+ w.addEventListener('click',function(e){if(e.target===w||(e.target.getAttribute&&e.target.getAttribute('data-x')))close()});document.addEventListener('keydown',kd);document.body.appendChild(w);return w}
+function icon(r){return /pdf/.test(r.type)||/\.pdf$/i.test(r.name)?'📄':/zip/.test(r.type)?'🗜':'🖼'}
+
+/* ---------- Downloads panel ---------- */
+function openDl(){
+ var w=modal('dlmod','📥 '+t('ডাউনলোডস (রিপোর্ট ফাইল)','Downloads (report files)'),'<div class="meta" id="dlsum"></div><div class="fslist" id="dllist"></div><div class="bar"><button type="button" class="o dg" id="dlclr">🗑 '+t('সব ফাইল মুছুন','Delete all')+'</button></div><div class="st" id="dlst"></div>');
+ var list=w.querySelector('#dllist'),sum=w.querySelector('#dlsum'),st=w.querySelector('#dlst'),cache=[];
+ function note(x){st.textContent=x}
+ function draw(){FS.list().then(function(a){cache=a;var tot=a.reduce(function(s,r){return s+(r.size||0)},0);
+   sum.textContent=a.length?t('মোট ','Total ')+nb(a.length)+t('টি ফাইল · ',' files · ')+sz(tot):'';
+   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){if(e&&e.usage)sum.textContent+=(a.length?' · ':'')+t('অ্যাপ স্টোরেজ ≈ ','App storage ≈ ')+sz(e.usage)}).catch(function(){});
+   list.innerHTML=a.length?a.map(function(r){return '<div class="fsrow" data-id="'+r.id+'"><div class="fsi">'+icon(r)+'</div><div class="fsm"><b>'+esc(r.name)+'</b><div class="meta">'+sz(r.size)+' · '+esc(when(r.ts))+'</div></div><div class="fsa"><button type="button" class="o fsb" data-a="save" title="'+t('ডাউনলোড / শেয়ার','Download / share')+'">⬇</button>'+(r.type==='application/zip'?'':'<button type="button" class="o fsb" data-a="view" title="'+t('দেখুন','View')+'">👁</button>')+'<button type="button" class="o dg fsb" data-a="del" title="'+t('স্থায়ীভাবে মুছুন','Delete permanently')+'">🗑</button></div></div>'}).join(''):'<div class="meta" style="padding:18px 4px">'+t('এখনো কোনো ফাইল নেই। প্রগ্রেস রিপোর্ট বা Self Assessment-এর PDF/ছবি সেভ বা শেয়ার করলে এখানে জমা হবে।','No files yet. PDFs/images you save or share from reports will appear here.')+'</div>';
+   w.querySelector('#dlclr').disabled=!a.length},function(){list.innerHTML='<div class="meta" style="padding:18px 4px">'+t('এই ব্রাউজারে ফাইল স্টোর চালু নেই।','File storage is not available in this browser.')+'</div>'})}
+ list.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var row=b.closest('.fsrow'),id=+row.dataset.id,r=cache.filter(function(x){return x.id===id})[0];if(!r)return;var a=b.dataset.a;
+  if(a==='del'){appConfirm(t('“'+r.name+'” স্থায়ীভাবে মুছে ফেলবেন? স্টোরেজ থেকে পুরোপুরি চলে যাবে।','Delete “'+r.name+'” permanently? It will be removed from app storage.'),t('মুছুন','Delete'),function(){FS.del(id).then(function(){draw();badge();note(t('ফাইল মুছে ফেলা হয়েছে ✓','File deleted ✓'))})});return}
+  if(a==='view'){if(/image/.test(r.type)&&typeof shView==='function'){var u=URL.createObjectURL(r.blob);shView(u);setTimeout(function(){URL.revokeObjectURL(u)},120000)}else{try{var u2=URL.createObjectURL(r.blob),an=document.createElement('a');an.href=u2;an.target='_blank';an.rel='noopener';document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u2)},120000)}catch(x){note(t('দেখা যায়নি; ⬇ চাপুন।','Could not open; use ⬇.'))}}return}
+  if(a==='save'){FS._mute=1;try{if(FS._sh)FS._sh(r.blob,r.name,r.type,'Turing IT Job Solution',note);else{var u3=URL.createObjectURL(r.blob),a3=document.createElement('a');a3.href=u3;a3.download=r.name;document.body.appendChild(a3);a3.click();a3.remove();setTimeout(function(){URL.revokeObjectURL(u3)},8000)}}finally{FS._mute=0}}});
+ w.querySelector('#dlclr').onclick=function(){appConfirm(t('সব ডাউনলোড ফাইল স্থায়ীভাবে মুছে ফেলবেন?','Delete ALL downloaded files permanently?'),t('সব মুছুন','Delete all'),function(){FS.clear().then(function(){draw();badge();note(t('সব ফাইল মুছে ফেলা হয়েছে ✓','All files deleted ✓'))})})};
+ draw()}
+
+/* ---------- Recycle bin (Reminisce logs & reading times) ---------- */
+var BK='itqa_bin';
+function bload(){try{var a=JSON.parse(localStorage.getItem(BK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function bsave(a){try{if(a.length)localStorage.setItem(BK,JSON.stringify(a));else localStorage.removeItem(BK)}catch(e){}}
+/* kept until 11:59 PM of the day AFTER the deletion */
+function expOf(ts){var d=new Date(ts);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,23,59,0,0).getTime()}
+function purge(){var now=Date.now(),a=bload(),k=a.filter(function(x){return x&&x.exp>now});if(k.length!==a.length)bsave(k);return k}
+function push(it){var a=purge(),ts=Date.now();it.id=ts+'-'+Math.random().toString(36).slice(2,7);it.ts=ts;it.exp=expOf(ts);a.push(it);bsave(a);bbadge()}
+function bbadge(){var b=document.getElementById('binOpenBtn');if(!b)return;var n=purge().length;b.textContent='♻️ '+t('রিসাইকেল বিন','Recycle Bin')+(n?' ('+nb(n)+')':'')}
+var BIN=window.BIN={
+ addLogs:function(){try{if(REM&&REM.entries&&REM.entries.length)push({k:'logs',date:REM.date,entries:REM.entries.slice()})}catch(e){}},
+ addTime:function(){try{var tm={},lr={};Object.keys(S.time||{}).forEach(function(k){if(+S.time[k]>0)tm[k]=S.time[k]});Object.keys(S.lastRead||{}).forEach(function(k){lr[k]=S.lastRead[k]});if(Object.keys(tm).length)push({k:'time',time:tm,last:lr})}catch(e){}},
+ addTime1:function(id){try{if(S.time&&+S.time[id]>0){var tm={},lr={};tm[id]=S.time[id];if(S.lastRead&&S.lastRead[id])lr[id]=S.lastRead[id];push({k:'time',time:tm,last:lr})}}catch(e){}}};
+function label(x){if(x.k==='logs'){var tot=x.entries.reduce(function(s,e){return s+(+e.seconds||0)},0);return '🕰 '+t('লগ','Logs')+' · '+esc(x.date)+' · '+nb(x.entries.length)+t('টি সেশন',' sessions')+' · '+fmtTime(tot)}
+ var ks=Object.keys(x.time),tt=ks.reduce(function(s,k){return s+(+x.time[k]||0)},0);return '⏱ '+t('পড়ার সময়','Reading time')+' · '+nb(ks.length)+t('টি প্রশ্ন',' questions')+' · '+fmtTime(tt)}
+function restore(x){
+ if(x.k==='logs'){var today=localDayKey();
+  if(x.date===today){ensureRemDay();var seen={};REM.entries.forEach(function(e){seen[e.id+'|'+e.startAt]=1});x.entries.forEach(function(e){if(!seen[e.id+'|'+e.startAt])REM.entries.push(e)});saveRem();renderRem()}
+  else archiveRem({date:x.date,entries:x.entries})}
+ else{S.time=S.time||{};S.lastRead=S.lastRead||{};Object.keys(x.time).forEach(function(k){S.time[k]=(+S.time[k]||0)+(+x.time[k]||0)});Object.keys(x.last||{}).forEach(function(k){if(!(+S.lastRead[k]>+x.last[k]))S.lastRead[k]=x.last[k]});saveMarks();try{render()}catch(e){}try{renderRem()}catch(e){}}}
+function openBin(){
+ var w=modal('binmod','♻️ '+t('রিসাইকেল বিন','Recycle Bin'),'<div class="meta">'+t('মোছা লগ ও সময় এখানে থাকে পরের দিন রাত ১১:৫৯ পর্যন্ত। তারপর নিজে নিজেই স্থায়ীভাবে মুছে যায়।','Deleted logs and times stay here until 11:59 PM of the next day, then are removed permanently.')+'</div><div class="fslist" id="binlist"></div><div class="bar"><button type="button" class="o dg" id="binclr">🗑 '+t('বিন খালি করুন','Empty bin')+'</button></div><div class="st" id="binst"></div>');
+ var list=w.querySelector('#binlist'),st=w.querySelector('#binst');
+ function draw(){var a=purge().slice().sort(function(x,y){return y.ts-x.ts});bbadge();
+  list.innerHTML=a.length?a.map(function(x){return '<div class="fsrow" data-id="'+esc(x.id)+'"><div class="fsm"><b>'+label(x)+'</b><div class="meta">'+t('মোছা: ','Deleted: ')+esc(when(x.ts))+' · '+t('মেয়াদ: ','Until: ')+esc(when(x.exp))+'</div></div><div class="fsa"><button type="button" class="o fsb" data-a="res" title="'+t('ফিরিয়ে আনুন','Restore')+'">♻</button><button type="button" class="o dg fsb" data-a="del" title="'+t('স্থায়ীভাবে মুছুন','Delete permanently')+'">✕</button></div></div>'}).join(''):'<div class="meta" style="padding:18px 4px">'+t('রিসাইকেল বিন খালি।','The recycle bin is empty.')+'</div>';
+  w.querySelector('#binclr').disabled=!a.length}
+ list.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var id=b.closest('.fsrow').dataset.id,a=purge(),x=a.filter(function(y){return y.id===id})[0];if(!x){draw();return}
+  if(b.dataset.a==='res'){restore(x);bsave(a.filter(function(y){return y.id!==id}));draw();st.textContent=t('ফিরিয়ে আনা হয়েছে ✓','Restored ✓')}
+  else appConfirm(t('এটি স্থায়ীভাবে মুছে ফেলবেন? আর ফেরানো যাবে না।','Delete this permanently? It cannot be restored.'),t('মুছুন','Delete'),function(){bsave(a.filter(function(y){return y.id!==id}));draw();st.textContent=t('স্থায়ীভাবে মুছে গেছে ✓','Deleted permanently ✓')})});
+ w.querySelector('#binclr').onclick=function(){appConfirm(t('রিসাইকেল বিনের সবকিছু স্থায়ীভাবে মুছে ফেলবেন? আর কোথাও থাকবে না।','Empty the recycle bin? Everything in it is deleted permanently.'),t('খালি করুন','Empty'),function(){bsave([]);draw();st.textContent=t('বিন খালি করা হয়েছে ✓','Bin emptied ✓')})};
+ draw()}
+
+/* ---------- Reminisce delete buttons now send items to the bin ---------- */
+function msgBin(){return t('\n\nরিসাইকেল বিনে থাকবে (পরের দিন রাত ১১:৫৯ পর্যন্ত)।','\n\nIt will stay in the Recycle Bin until 11:59 PM tomorrow.')}
+function resetAllTimes(){Object.keys(openTimers).forEach(function(k){delete openTimers[k]});openAnswers.clear();S.time={};S.lastRead={};saveMarks();render();try{renderRem()}catch(e){}bbadge()}
+var rl=document.getElementById('resetRemLogs');if(rl)rl.onclick=function(){appConfirm(t('আজকের Reminisce লগ মুছে ফেলবেন?','Remove today’s Reminisce logs?')+msgBin(),t('মুছুন','Remove'),function(){BIN.addLogs();REM={date:localDayKey(),entries:[]};saveRem();renderRem();bbadge()})};
+var rt=document.getElementById('resetStudyTime');if(rt)rt.onclick=function(){appConfirm(t('সব প্রশ্নের জমা পড়ার সময় রিসেট করবেন?','Reset all accumulated reading times?')+msgBin(),t('রিসেট','Reset'),function(){BIN.addTime();resetAllTimes()})};
+var ct=document.getElementById('cleartimes');if(ct)ct.onclick=function(){appConfirm(t('সব প্রশ্নের পড়ার সময় মুছে ফেলবেন?','Delete all reading times?')+msgBin(),t('মুছুন','Clear'),function(){BIN.addTime();resetAllTimes()})};
+var bo=document.getElementById('binOpenBtn');if(bo)bo.onclick=openBin;
+var dl=document.getElementById('dlOpenBtn');if(dl)dl.onclick=openDl;
+var _al=typeof applyLang==='function'?applyLang:null;if(_al)applyLang=function(){var r=_al.apply(this,arguments);try{badge();bbadge()}catch(e){}return r};
+purge();bbadge();badge();setInterval(function(){purge();bbadge()},60000);
+/* ask the browser not to evict the store; harmless if unsupported */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+})();
+
 </script><style id="saStyle">
 #saRoot{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #saRoot[hidden]{display:none}
@@ -3487,6 +3679,7 @@ function isWV(){var u=navigator.userAgent;return /\bwv\b/.test(u)||(/Android/.te
 function canShareFile(type,ext){if(isNative())return true;try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.'+ext,{type:type})]}))}catch(e){return false}}
 var WVHINT='এই অ্যাপে সেভ না হলে “ছবি দেখুন” চেপে ছবিটি চেপে ধরে সেভ/শেয়ার করুন।';
 function deliver(blob,name,type,share){
+ try{window.FS&&FS.add(blob,name,type)}catch(e){}
  var wv=isWV(),f;try{f=new File([blob],name,{type:type})}catch(e){}
  function dl(){try{var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;if(wv){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},8000)}catch(e){}
   say(wv?'সেভ করার চেষ্টা করা হয়েছে। '+WVHINT:'ডাউনলোড শুরু হয়েছে ✓')}
@@ -3495,7 +3688,7 @@ function deliver(blob,name,type,share){
  if(share)say('এই ডিভাইসে সরাসরি শেয়ার সমর্থিত নয়; ফাইল সেভ করা হচ্ছে।');
  dl()}
 function deliverMany(blobs,base,share){var n=blobs.length,wv=isWV();
- function save(b,nm){try{var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},8000)}catch(e){}}
+ function save(b,nm){try{window.FS&&FS.add(b,nm,'image/png')}catch(e){}try{var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},8000)}catch(e){}}
  function dlAll(){var i=0;(function nx(){if(i>=n){say('ডাউনলোড শুরু হয়েছে ✓ ('+nb(n)+'টি ছবি)'+(wv?' '+WVHINT:''));return}save(blobs[i],base+'-p'+(i+1)+'.png');i++;setTimeout(nx,700)})()}
  if(isNative()&&typeof rpZip==='function'){Promise.all(blobs.map(bytes)).then(function(bs){deliver(rpZip(bs.map(function(b,i){return{name:base+'-p'+(i+1)+'.png',data:b}})),base+'.zip','application/zip',true)},dlAll);return}
  if(share){try{var files=blobs.map(function(b,i){return new File([b],base+'-p'+(i+1)+'.png',{type:'image/png'})});if(navigator.share&&navigator.canShare&&navigator.canShare({files:files})){navigator.share({files:files,title:'Turing IT Job Solution — Self Assessment'}).catch(function(e){if(!e||e.name!=='AbortError')dlAll()});return}}catch(e){}}
@@ -3515,7 +3708,7 @@ function exportSheet(kind,mode,which){
  var full=which==='det',ck=(full?'det_':'sum_')+kind,base='self-assessment-'+new Date(R.ts).toISOString().slice(0,10)+(full?'-detailed':'-summary'),isPdf=kind==='pdf',share=mode==='share';
  function go(){var d=XC[ck];
   if(isPdf)deliver(d,base+'.pdf','application/pdf',share);
-  else if(mode==='view')viewImgs(d);
+  else if(mode==='view'){try{FS.addMany(d,base)}catch(e){}viewImgs(d)}
   else if(d.length===1)deliver(d[0],base+'.png','image/png',share);
   else deliverMany(d,base,share)}
  if(XC[ck]){go();return}
@@ -4317,14 +4510,14 @@ function onClick(e){
       st.blurt[dc.id]={t:'',c:[],r:0};save();fill();break;
     case'reset':
       if(mode==='blurt'){
-        if(confirm('ব্লারটিং-এর সব লেখা ও টিক মুছে ফেলবেন?')){st.blurt={};save();filter='all';idx=0;buildDeck();fill();toast('ব্লারটিং অগ্রগতি রিসেট হয়েছে')}
-      }else if(confirm('সব "জানি / আবার দেখব" চিহ্ন মুছে ফেলবেন?')){st.status={};save();filter='all';idx=0;buildDeck();fill();toast('অগ্রগতি রিসেট হয়েছে')}break;
+        appConfirm('ব্লারটিং-এর সব লেখা ও টিক মুছে ফেলবেন?','মুছুন',function(){st.blurt={};save();filter='all';idx=0;buildDeck();fill();toast('ব্লারটিং অগ্রগতি রিসেট হয়েছে')});
+      }else{appConfirm('সব "জানি / আবার দেখব" চিহ্ন মুছে ফেলবেন?','মুছুন',function(){st.status={};save();filter='all';idx=0;buildDeck();fill();toast('অগ্রগতি রিসেট হয়েছে')})}break;
   }
 }
 function onKey(e){
   if(!isOpen)return;
   var k=e.key;
-  if(k==='Escape'){e.stopPropagation();e.preventDefault();close();return}
+  if(k==='Escape'){e.stopPropagation();e.preventDefault();var _am=document.getElementById('amod');if(_am){_am.click();return}close();return}
   if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(k==='ArrowRight'){e.preventDefault();go(1)}
   else if(k==='ArrowLeft'){e.preventDefault();go(-1)}
