@@ -1,0 +1,4330 @@
+{
+  "title": "গুরুত্বপূর্ণ টার্মিনোলজি ফ্ল্যাশকার্ড",
+  "count": 150,
+  "flashcards": [
+    {
+      "id": "norm",
+      "term": "Normalization",
+      "bn": "নরমালাইজেশন",
+      "cat": "ডাটাবেস",
+      "icon": "🗄️",
+      "color1": "#6366f1",
+      "color2": "#a855f7",
+      "definition": "টেবিলকে ভেঙে ছোট ও সুসংগঠিত টেবিলে ভাগ করার পদ্ধতি, যাতে **ডাটা রিডান্ডেন্সি কমে** এবং Insert/Update/Delete Anomaly না ঘটে।",
+      "points": [
+        "**1NF:** প্রতিটি ঘরে একটিমাত্র atomic মান",
+        "**2NF:** 1NF + কোনো Partial Dependency নেই",
+        "**3NF:** 2NF + কোনো Transitive Dependency নেই",
+        "**BCNF:** প্রতিটি determinant একটি candidate key; **4NF** Multi-valued dependency দূর করে"
+      ],
+      "tip": "১ → Atomic, ২ → Partial নয়, ৩ → Transitive নয়। সংখ্যা বাড়লে শর্তও বাড়ে।",
+      "questionCount": 11,
+      "quickCheck": {
+        "mcqId": "pdf11-20-136",
+        "q": "The main purpose of normalization is to— [Normalization-এর মূল উদ্দেশ্য কী?]",
+        "opts": [
+          "Increase redundancy",
+          "Reduce redundancy and anomalies",
+          "Encrypt data",
+          "Speed up network"
+        ],
+        "ans": 1,
+        "exp": "Normalization ডেটার পুনরাবৃত্তি কমায় এবং Insertion, Deletion ও Update anomaly দূর করে।"
+      }
+    },
+    {
+      "id": "acid",
+      "term": "ACID Properties",
+      "bn": "অ্যাসিড প্রপার্টি",
+      "cat": "ডাটাবেস",
+      "icon": "⚗️",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "Transaction নির্ভরযোগ্যভাবে সম্পন্ন হওয়ার জন্য ডাটাবেসকে যে **চারটি গুণ** মানতে হয়।",
+      "points": [
+        "**Atomicity:** সবটা হবে, নয়তো কিছুই হবে না",
+        "**Consistency:** ডাটাবেস এক valid state থেকে আরেক valid state-এ যায়",
+        "**Isolation:** একসাথে চলা transaction একে অপরকে প্রভাবিত করে না",
+        "**Durability:** Commit-এর পর ডাটা স্থায়ীভাবে সংরক্ষিত থাকে"
+      ],
+      "tip": "ব্যাংকে টাকা ট্রান্সফার: কাটা হলে জমাও হবে (Atomicity), নয়তো কিছুই না।",
+      "questionCount": 16,
+      "quickCheck": {
+        "mcqId": "pdf11-20-155",
+        "q": "The Consistency property of ACID means— [ACID-এর Consistency মানে—]",
+        "opts": [
+          "The database moves from one valid state to another valid state",
+          "Transactions are slow",
+          "Data is copied",
+          "Only one user is allowed"
+        ],
+        "ans": 0,
+        "exp": "ট্রাানজেকশনের আগে ও পরে ডাটাবেস সব নিয়ম (constraint) মেনে বৈধ অবস্থায় থাকবে।"
+      }
+    },
+    {
+      "id": "join",
+      "term": "SQL JOIN",
+      "bn": "এসকিউএল জয়েন",
+      "cat": "ডাটাবেস",
+      "icon": "🔗",
+      "color1": "#06b6d4",
+      "color2": "#6366f1",
+      "definition": "দুই বা ততোধিক টেবিলের **সম্পর্কিত কলামের মানের ভিত্তিতে** রো একত্র করে একটি ফলাফল তৈরি করার SQL অপারেশন।",
+      "points": [
+        "**INNER JOIN:** শুধু দুই টেবিলে মিলে যাওয়া রো",
+        "**LEFT JOIN:** বাম টেবিলের সব রো + ডানের মিল থাকলে তা",
+        "**RIGHT JOIN:** ডান টেবিলের সব রো + বামের মিল থাকলে তা",
+        "**FULL JOIN:** দুই পাশের সব রো; **SELF JOIN:** টেবিলকে নিজের সাথেই জোড়া"
+      ],
+      "tip": "ভেন ডায়াগ্রাম আঁকুন: INNER = দুই বৃত্তের মাঝের অংশ।",
+      "questionCount": 11,
+      "quickCheck": {
+        "mcqId": "ln-192",
+        "q": "Which SQL join returns matching rows only?",
+        "opts": [
+          "LEFT JOIN",
+          "RIGHT JOIN",
+          "FULL JOIN",
+          "INNER JOIN"
+        ],
+        "ans": 3,
+        "exp": "INNER JOIN returns rows with matching values in both tables."
+      }
+    },
+    {
+      "id": "osi",
+      "term": "OSI Model",
+      "bn": "ওএসআই মডেল",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🧅",
+      "color1": "#0ea5e9",
+      "color2": "#22d3ee",
+      "definition": "নেটওয়ার্ক যোগাযোগকে **৭টি স্তরে** ভাগ করে ব্যাখ্যা করার আদর্শ রেফারেন্স মডেল।",
+      "points": [
+        "উপর থেকে নিচে: Application, Presentation, Session, Transport, Network, Data Link, Physical",
+        "**Network:** Routing ও IP; **Data Link:** MAC, error detection, Switch",
+        "**Transport:** TCP/UDP; **Presentation:** data format ও encryption",
+        "**Physical:** bit-এর বৈদ্যুতিক/আলোর সংকেত, Hub ও cable"
+      ],
+      "tip": "All People Seem To Need Data Processing = Application থেকে Physical।",
+      "questionCount": 31,
+      "quickCheck": {
+        "mcqId": "ln-16",
+        "q": "Which OSI layer handles routing?",
+        "opts": [
+          "Transport",
+          "Session",
+          "Network",
+          "Physical"
+        ],
+        "ans": 2,
+        "exp": "The Network layer handles logical addressing and routing."
+      }
+    },
+    {
+      "id": "tcpudp",
+      "term": "TCP vs UDP",
+      "bn": "টিসিপি বনাম ইউডিপি",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "📡",
+      "color1": "#14b8a6",
+      "color2": "#3b82f6",
+      "definition": "Transport layer-এর দুটি প্রধান প্রোটোকল: একটি **নির্ভরযোগ্য**, অন্যটি **দ্রুত**।",
+      "points": [
+        "**TCP:** connection-oriented, 3-way handshake, ordered, flow ও congestion control আছে",
+        "**UDP:** connectionless, নিশ্চয়তা নেই, কিন্তু latency ও overhead কম",
+        "**Header:** TCP ন্যূনতম ২০ byte, UDP মাত্র ৮ byte",
+        "**ব্যবহার:** TCP → Web, Email, File; UDP → Streaming, VoIP, DNS"
+      ],
+      "tip": "TCP = রেজিস্টার্ড ডাক, UDP = পোস্টকার্ড।",
+      "questionCount": 36,
+      "quickCheck": {
+        "mcqId": "pdf244-networkmcq-046",
+        "q": "The primary advantage of UDP over TCP is:",
+        "opts": [
+          "Reliability",
+          "Flow Control",
+          "Lower Latency and Overhead",
+          "Congestion Control"
+        ],
+        "ans": 2,
+        "exp": "Lower Latency and Overhead নেটওয়ার্কিংয়ে প্রশ্নে উল্লিখিত কাজ বা বৈশিষ্ট্যের সঙ্গে সম্পর্কিত সঠিক উত্তর।"
+      }
+    },
+    {
+      "id": "subnet",
+      "term": "Subnetting",
+      "bn": "সাবনেটিং",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🧮",
+      "color1": "#0ea5e9",
+      "color2": "#6366f1",
+      "definition": "একটি বড় IP network-কে **subnet mask** ব্যবহার করে ছোট ছোট subnetwork-এ ভাগ করা।",
+      "points": [
+        "CIDR **/n** মানে প্রথম n bit নেটওয়ার্ক অংশ",
+        "**Usable host = 2^(32−n) − 2**",
+        "**/24** = 255.255.255.0 (২৫৪ host); **/30** = 255.255.255.252 (২ host)",
+        "Network ও Broadcast address কোনো host-কে দেওয়া যায় না"
+      ],
+      "tip": "/n যত বড়, subnet তত ছোট, host তত কম।",
+      "questionCount": 82,
+      "quickCheck": {
+        "mcqId": "ln-328",
+        "q": "Which subnet mask belongs to /30?",
+        "opts": [
+          "255.255.255.0",
+          "255.255.255.192",
+          "255.255.255.248",
+          "255.255.255.252"
+        ],
+        "ans": 3,
+        "exp": "/30 contains 30 network bits and 2 host bits."
+      }
+    },
+    {
+      "id": "dns",
+      "term": "DNS",
+      "bn": "ডোমেইন নেম সিস্টেম",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🌐",
+      "color1": "#2563eb",
+      "color2": "#06b6d4",
+      "definition": "ডোমেইন নামকে **IP address-এ রূপান্তর** করে। একে ইন্টারনেটের ফোনবুক বলা হয়।",
+      "points": [
+        "Port **53** (UDP ও TCP)",
+        "**A** = IPv4, **AAAA** = IPv6, **CNAME** = alias, **MX** = mail, **NS** = name server",
+        "ক্রম: Resolver → Root → TLD → Authoritative server",
+        "**DNS Cache Poisoning:** ভুয়া record ঢুকিয়ে ইউজারকে ক্ষতিকর সাইটে পাঠানো"
+      ],
+      "tip": "নাম মনে রাখা সহজ, নম্বর নয়। সেই কাজটাই DNS করে।",
+      "questionCount": 24,
+      "quickCheck": {
+        "mcqId": "pdf21-30-233",
+        "q": "DNS is used to— [DNS কীসের জন্য ব্যবহৃত হয়?]",
+        "opts": [
+          "Resolve domain names to IP addresses",
+          "Assign IP addresses",
+          "Map IP to MAC",
+          "Filter packets"
+        ],
+        "ans": 0,
+        "exp": "Domain Name System ওয়েবসাইটের নামকে (যেমন example.com) IP অ্যাাড্রেসে রূপান্তর করে।"
+      }
+    },
+    {
+      "id": "deadlock",
+      "term": "Deadlock",
+      "bn": "ডেডলক",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🔒",
+      "color1": "#f97316",
+      "color2": "#f43f5e",
+      "definition": "একাধিক process পরস্পরের হাতে থাকা resource-এর জন্য **অনন্তকাল অপেক্ষা** করে, ফলে কেউ এগোতে পারে না।",
+      "points": [
+        "চারটি শর্ত একসাথে লাগে: **Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait**",
+        "সমাধান: Prevention, Avoidance (**Banker's Algorithm**), Detection & Recovery",
+        "কিছু না করা পদ্ধতির নাম **Ostrich Algorithm**",
+        "Prevention-এ সবচেয়ে সহজে ভাঙা যায় **Circular Wait**"
+      ],
+      "tip": "চার শর্তের যেকোনো একটি ভাঙলেই Deadlock আর হয় না।",
+      "questionCount": 31,
+      "quickCheck": {
+        "mcqId": "pdf181-os-036",
+        "q": "Which deadlock handling method ignores the problem altogether?",
+        "opts": [
+          "Prevention",
+          "Avoidance",
+          "Detection and Recovery",
+          "Ostrich Algorithm"
+        ],
+        "ans": 3,
+        "exp": "Ostrich Algorithm হলো Operating System-এর প্রশ্নে বর্ণিত ধারণার সঠিক উত্তর।"
+      }
+    },
+    {
+      "id": "vmem",
+      "term": "Virtual Memory & Paging",
+      "bn": "ভার্চুয়াল মেমরি",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "💾",
+      "color1": "#ef4444",
+      "color2": "#f59e0b",
+      "definition": "Secondary storage (disk)-এর একটি অংশকে RAM-এর মতো ব্যবহার করে **প্রকৃত RAM-এর চেয়ে বড় program** চালানোর কৌশল।",
+      "points": [
+        "**Paging:** memory নির্দিষ্ট আকারের page/frame-এ ভাগ; external fragmentation দূর হয়",
+        "**Page Fault:** দরকারি page RAM-এ না থাকলে disk থেকে আনা",
+        "**Thrashing:** অতিরিক্ত page fault-এ CPU শুধু page আনা-নেওয়ায় ব্যস্ত",
+        "Replacement: **FIFO, LRU, Optimal**"
+      ],
+      "tip": "Virtual memory বাস্তবে থাকে Secondary storage-এ।",
+      "questionCount": 36,
+      "quickCheck": {
+        "mcqId": "pdf-370",
+        "q": "Virtual memory is implemented using:",
+        "opts": [
+          "Main memory",
+          "Secondary storage",
+          "Cache memory",
+          "Registers"
+        ],
+        "ans": 1,
+        "exp": "Virtual memory uses part of the disk (swap space/page file) as an extension of RAM, moving pages in and out as needed."
+      }
+    },
+    {
+      "id": "thread",
+      "term": "Process vs Thread",
+      "bn": "প্রসেস বনাম থ্রেড",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🧵",
+      "color1": "#fb923c",
+      "color2": "#e11d48",
+      "definition": "**Process** হলো চলমান program (নিজস্ব আলাদা memory); **Thread** হলো process-এর ভেতরের হালকা execution unit।",
+      "points": [
+        "একই process-এর thread **Code, Data, Heap শেয়ার** করে",
+        "প্রতিটি thread-এর নিজস্ব **Stack ও Register**",
+        "Thread-এর context switch দ্রুততর ও সস্তা",
+        "Process পরস্পর আলাদা, তাই একটি crash করলে অন্যটি সাধারণত নিরাপদ"
+      ],
+      "tip": "Process = বাড়ি, Thread = বাড়ির সদস্য।",
+      "questionCount": 16,
+      "quickCheck": {
+        "mcqId": "pdf-689",
+        "q": "Threads of the same process share— [একই প্রসেসের থ্রেডগুলো কী শেয়াার করে?]",
+        "opts": [
+          "Stack and registers",
+          "Code, data and heap (but each has its own stack and registers)",
+          "Nothing",
+          "Only the CPU registers"
+        ],
+        "ans": 1,
+        "exp": "থ্রেড কোড, ডেটা ও হিপ শেয়াার করে, কিন্তু প্রত্যেকের আলাদা স্ট্যাাক, রেজিস্টার ও Program Counter থাকে।"
+      }
+    },
+    {
+      "id": "poly",
+      "term": "Polymorphism",
+      "bn": "পলিমরফিজম",
+      "cat": "OOP",
+      "icon": "🎭",
+      "color1": "#ec4899",
+      "color2": "#a855f7",
+      "definition": "এক নামে বহু রূপ। একই নামের method বা operator ভিন্ন পরিস্থিতিতে ভিন্নভাবে আচরণ করে।",
+      "points": [
+        "**Compile-time (Static):** Method/Operator Overloading",
+        "**Run-time (Dynamic):** Method Overriding, virtual function",
+        "**Overloading:** একই নাম, ভিন্ন parameter",
+        "**Overriding:** subclass-এ parent-এর method নতুনভাবে লেখা"
+      ],
+      "tip": "Overload = কম্পাইল-টাইম, Override = রান-টাইম।",
+      "questionCount": 28,
+      "quickCheck": {
+        "mcqId": "pdf-62",
+        "q": "Function overriding is an example of:",
+        "opts": [
+          "Compile-time polymorphism",
+          "Run-time polymorphism",
+          "Static binding",
+          "Encapsulation"
+        ],
+        "ans": 1,
+        "exp": "Overriding is resolved at run time through dynamic dispatch (virtual functions), so it is run-time polymorphism."
+      }
+    },
+    {
+      "id": "encap",
+      "term": "Encapsulation",
+      "bn": "এনক্যাপসুলেশন",
+      "cat": "OOP",
+      "icon": "💊",
+      "color1": "#d946ef",
+      "color2": "#6366f1",
+      "definition": "Data ও সেই data-র উপর কাজ করা method-কে একটি class-এ **বেঁধে রাখা** এবং ভেতরের data বাইরে থেকে লুকিয়ে রাখা (Data Hiding)।",
+      "points": [
+        "Access Modifier: **private, protected, public**",
+        "Getter ও Setter দিয়ে নিয়ন্ত্রিত প্রবেশ",
+        "সুবিধা: নিরাপত্তা, রক্ষণাবেক্ষণ সহজ, ভুল ব্যবহার রোধ",
+        "**Abstraction** কী করে তা দেখায়, **Encapsulation** কীভাবে বাঁধা তা ঠিক করে"
+      ],
+      "tip": "ক্যাপসুলের ভেতরে ওষুধ, বাইরে খোলস। Data ভেতরে, method দিয়ে প্রবেশ।",
+      "questionCount": 7,
+      "quickCheck": {
+        "mcqId": "pdf-55",
+        "q": "Which of the following defines encapsulation correctly?",
+        "opts": [
+          "Wrapping data and functions together",
+          "Reusing code",
+          "Using multiple classes",
+          "Hiding code from compiler"
+        ],
+        "ans": 0,
+        "exp": "Encapsulation means wrapping data and the functions that operate on it into a single unit (class)."
+      }
+    },
+    {
+      "id": "stack",
+      "term": "Stack & Queue",
+      "bn": "স্ট্যাক ও কিউ",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "📚",
+      "color1": "#10b981",
+      "color2": "#84cc16",
+      "definition": "দুটি মৌলিক linear data structure: **Stack = LIFO**, **Queue = FIFO**।",
+      "points": [
+        "**Stack:** Push/Pop, একটিমাত্র প্রান্ত (top)",
+        "**Queue:** Enqueue/Dequeue, দুই প্রান্ত (front, rear)",
+        "Stack-এর ব্যবহার: Function call, Recursion, Undo, Expression evaluation, **DFS**",
+        "Queue-এর ব্যবহার: CPU scheduling, Printer spooling, **BFS**"
+      ],
+      "tip": "Stack = থালার স্তূপ, Queue = টিকিটের লাইন।",
+      "questionCount": 62,
+      "quickCheck": {
+        "mcqId": "ln-32",
+        "q": "Which data structure uses LIFO?",
+        "opts": [
+          "Queue",
+          "Stack",
+          "Linked List",
+          "Tree"
+        ],
+        "ans": 1,
+        "exp": "Stack follows Last In First Out principle."
+      }
+    },
+    {
+      "id": "bigo",
+      "term": "Big-O Notation",
+      "bn": "বিগ-ও নোটেশন",
+      "cat": "অ্যালগরিদম",
+      "icon": "⏱️",
+      "color1": "#22c55e",
+      "color2": "#06b6d4",
+      "definition": "Algorithm-এর running time বা space কত দ্রুত বাড়ে, তার **Upper Bound (worst-case growth rate)**।",
+      "points": [
+        "ক্রম: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)",
+        "**Binary Search:** O(log n)",
+        "**Merge Sort:** O(n log n)",
+        "**Bubble/Insertion Sort** worst case: O(n²)"
+      ],
+      "tip": "ধ্রুবক সংখ্যা বাদ যায়, শুধু সবচেয়ে বড় পদটি থাকে।",
+      "questionCount": 59,
+      "quickCheck": {
+        "mcqId": "pdf161-algorithms-001",
+        "q": "What does the Big-O notation primarily describe?",
+        "opts": [
+          "The exact running time of an algorithm",
+          "The lower bound of an algorithm's growth rate",
+          "The upper bound of an algorithm's growth rate",
+          "The average case running time"
+        ],
+        "ans": 2,
+        "exp": "Big-O কোনো algorithm-এর growth rate-এর asymptotic upper bound প্রকাশ করে।"
+      }
+    },
+    {
+      "id": "pointer",
+      "term": "Pointer (C)",
+      "bn": "পয়েন্টার",
+      "cat": "C প্রোগ্রামিং",
+      "icon": "📍",
+      "color1": "#14b8a6",
+      "color2": "#84cc16",
+      "definition": "যে variable অন্য কোনো variable-এর **memory address জমা রাখে**।",
+      "points": [
+        "Declaration: `int *p;`",
+        "`&x` = x-এর address, `*p` = p যে address-এ আছে সেখানকার মান",
+        "**NULL pointer**-এর মান 0",
+        "ব্যবহার: Call by reference, Dynamic memory (malloc/free), Array ও String"
+      ],
+      "tip": "& = ঠিকানা, * = ঠিকানার ভেতরের জিনিস।",
+      "questionCount": 37,
+      "quickCheck": {
+        "mcqId": "pdf-26",
+        "q": "What does a pointer in C store?",
+        "opts": [
+          "Value of a variable",
+          "Address of a variable",
+          "Size of a variable",
+          "None of these"
+        ],
+        "ans": 1,
+        "exp": "A pointer variable stores the memory address of another variable, not the value itself."
+      }
+    },
+    {
+      "id": "crypt",
+      "term": "Encryption",
+      "bn": "এনক্রিপশন",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🔐",
+      "color1": "#ef4444",
+      "color2": "#f97316",
+      "definition": "Plaintext-কে key ব্যবহার করে Ciphertext বানানো, যাতে শুধু অনুমোদিত ব্যক্তি পড়তে পারে। এটি **Confidentiality** নিশ্চিত করে।",
+      "points": [
+        "**Symmetric:** encrypt ও decrypt-এ একই key (AES, DES), দ্রুত",
+        "**AES** block size ১২৮ bit",
+        "**Asymmetric:** Public ও Private key জোড়া (RSA), key বিতরণ সহজ কিন্তু ধীর",
+        "**Caesar cipher:** সহজ substitution (shift) cipher"
+      ],
+      "tip": "Public key দিয়ে লক করুন, Private key দিয়ে খুলুন।",
+      "questionCount": 48,
+      "quickCheck": {
+        "mcqId": "pdf21-30-284",
+        "q": "Encryption primarily ensures— [এনক্রিপশন প্রধানত কী নিশ্চিত করে?]",
+        "opts": [
+          "Confidentiality",
+          "Availability",
+          "Speed",
+          "Compression"
+        ],
+        "ans": 0,
+        "exp": "এনক্রিপশন ডেটাকে অপাঠযোগ্য করে, ফলে অননুমোদিত ব্যক্তি পড়তে পারে না।"
+      }
+    },
+    {
+      "id": "hash",
+      "term": "Hashing",
+      "bn": "হ্যাশিং",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "#️⃣",
+      "color1": "#f43f5e",
+      "color2": "#a855f7",
+      "definition": "যেকোনো আকারের data থেকে নির্দিষ্ট দৈর্ঘ্যের **fingerprint (digest)** তৈরির one-way function। ফলাফল থেকে মূল data ফেরত পাওয়া যায় না।",
+      "points": [
+        "**Data Integrity** নিশ্চিত করে: data বদলালে hash বদলে যায়",
+        "উদাহরণ: **SHA-256**; MD5 এখন দুর্বল",
+        "Password সংরক্ষণে salt সহ hash ব্যবহার হয়",
+        "Hash Table-এ গড়ে O(1) সময়ে খোঁজা যায়, collision সামলাতে chaining/open addressing"
+      ],
+      "tip": "Encryption ফেরত আনা যায়, Hashing যায় না।",
+      "questionCount": 38,
+      "quickCheck": {
+        "mcqId": "pdf244-networkmcq-050",
+        "q": "A hash function is used to ensure:",
+        "opts": [
+          "Confidentiality",
+          "Data Integrity",
+          "Availability",
+          "Authentication"
+        ],
+        "ans": 1,
+        "exp": "Data Integrity নেটওয়ার্কিংয়ে প্রশ্নে উল্লিখিত কাজ বা বৈশিষ্ট্যের সঙ্গে সম্পর্কিত সঠিক উত্তর।"
+      }
+    },
+    {
+      "id": "fw",
+      "term": "Firewall",
+      "bn": "ফায়ারওয়াল",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🧱",
+      "color1": "#dc2626",
+      "color2": "#f59e0b",
+      "definition": "নির্ধারিত **rule অনুযায়ী** নেটওয়ার্কের আসা-যাওয়া traffic পর্যবেক্ষণ ও ফিল্টার করে।",
+      "points": [
+        "**Packet Filtering:** শুধু packet header দেখে সিদ্ধান্ত",
+        "**Stateful:** সক্রিয় connection-এর অবস্থা ট্র্যাক করে",
+        "**Proxy/Application:** application layer-এ কাজ করে",
+        "**WAF:** web application-কে HTTP-ভিত্তিক আক্রমণ থেকে রক্ষা করে"
+      ],
+      "tip": "বাড়ির গেটের দারোয়ান: তালিকায় নাম থাকলে ঢুকতে দেয়।",
+      "questionCount": 18,
+      "quickCheck": {
+        "mcqId": "pdf21-30-312",
+        "q": "A firewall is used to— [Firewall কীসের জন্য ব্যবহৃত হয়?]",
+        "opts": [
+          "Monitor and filter network traffic based on rules",
+          "Store files",
+          "Cool the CPU",
+          "Compress data"
+        ],
+        "ans": 0,
+        "exp": "Firewall নিরাপত্তা নিয়ম অনুযায়ীী আসা-যাওয়াা ট্রাাফিক অনুমতি বা বাধা দেয়।"
+      }
+    },
+    {
+      "id": "cache",
+      "term": "Cache Memory",
+      "bn": "ক্যাশ মেমরি",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "⚡",
+      "color1": "#0d9488",
+      "color2": "#2563eb",
+      "definition": "CPU ও Main memory-র মাঝখানে থাকা **ছোট কিন্তু অতি দ্রুত** memory, যা বারবার লাগে এমন data কাছে রাখে।",
+      "points": [
+        "**Cache Hit:** চাওয়া data cache-এ পাওয়া গেছে",
+        "**Cache Miss:** পাওয়া যায়নি, Main memory থেকে আনতে হয়",
+        "**Locality of Reference:** Temporal ও Spatial",
+        "স্তর: L1 (সবচেয়ে দ্রুত, ছোট), L2, L3; Mapping: Direct, Associative, Set-associative"
+      ],
+      "tip": "টেবিলে রাখা বই দ্রুত হাতে আসে, তাকের বই নয়।",
+      "questionCount": 35,
+      "quickCheck": {
+        "mcqId": "pdf-837",
+        "q": "A cache hit means— [Cache Hit মানে কী?]",
+        "opts": [
+          "The cache is full",
+          "The cache is broken",
+          "Data is missing from the cache",
+          "The requested data is found in the cache"
+        ],
+        "ans": 3,
+        "exp": "চাওয়াা ডেটা ক্যাাশে পাওয়াা গেলে তা Hit, না পেলে Miss।"
+      }
+    },
+    {
+      "id": "compiler",
+      "term": "Compiler",
+      "bn": "কম্পাইলার",
+      "cat": "কম্পাইলার ডিজাইন",
+      "icon": "⚙️",
+      "color1": "#7c3aed",
+      "color2": "#06b6d4",
+      "definition": "High-level source code-কে একবারে **machine code-এ অনুবাদ** করে একটি object/executable ফাইল তৈরি করে।",
+      "points": [
+        "ধাপ: **Lexical → Syntax → Semantic → Intermediate Code → Optimization → Code Generation**",
+        "**Interpreter** লাইন-বাই-লাইন অনুবাদ করে চালায়",
+        "Compiled program সাধারণত দ্রুত চলে",
+        "\"Code Execution\" কম্পাইলারের কোনো phase নয়"
+      ],
+      "tip": "Lex-Syn-Sem-Inter-Opt-Gen: ছয় ধাপ একটানা মুখস্থ করুন।",
+      "questionCount": 32,
+      "quickCheck": {
+        "mcqId": "ln-694",
+        "q": "The primary function of a compiler is to:",
+        "opts": [
+          "Execute the source program",
+          "Translate source code into machine code",
+          "Debug the source code",
+          "Manage memory allocation"
+        ],
+        "ans": 1,
+        "exp": "A compiler translates source code into machine code or another target representation."
+      }
+    },
+    {
+      "id": "pkfk",
+      "term": "Primary Key & Foreign Key",
+      "bn": "প্রাইমারি ও ফরেন কী",
+      "cat": "ডাটাবেস",
+      "icon": "🔑",
+      "color1": "#4f46e5",
+      "color2": "#06b6d4",
+      "definition": "**Primary Key** টেবিলের প্রতিটি রো-কে অনন্যভাবে চেনায়। **Foreign Key** অন্য টেবিলের Primary Key-কে রেফার করে দুই টেবিলের সম্পর্ক তৈরি করে।",
+      "points": [
+        "**Primary Key:** UNIQUE এবং NOT NULL; একটি টেবিলে একটিই",
+        "**Foreign Key:** অন্য টেবিলের Primary Key-র সাথে সংযোগ; **Referential Integrity** নিশ্চিত করে",
+        "**Candidate Key:** Primary Key হওয়ার যোগ্য সব key; **Composite Key:** একাধিক কলামের সমন্বয়",
+        "Unique Key NULL গ্রহণ করতে পারে (DBMS ভেদে), Primary Key পারে না"
+      ],
+      "tip": "Primary = নিজের পরিচয়পত্র, Foreign = অন্যের পরিচয়পত্রের রেফারেন্স।",
+      "questionCount": 23,
+      "quickCheck": {
+        "mcqId": "pdf11-20-127",
+        "q": "Which statement about a primary key is true? [Primary Key সম্পর্কে কোনটি সত্য?]",
+        "opts": [
+          "It can contain NULL",
+          "It must be unique and NOT NULL",
+          "A table can have many primary keys",
+          "It can contain duplicates"
+        ],
+        "ans": 1,
+        "exp": "Primary Key মান অবশ্যই ইউনিক হবে এবং NULL হতে পারবে না। একটি টেবিলে কেবল একটি Primary Key থাকে (যা একাধিক কলাম নিয়ে গঠিত হতে পারে)।"
+      }
+    },
+    {
+      "id": "sqli",
+      "term": "SQL Injection",
+      "bn": "এসকিউএল ইনজেকশন",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "💉",
+      "color1": "#dc2626",
+      "color2": "#9333ea",
+      "definition": "ইনপুট ঘরের মাধ্যমে **ক্ষতিকর SQL কোড ঢুকিয়ে** ডাটাবেসকে নিয়ন্ত্রণ বা ডাটা চুরি করার আক্রমণ।",
+      "points": [
+        "উদাহরণ: লগইন ঘরে `' OR '1'='1` লিখে পাসওয়ার্ড ছাড়াই ঢোকা",
+        "ক্ষতি: ডাটা চুরি, পরিবর্তন, মুছে ফেলা, Login bypass",
+        "**সেরা প্রতিরোধ:** Parameterized Query (Prepared Statement)",
+        "সহায়ক: Input validation ও Least privilege"
+      ],
+      "tip": "ইনপুটকে কখনো সরাসরি SQL-এর অংশ বানাবেন না, সবসময় parameter হিসেবে দিন।",
+      "questionCount": 11,
+      "quickCheck": {
+        "mcqId": "pdf-1011",
+        "q": "Which is the best defence against SQL injection? [SQL injection ঠেকানোর সবচেয়ে ভালো উপায় কোনটি?]",
+        "opts": [
+          "Hiding the database name",
+          "Parameterized queries (prepared statements)",
+          "Using longer table names",
+          "Disabling the firewall"
+        ],
+        "ans": 1,
+        "exp": "Parameterized query ইউজার ইনপুটকে কোড নয়, ডাটা হিসেবে গণ্য করে। তাই ইনজেকশন কাজ করে না।"
+      }
+    },
+    {
+      "id": "xss",
+      "term": "XSS (Cross-Site Scripting)",
+      "bn": "ক্রস-সাইট স্ক্রিপ্টিং",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "📜",
+      "color1": "#ea580c",
+      "color2": "#db2777",
+      "definition": "আক্রমণকারী ওয়েব পেজে **ক্ষতিকর script (JavaScript) ঢুকিয়ে দেয়**, যা অন্য ইউজারের ব্রাউজারে চলে।",
+      "points": [
+        "ধরন: **Stored, Reflected, DOM-based**",
+        "ক্ষতি: Cookie/Session চুরি, ভুয়া ফর্ম দেখানো",
+        "**প্রতিরোধ:** Output Encoding ও Content Security Policy (CSP)",
+        "SQLi আঘাত করে ডাটাবেসে, XSS আঘাত করে ইউজারের ব্রাউজারে"
+      ],
+      "tip": "XSS = ওয়েবসাইটের মধ্য দিয়ে অন্য ইউজারের উপর script ছুড়ে মারা।",
+      "questionCount": 9,
+      "quickCheck": {
+        "mcqId": "pdf31-35-327",
+        "q": "In XSS (Cross-Site Scripting), the attacker— [XSS আক্রমণে আক্রমণকারী কী করে?]",
+        "opts": [
+          "Injects malicious scripts into web pages viewed by other users",
+          "Floods a server with packets",
+          "Cracks Wi-Fi passwords only",
+          "Steals hardware"
+        ],
+        "ans": 0,
+        "exp": "ক্ষতিকর JavaScript ওয়েব পেজে ঢুকিয়ে দেয়, যা অন্য ব্যবহারকারীর ব্রাউজারে চলে (কুকি চুরি ইত্যাদি)।"
+      }
+    },
+    {
+      "id": "ddos",
+      "term": "DoS vs DDoS",
+      "bn": "ডস ও ডিডস",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🌊",
+      "color1": "#e11d48",
+      "color2": "#7c3aed",
+      "definition": "অতিরিক্ত traffic ঢেলে সার্ভিসকে অচল করার আক্রমণ। **DoS** একটি উৎস থেকে, **DDoS** বহু distributed উৎস (botnet) থেকে।",
+      "points": [
+        "লক্ষ্য: **Availability** নষ্ট করা (CIA triad)",
+        "ধরন: SYN Flood, UDP Flood, HTTP Flood, Amplification",
+        "প্রতিরোধ: Rate limiting, CDN, Load balancer, Traffic filtering",
+        "DDoS-এ উৎস অনেক হওয়ায় ঠেকানো কঠিন"
+      ],
+      "tip": "DoS = একজন দরজা আটকায়, DDoS = হাজারজন একসাথে দরজা আটকায়।",
+      "questionCount": 4,
+      "quickCheck": {
+        "mcqId": "pdf31-35-329",
+        "q": "A DDoS attack differs from a DoS attack because it— [DDoS ও DoS-এর পার্থক্য কী?]",
+        "opts": [
+          "Uses many distributed sources",
+          "Uses only one computer",
+          "Only steals data",
+          "Is harmless"
+        ],
+        "ans": 0,
+        "exp": "DDoS একসাথে অনেক সংক্রমিত ডিভাইস (botnet) থেকে ট্রাফিক পাঠায়, তাই ঠেকানো কঠিন।"
+      }
+    },
+    {
+      "id": "sig",
+      "term": "Digital Signature & PKI",
+      "bn": "ডিজিটাল সিগনেচার",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "✍️",
+      "color1": "#0891b2",
+      "color2": "#4f46e5",
+      "definition": "মেসেজ সত্যিই প্রেরকের কাছ থেকে এসেছে এবং **পথে বদলায়নি**, তা প্রমাণ করার ক্রিপ্টোগ্রাফিক পদ্ধতি।",
+      "points": [
+        "তৈরি হয় **প্রেরকের Private key** দিয়ে, যাচাই হয় **প্রেরকের Public key** দিয়ে",
+        "নিশ্চিত করে: **Authentication, Integrity, Non-repudiation**",
+        "ধাপ: message-এর hash বের করে সেটাকে Private key দিয়ে encrypt",
+        "**PKI:** Public key ও Digital Certificate পরিচালনা; **CA** certificate ইস্যু করে"
+      ],
+      "tip": "Encryption-এ প্রাপকের Public key, Signature-এ প্রেরকের Private key।",
+      "questionCount": 17,
+      "quickCheck": {
+        "mcqId": "pdf21-30-303",
+        "q": "A digital signature is created using the— [ডিজিটাল সিগনেচার তৈরি হয় কার মাধ্যমে?]",
+        "opts": [
+          "Sender's private key",
+          "Sender's public key",
+          "Receiver's private key",
+          "Receiver's public key"
+        ],
+        "ans": 0,
+        "exp": "প্রেরক মেসেজের হ্যাাশকে নিজের private key দিয়ে সাইন করে।"
+      }
+    },
+    {
+      "id": "vpn",
+      "term": "VPN",
+      "bn": "ভার্চুয়াল প্রাইভেট নেটওয়ার্ক",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🛡️",
+      "color1": "#16a34a",
+      "color2": "#0ea5e9",
+      "definition": "Public network (ইন্টারনেট)-এর উপর দিয়ে **নিরাপদ encrypted tunnel** তৈরি করে।",
+      "points": [
+        "প্রোটোকল: **IPsec, SSL/TLS, OpenVPN, L2TP, PPTP**",
+        "**Remote Access VPN:** ব্যক্তি থেকে অফিস নেটওয়ার্কে",
+        "**Site-to-Site VPN:** দুই অফিস নেটওয়ার্কের মধ্যে",
+        "সুবিধা: গোপনীয়তা, নিরাপদ দূরবর্তী প্রবেশ"
+      ],
+      "tip": "ইন্টারনেটের খোলা রাস্তায় একটি ঢাকা সুড়ঙ্গ।",
+      "questionCount": 6,
+      "quickCheck": {
+        "mcqId": "pdf21-30-245",
+        "q": "A VPN provides— [VPN কী প্রদান করে?]",
+        "opts": [
+          "A secure tunnel over a public network",
+          "Faster Internet always",
+          "Free bandwidth",
+          "Email storage"
+        ],
+        "ans": 0,
+        "exp": "VPN পাবলিক নেটওয়াার্কের (ইন্টারনেট) উপর এনক্রিপ্টেড টানেল তৈরি করে।"
+      }
+    },
+    {
+      "id": "dhcp",
+      "term": "DHCP",
+      "bn": "ডিএইচসিপি",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "📮",
+      "color1": "#0284c7",
+      "color2": "#14b8a6",
+      "definition": "নেটওয়ার্কে যুক্ত ডিভাইসকে **স্বয়ংক্রিয়ভাবে IP address**, subnet mask, gateway ও DNS বরাদ্দ করে।",
+      "points": [
+        "প্রক্রিয়া **DORA:** Discover, Offer, Request, Acknowledge",
+        "Port: Server **UDP 67**, Client **UDP 68**",
+        "IP নির্দিষ্ট সময়ের জন্য **Lease** দেওয়া হয়",
+        "Static IP হাতে দিতে হয়, Dynamic IP DHCP দেয়"
+      ],
+      "tip": "DORA: ডিসকভার → অফার → রিকোয়েস্ট → অ্যাকনলেজ।",
+      "questionCount": 12,
+      "quickCheck": {
+        "mcqId": "pdf21-30-230",
+        "q": "The DHCP process is remembered as— [DHCP প্রক্রিয়াার ধাপগুলো কী?]",
+        "opts": [
+          "Discover, Offer, Request, Acknowledge",
+          "Detect, Open, Receive, Accept",
+          "Request, Offer, Discover, Close",
+          "Send, Offer, Receive, Ack"
+        ],
+        "ans": 0,
+        "exp": "DORA: Discover → Offer → Request → Acknowledge। এভাবে ক্লাায়েন্ট স্বয়ংংক্রিয়ভাবে IP পায়।"
+      }
+    },
+    {
+      "id": "ipv6",
+      "term": "IPv4 vs IPv6",
+      "bn": "আইপিভি৪ বনাম আইপিভি৬",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🔢",
+      "color1": "#2563eb",
+      "color2": "#7c3aed",
+      "definition": "**IPv4** ৩২ bit, **IPv6** ১২৮ bit address। IPv4 address ফুরিয়ে যাওয়ার সমস্যা মেটাতে IPv6 এসেছে।",
+      "points": [
+        "IPv6: ৮টি গ্রুপ, প্রতিটি ১৬ bit, hexadecimal ও colon (:) দিয়ে লেখা",
+        "Loopback: IPv4 → **127.0.0.1**, IPv6 → **::1**",
+        "Link-local address **fe80::**",
+        "IPv6-এ Broadcast নেই (Multicast/Anycast আছে); Header ৪০ byte স্থির"
+      ],
+      "tip": "৩২ → ১২৮: address সংখ্যা প্রায় অসীম।",
+      "questionCount": 21,
+      "quickCheck": {
+        "mcqId": "pdf21-30-211",
+        "q": "The length of an IPv6 address is— [IPv6 অ্যাাড্রেসের দৈর্ঘ্য কত?]",
+        "opts": [
+          "32 bits",
+          "64 bits",
+          "128 bits",
+          "256 bits"
+        ],
+        "ans": 2,
+        "exp": "IPv6 = 128 বিট, যা ৮টি গ্রুপে হেক্সাডেসিমালে লেখা হয়।"
+      }
+    },
+    {
+      "id": "routing",
+      "term": "Routing Protocols",
+      "bn": "রাউটিং প্রোটোকল",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🧭",
+      "color1": "#0ea5e9",
+      "color2": "#10b981",
+      "definition": "Router কোন পথে packet পাঠাবে তা নির্ধারণের প্রোটোকল।",
+      "points": [
+        "**RIP:** Distance Vector, Hop count, সর্বোচ্চ **১৫** hop",
+        "**OSPF:** Link-State, Dijkstra algorithm, cost-ভিত্তিক",
+        "**BGP:** বিভিন্ন Autonomous System-এর মধ্যে, ইন্টারনেটের মেরুদণ্ড",
+        "**IGP** (RIP, OSPF) এক AS-এর ভেতরে, **EGP** (BGP) AS-এর মধ্যে"
+      ],
+      "tip": "RIP = সবচেয়ে কম hop, OSPF = সবচেয়ে কম cost, BGP = সবচেয়ে ভালো নীতি।",
+      "questionCount": 11,
+      "quickCheck": {
+        "mcqId": "pdf21-30-239",
+        "q": "BGP is used for routing— [BGP কোথায় রাউটিংংয়ের জন্য ব্যবহৃত হয়?]",
+        "opts": [
+          "Inside a single LAN",
+          "Between autonomous systems on the Internet",
+          "Between a PC and a printer",
+          "Inside a switch"
+        ],
+        "ans": 1,
+        "exp": "Border Gateway Protocol একটি Exterior Gateway Protocol, যা ইন্টারনেটে বিভিন্ন Autonomous System-এর মধ্যে রাউটিংং করে।"
+      }
+    },
+    {
+      "id": "http",
+      "term": "HTTP vs HTTPS",
+      "bn": "এইচটিটিপি বনাম এইচটিটিপিএস",
+      "cat": "ওয়েব",
+      "icon": "🔒",
+      "color1": "#059669",
+      "color2": "#0ea5e9",
+      "definition": "**HTTP** ওয়েব যোগাযোগের প্রোটোকল। **HTTPS = HTTP over TLS/SSL**, অর্থাৎ encrypted ও নিরাপদ।",
+      "points": [
+        "HTTP Port **80**, HTTPS Port **443**",
+        "HTTPS দেয়: Encryption, Server authentication (certificate), Integrity",
+        "Methods: GET, POST, PUT, DELETE",
+        "Status: **200** OK, **301** Redirect, **404** Not Found, **500** Server Error"
+      ],
+      "tip": "HTTPS-এর S = Secure (TLS)।",
+      "questionCount": 14,
+      "quickCheck": {
+        "mcqId": "pdf21-30-224",
+        "q": "The default port number of HTTPS is— [HTTPS- এর ডিফল্ট পোর্ট নম্বর কত?]",
+        "opts": [
+          "80",
+          "443",
+          "8080",
+          "22"
+        ],
+        "ans": 1,
+        "exp": "HTTPS (HTTP over TLS/SSL) পোর্ট 443 ব্যবহার করে।"
+      }
+    },
+    {
+      "id": "cpu",
+      "term": "CPU Scheduling",
+      "bn": "সিপিইউ শিডিউলিং",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🗓️",
+      "color1": "#f97316",
+      "color2": "#eab308",
+      "definition": "Ready queue-র কোন process কখন CPU পাবে তা ঠিক করার পদ্ধতি।",
+      "points": [
+        "**FCFS:** আগে এলে আগে সেবা (Non-preemptive), Convoy effect",
+        "**SJF:** ছোট কাজ আগে, গড় waiting time কম; Preemptive রূপ **SRTF**",
+        "**Round Robin:** Time quantum, Preemptive",
+        "**Priority:** Starvation হতে পারে, সমাধান **Aging**"
+      ],
+      "tip": "মাপকাঠি: Waiting time, Turnaround time, Response time, Throughput।",
+      "questionCount": 44,
+      "quickCheck": {
+        "mcqId": "ln-126",
+        "q": "Which scheduling algorithm is preemptive?",
+        "opts": [
+          "FCFS",
+          "SJF",
+          "Round Robin",
+          "FIFO"
+        ],
+        "ans": 2,
+        "exp": "Round Robin interrupts processes after a fixed time slice."
+      }
+    },
+    {
+      "id": "sem",
+      "term": "Semaphore & Mutex",
+      "bn": "সেমাফোর ও মিউটেক্স",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🚦",
+      "color1": "#ef4444",
+      "color2": "#f59e0b",
+      "definition": "একাধিক process/thread-এর **synchronization** ও Critical Section সুরক্ষার টুল।",
+      "points": [
+        "**Semaphore:** integer variable; **wait() / P** কমায়, **signal() / V** বাড়ায়",
+        "**Binary** semaphore: ০ বা ১; **Counting**: যেকোনো অঋণাত্মক সংখ্যা",
+        "**Mutex:** একবারে একটি thread, যে লক করে সেই খোলে",
+        "ক্লাসিক সমস্যা: Producer-Consumer, Readers-Writers, Dining Philosophers"
+      ],
+      "tip": "সেমাফোর = ট্রাফিক সিগন্যাল, মিউটেক্স = টয়লেটের একটিমাত্র চাবি।",
+      "questionCount": 8,
+      "quickCheck": {
+        "mcqId": "pdf181-os-024",
+        "q": "The signal() operation on a semaphore:",
+        "opts": [
+          "Decrements the semaphore value",
+          "Increments the semaphore value",
+          "Checks if the semaphore is zero",
+          "Locks the semaphore"
+        ],
+        "ans": 1,
+        "exp": "Semaphore process/thread synchronization ও shared resource access নিয়ন্ত্রণে ব্যবহৃত হয়।"
+      }
+    },
+    {
+      "id": "intr",
+      "term": "Interrupt & DMA",
+      "bn": "ইন্টারাপ্ট ও ডিএমএ",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🔔",
+      "color1": "#14b8a6",
+      "color2": "#6366f1",
+      "definition": "**Interrupt** CPU-কে সাময়িক থামিয়ে ISR চালানোর সংকেত। **DMA** CPU ছাড়াই device ও memory-র মধ্যে সরাসরি data আদান-প্রদান করে।",
+      "points": [
+        "**ISR:** interrupt সামলানোর প্রোগ্রাম; **Vector address** ISR-এর ঠিকানা দেয়",
+        "**Maskable** বন্ধ করা যায়, **Non-maskable (NMI)** বন্ধ করা যায় না",
+        "**DMA controller** data transfer করে, CPU মুক্ত থাকে",
+        "DMA-তে **Cycle stealing** হলো CPU-র bus সাময়িক ব্যবহার করা"
+      ],
+      "tip": "Interrupt = কলিং বেল, DMA = ডেলিভারি ম্যান সরাসরি স্টোররুমে।",
+      "questionCount": 39,
+      "quickCheck": {
+        "mcqId": "pdf46-60-585",
+        "q": "An interrupt is— [Interrupt কী?]",
+        "opts": [
+          "A type of memory",
+          "A signal that temporarily stops the CPU to service an event through an ISR",
+          "A power failure only",
+          "A virus"
+        ],
+        "ans": 1,
+        "exp": "ব্যাাখ্যাা: ইন্টারাপ্ট CPU-কে বর্তমান কাজ থামিয়ে Interrupt Service Routine (ISR) চালাতে বাধ্য করে, তারপর আগের কাজে ফেরে।"
+      }
+    },
+    {
+      "id": "pipe",
+      "term": "Pipelining",
+      "bn": "পাইপলাইনিং",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🏭",
+      "color1": "#0d9488",
+      "color2": "#2563eb",
+      "definition": "একাধিক instruction-এর বিভিন্ন ধাপ **একসাথে overlap করে চালানো**, ফলে **Throughput বাড়ে**।",
+      "points": [
+        "ধাপ: Fetch, Decode, Execute, Memory, Write-back",
+        "**Hazard:** Structural, Data, Control",
+        "Bottleneck হলো সবচেয়ে ধীর stage",
+        "একটি instruction-এর latency কমে না, বাড়ে মোট throughput"
+      ],
+      "tip": "গাড়ি কারখানার অ্যাসেম্বলি লাইন: একই সময়ে প্রতিটি ধাপে একটি করে কাজ।",
+      "questionCount": 25,
+      "quickCheck": {
+        "mcqId": "ln-620",
+        "q": "Pipelining improves the ______ of a processor.",
+        "opts": [
+          "Cost",
+          "Reliability",
+          "Throughput",
+          "Size"
+        ],
+        "ans": 2,
+        "exp": "Pipelining increases throughput by overlapping different stages of multiple instructions."
+      }
+    },
+    {
+      "id": "ff",
+      "term": "Flip-Flop",
+      "bn": "ফ্লিপ-ফ্লপ",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🔁",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "**১ bit সংরক্ষণ করে** এমন sequential circuit, যার state clock pulse-এ বদলায়।",
+      "points": [
+        "ধরন: **SR, D (Delay), JK, T (Toggle)**",
+        "**JK-তে J=K=1** হলে output toggle করে",
+        "**D** flip-flop-এ input-ই পরের clock-এ output হয়",
+        "Latch **level-triggered**, Flip-flop **edge-triggered**"
+      ],
+      "tip": "T flip-flop = সুইচ: প্রতিবার চাপলে উল্টে যায়।",
+      "questionCount": 38,
+      "quickCheck": {
+        "mcqId": "pdf-211",
+        "q": "Which flip-flop has a \"toggle\" state?",
+        "opts": [
+          "SR Flip-Flop",
+          "D Flip-Flop",
+          "JK Flip-Flop",
+          "T Flip-Flop"
+        ],
+        "ans": 2,
+        "exp": "The JK flip-flop toggles its output when J = K = 1 (the T flip-flop also toggles, being a JK with J and K tied together)."
+      }
+    },
+    {
+      "id": "bool",
+      "term": "Boolean Algebra & K-map",
+      "bn": "বুলিয়ান অ্যালজেবরা ও কে-ম্যাপ",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🧩",
+      "color1": "#7c3aed",
+      "color2": "#2dd4bf",
+      "definition": "০ ও ১ নিয়ে লজিক্যাল গণিত। **K-map** দিয়ে Boolean expression সহজ করা হয়।",
+      "points": [
+        "নিয়ম: **A + A' = 1**, **A·A' = 0**",
+        "**De Morgan:** (A·B)' = A' + B'; (A+B)' = A'·B'",
+        "**XOR** = A'B + AB'; **NAND ও NOR** হলো Universal gate",
+        "K-map-এ ২, ৪, ৮ ঘরের গ্রুপ (Pair, Quad, Octet) করা হয়"
+      ],
+      "tip": "K-map-এ গ্রুপ যত বড়, expression তত ছোট।",
+      "questionCount": 57,
+      "quickCheck": {
+        "mcqId": "pdf-209",
+        "q": "The K-map is used primarily for:",
+        "opts": [
+          "Counting clock pulses",
+          "Simplifying Boolean expressions",
+          "Storing binary data",
+          "Converting analog to digital"
+        ],
+        "ans": 1,
+        "exp": "A Karnaugh map groups adjacent 1s to simplify Boolean expressions without lengthy algebra."
+      }
+    },
+    {
+      "id": "raid",
+      "term": "RAID",
+      "bn": "রেইড",
+      "cat": "স্টোরেজ",
+      "icon": "🧱",
+      "color1": "#0ea5e9",
+      "color2": "#6366f1",
+      "definition": "একাধিক disk একত্র করে **fault tolerance ও performance** বাড়ানোর প্রযুক্তি।",
+      "points": [
+        "**RAID 0:** Striping, দ্রুত কিন্তু redundancy নেই",
+        "**RAID 1:** Mirroring, হুবহু কপি",
+        "**RAID 5:** Striping + distributed parity, ন্যূনতম ৩ disk, একটি disk নষ্ট সহ্য করে",
+        "**RAID 10:** Mirror + Stripe, ন্যূনতম ৪ disk"
+      ],
+      "tip": "RAID 0 = গতি, RAID 1 = নিরাপত্তা, RAID 5 = দুটোর মাঝামাঝি।",
+      "questionCount": 17,
+      "quickCheck": {
+        "mcqId": "pdf-860",
+        "q": "RAID 5 uses— [RAID 5 কী ব্যবহার করে?]",
+        "opts": [
+          "Pure mirroring",
+          "No parity",
+          "Striping with distributed parity (minimum 3 disks)",
+          "A single disk only"
+        ],
+        "ans": 2,
+        "exp": "ডেটা ও প্যারিটি একাধিক ডিস্কে ছড়িয়ে থাকে, একটি ডিস্ক নষ্ট হলেও ডেটা পুনরুদ্ধার করা যায়।"
+      }
+    },
+    {
+      "id": "ll",
+      "term": "Linked List",
+      "bn": "লিঙ্কড লিস্ট",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "⛓️",
+      "color1": "#059669",
+      "color2": "#65a30d",
+      "definition": "Node-এর শিকল: প্রতিটি node-এ **data এবং পরবর্তী node-এর pointer** থাকে।",
+      "points": [
+        "**Head pointer** প্রথম node-কে দেখায়",
+        "ধরন: **Singly** (next), **Doubly** (next + prev), **Circular** (শেষ → প্রথম)",
+        "সুবিধা: Dynamic size, Insert/Delete সহজ",
+        "অসুবিধা: Random access নেই (O(n)), pointer-এর জন্য বাড়তি memory"
+      ],
+      "tip": "Array = সারিবদ্ধ ফ্ল্যাট, Linked List = চিঠির সূত্র ধরে ধরে ঠিকানা খোঁজা।",
+      "questionCount": 31,
+      "quickCheck": {
+        "mcqId": "ln-410",
+        "q": "In a singly linked list, each node contains:",
+        "opts": [
+          "Data and a pointer to the next node.",
+          "Data and pointers to both next and previous nodes.",
+          "Only data.",
+          "Only a pointer to the next node."
+        ],
+        "ans": 0,
+        "exp": "A singly linked-list node stores data and a link to the next node."
+      }
+    },
+    {
+      "id": "bst",
+      "term": "BST & AVL Tree",
+      "bn": "বাইনারি সার্চ ট্রি ও এভিএল",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🌳",
+      "color1": "#16a34a",
+      "color2": "#0891b2",
+      "definition": "**BST:** বাম child < root < ডান child। **AVL:** নিজে নিজে ভারসাম্য রাখা BST।",
+      "points": [
+        "**Inorder traversal** দিলে ছোট থেকে বড় sorted ক্রম পাওয়া যায়",
+        "Search/Insert/Delete: গড়ে **O(log n)**, skewed হলে worst **O(n)**",
+        "AVL-এ **Balance factor** ∈ {−1, 0, 1}",
+        "ভারসাম্য আনতে Rotation: LL, RR, LR, RL"
+      ],
+      "tip": "Inorder = Left, Root, Right।",
+      "questionCount": 13,
+      "quickCheck": {
+        "mcqId": "bbad-048",
+        "q": "Inorder traversal of a Binary Search Tree gives— [Binary Search Tree-র Inorder Traversal কী দেয়?]",
+        "opts": [
+          "Descending order only",
+          "Sorted ascending order",
+          "Random order",
+          "Level order"
+        ],
+        "ans": 1,
+        "exp": "Inorder (Left, Root, Right) BST-তে মানগুলো ছোট থেকে বড় ক্রমে দেয়।"
+      }
+    },
+    {
+      "id": "heap",
+      "term": "Heap",
+      "bn": "হিপ",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "⛰️",
+      "color1": "#65a30d",
+      "color2": "#f59e0b",
+      "definition": "Complete binary tree, যা সাধারণত **array দিয়ে** উপস্থাপন করা হয়।",
+      "points": [
+        "**Min-heap:** parent ≤ children, root সবচেয়ে ছোট",
+        "**Max-heap:** parent ≥ children, root সবচেয়ে বড়",
+        "Insert/Delete: **O(log n)**, Build heap: **O(n)**",
+        "ব্যবহার: **Priority Queue, Heap Sort (O(n log n))**"
+      ],
+      "tip": "Min-heap-এর মাথায় সবসময় সবচেয়ে ছোট মান।",
+      "questionCount": 18,
+      "quickCheck": {
+        "mcqId": "ln-431",
+        "q": "In a min-heap, the parent node's value is always:",
+        "opts": [
+          "Greater than its children.",
+          "Less than or equal to its children.",
+          "Equal to its children.",
+          "Less than its left child only."
+        ],
+        "ans": 1,
+        "exp": "In a min-heap, each parent is no greater than its children."
+      }
+    },
+    {
+      "id": "sort",
+      "term": "Sorting Algorithms",
+      "bn": "সর্টিং অ্যালগরিদম",
+      "cat": "অ্যালগরিদম",
+      "icon": "📊",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "উপাদানগুলোকে নির্দিষ্ট ক্রমে সাজানোর পদ্ধতি।",
+      "points": [
+        "**Bubble/Selection/Insertion:** O(n²)",
+        "**Merge Sort:** Divide & Conquer, সব কেসে O(n log n), বাড়তি space O(n), stable",
+        "**Quick Sort:** pivot-নির্ভর, গড়ে O(n log n), worst O(n²), in-place",
+        "**Heap Sort:** O(n log n); Insertion Sort-এর best case O(n)"
+      ],
+      "tip": "Quick Sort-এর কার্যকারিতা pivot বাছাইয়ের উপর নির্ভর করে।",
+      "questionCount": 33,
+      "quickCheck": {
+        "mcqId": "ln-471",
+        "q": "Quick Sort's performance depends heavily on:",
+        "opts": [
+          "The number of inversions.",
+          "The selection of the pivot element.",
+          "The stability of the algorithm.",
+          "The initial order of elements only."
+        ],
+        "ans": 1,
+        "exp": "Quick Sort's partition balance depends strongly on pivot selection."
+      }
+    },
+    {
+      "id": "graph",
+      "term": "BFS, DFS & Dijkstra",
+      "bn": "গ্রাফ অ্যালগরিদম",
+      "cat": "অ্যালগরিদম",
+      "icon": "🕸️",
+      "color1": "#22c55e",
+      "color2": "#14b8a6",
+      "definition": "গ্রাফে ঘোরা ও সবচেয়ে ছোট পথ খোঁজার মৌলিক অ্যালগরিদম।",
+      "points": [
+        "**BFS:** Queue ব্যবহার করে স্তরে স্তরে ঘোরে",
+        "**DFS:** Stack/Recursion ব্যবহার করে গভীরে যায়",
+        "BFS ও DFS-এর complexity **O(V + E)**",
+        "**Dijkstra:** Single-source shortest path, শুধু non-negative weight; ঋণাত্মক weight-এ Bellman-Ford"
+      ],
+      "tip": "BFS = ঢিল ছুড়লে পানির ঢেউ, DFS = গুহার ভেতরে ঢুকে যাওয়া।",
+      "questionCount": 39,
+      "quickCheck": {
+        "mcqId": "pdf181-algorithms-072",
+        "q": "The data structure used for BFS is:",
+        "opts": [
+          "Stack",
+          "Queue",
+          "Priority Queue",
+          "Heap"
+        ],
+        "ans": 1,
+        "exp": "BFS queue ব্যবহার করে শুরু vertex থেকে level-by-level প্রতিবেশী vertex পরিদর্শন করে।"
+      }
+    },
+    {
+      "id": "rec",
+      "term": "Recursion",
+      "bn": "রিকার্শন",
+      "cat": "প্রোগ্রামিং",
+      "icon": "🪞",
+      "color1": "#06b6d4",
+      "color2": "#8b5cf6",
+      "definition": "কোনো function **নিজেকেই নিজে call করে** সমস্যাকে ছোট অংশে ভেঙে সমাধান করা।",
+      "points": [
+        "দুই অংশ: **Base case** (থামার শর্ত) ও **Recursive case**",
+        "Base case না থাকলে **Infinite recursion / Stack Overflow**",
+        "ব্যবহার করে **Call Stack**, তাই memory বেশি লাগে",
+        "উদাহরণ: Factorial, Fibonacci"
+      ],
+      "tip": "n! = n × (n−1)!, আর 0! = 1 হলো Base case।",
+      "questionCount": 37,
+      "quickCheck": {
+        "mcqId": "ln-405",
+        "q": "The base case in a recursive function:",
+        "opts": [
+          "Is the first statement to be executed.",
+          "Calls the function with a larger problem.",
+          "Stops the recursion from continuing indefinitely.",
+          "Is always missing."
+        ],
+        "ans": 2,
+        "exp": "The base case terminates recursion and prevents endless calls."
+      }
+    },
+    {
+      "id": "dp",
+      "term": "Dynamic Programming vs Greedy",
+      "bn": "ডিপি বনাম গ্রিডি",
+      "cat": "অ্যালগরিদম",
+      "icon": "🧠",
+      "color1": "#f59e0b",
+      "color2": "#ef4444",
+      "definition": "দুটি অ্যালগরিদম কৌশল: **DP** আগের ফলাফল মনে রাখে, **Greedy** প্রতি ধাপে তাৎক্ষণিক সেরা পছন্দ নেয়।",
+      "points": [
+        "**DP-এর শর্ত:** Overlapping subproblems + Optimal substructure",
+        "DP-এর ধরন: Memoization (top-down), Tabulation (bottom-up)",
+        "DP উদাহরণ: **LCS, Matrix Chain, Edit Distance, 0/1 Knapsack**",
+        "**Greedy উদাহরণ:** Dijkstra, Prim, Kruskal, Huffman; সবসময় optimal নাও হতে পারে"
+      ],
+      "tip": "DP = সব সম্ভাবনার হিসাব মনে রাখা, Greedy = এই মুহূর্তে সেরাটা নেওয়া।",
+      "questionCount": 27,
+      "quickCheck": {
+        "mcqId": "pdf161-algorithms-021",
+        "q": "Dynamic Programming is mainly used for problems that have:",
+        "opts": [
+          "Greedy choice property",
+          "Overlapping subproblems and optimal substructure",
+          "Divisible subproblems",
+          "A logarithmic number of subproblems"
+        ],
+        "ans": 1,
+        "exp": "Dynamic Programming overlapping subproblems ও optimal substructure থাকা সমস্যায় পুনরায় হিসাব এড়ায়।"
+      }
+    },
+    {
+      "id": "inh",
+      "term": "Inheritance",
+      "bn": "ইনহেরিট্যান্স",
+      "cat": "OOP",
+      "icon": "🧬",
+      "color1": "#a855f7",
+      "color2": "#3b82f6",
+      "definition": "Child class তার Parent class-এর বৈশিষ্ট্য ও আচরণ **উত্তরাধিকার সূত্রে পায়**, ফলে code reuse হয়।",
+      "points": [
+        "Java: **extends** (class), **implements** (interface); C++: **:** চিহ্ন",
+        "ধরন: Single, Multilevel, Hierarchical, Multiple, Hybrid",
+        "**Multiple inheritance:** C++-এ সরাসরি সম্ভব, Java-তে শুধু interface দিয়ে",
+        "Java-তে **final** দিলে inheritance আটকে যায়"
+      ],
+      "tip": "ছেলে বাবার সম্পত্তি পায়, কোড নতুন করে লিখতে হয় না।",
+      "questionCount": 20,
+      "quickCheck": {
+        "mcqId": "pdf-96",
+        "q": "Which language allows multiple inheritance directly?",
+        "opts": [
+          "Java",
+          "C++",
+          "Both Java & C++",
+          "None"
+        ],
+        "ans": 1,
+        "exp": "C++ supports multiple inheritance of classes directly; Java allows it only through interfaces."
+      }
+    },
+    {
+      "id": "abs",
+      "term": "Abstract Class vs Interface",
+      "bn": "অ্যাবস্ট্রাক্ট ক্লাস বনাম ইন্টারফেস",
+      "cat": "OOP",
+      "icon": "📐",
+      "color1": "#ec4899",
+      "color2": "#f97316",
+      "definition": "**Abstract Class** আংশিক বাস্তবায়ন সহ ভিত্তি class। **Interface** হলো চুক্তি, যা বলে কী করতে হবে, কীভাবে নয়।",
+      "points": [
+        "Abstract class থেকে **object তৈরি করা যায় না**; abstract ও concrete দুই ধরনের method থাকতে পারে",
+        "Interface **implements** করতে হয়; একটি class **একাধিক interface** implement করতে পারে",
+        "Abstract class-এ constructor ও instance variable থাকতে পারে",
+        "Java 8+ থেকে interface-এ **default method** থাকতে পারে"
+      ],
+      "tip": "Abstract class = অর্ধেক বানানো বাড়ি, Interface = শুধু নকশার শর্তাবলি।",
+      "questionCount": 23,
+      "quickCheck": {
+        "mcqId": "pdf-196",
+        "q": "What is the primary purpose of an interface in Java?",
+        "opts": [
+          "To provide a default implementation for methods",
+          "To define a contract that classes must implement, enabling multiple inheritance of type",
+          "To allocate memory for objects",
+          "To handle exceptions"
+        ],
+        "ans": 1,
+        "exp": "A Java interface defines a contract of methods that implementing classes must provide, allowing multiple inheritance of type."
+      }
+    },
+    {
+      "id": "ctor",
+      "term": "Constructor & Destructor",
+      "bn": "কনস্ট্রাক্টর ও ডেস্ট্রাক্টর",
+      "cat": "OOP",
+      "icon": "🏗️",
+      "color1": "#d946ef",
+      "color2": "#f43f5e",
+      "definition": "**Constructor** object তৈরির সময় স্বয়ংক্রিয়ভাবে চলে ও মান বসায়। **Destructor** object ধ্বংসের সময় চলে ও resource মুক্ত করে।",
+      "points": [
+        "Constructor-এর নাম class-এর নামে, **return type নেই**",
+        "ধরন: **Default, Parameterized, Copy**",
+        "C++ Destructor: **~ClassName()**, একটিই এবং কোনো parameter নেই",
+        "Java-তে Destructor নেই, কাজটি **Garbage Collector** করে"
+      ],
+      "tip": "Constructor = জন্ম, Destructor = বিদায়।",
+      "questionCount": 15,
+      "quickCheck": {
+        "mcqId": "pdf-188",
+        "q": "What is the purpose of a destructor in C++?",
+        "opts": [
+          "To initialize an object",
+          "To delete an object and free its resources when it is destroyed",
+          "To create a copy of an object",
+          "To inherit from a base class"
+        ],
+        "ans": 1,
+        "exp": "A destructor cleans up and frees resources when an object is destroyed."
+      }
+    },
+    {
+      "id": "sdlc",
+      "term": "SDLC & Agile",
+      "bn": "এসডিএলসি ও এজাইল",
+      "cat": "সফটওয়্যার ইঞ্জিনিয়ারিং",
+      "icon": "🔄",
+      "color1": "#6366f1",
+      "color2": "#0ea5e9",
+      "definition": "**SDLC** সফটওয়্যার তৈরির ধাপে ধাপে জীবনচক্র। **Agile** ছোট ছোট iteration-এ কাজ করে পরিবর্তনকে স্বাগত জানায়।",
+      "points": [
+        "ধাপ: **Requirement → Design → Coding → Testing → Deployment → Maintenance**",
+        "**Waterfall:** ধাপে ধাপে, পরিবর্তন কঠিন",
+        "**Agile:** গ্রাহকের সাথে সহযোগিতা ও পরিবর্তনে সাড়া দেওয়ার উপর জোর",
+        "**Scrum:** Sprint, Product Backlog, Story Point"
+      ],
+      "tip": "Waterfall = ঝরনা (একবার নামলে ফেরা কঠিন), Agile = সিঁড়ি (ধাপে ধাপে উন্নতি)।",
+      "questionCount": 33,
+      "quickCheck": {
+        "mcqId": "pdf201-se-010",
+        "q": "The Agile methodology emphasizes:",
+        "opts": [
+          "Comprehensive documentation.",
+          "A strictly followed, detailed plan.",
+          "Customer collaboration and responding to change.",
+          "Contract negotiation. Project Management"
+        ],
+        "ans": 2,
+        "exp": "Agile customer collaboration এবং পরিবর্তনের সঙ্গে মানিয়ে নেওয়াকে গুরুত্ব দেয়।"
+      }
+    },
+    {
+      "id": "ml",
+      "term": "Machine Learning",
+      "bn": "মেশিন লার্নিং",
+      "cat": "AI ও ML",
+      "icon": "🤖",
+      "color1": "#8b5cf6",
+      "color2": "#06b6d4",
+      "definition": "ডাটা থেকে **নিজে নিজে শিখে** সিদ্ধান্ত নেওয়ার ক্ষমতা, স্পষ্ট প্রোগ্রামিং ছাড়াই।",
+      "points": [
+        "**Supervised:** Labeled data লাগে (Classification, Regression)",
+        "**Unsupervised:** Unlabeled data থেকে pattern খোঁজে (Clustering)",
+        "**Reinforcement:** Reward signal দিয়ে agent শেখে",
+        "উদাহরণ: Decision Tree, K-means, Neural Network; Deep Learning = বহুস্তর Neural Network"
+      ],
+      "tip": "Supervised = শিক্ষকসহ শেখা, Unsupervised = নিজে নিজে শেখা।",
+      "questionCount": 29,
+      "quickCheck": {
+        "mcqId": "pdf258-ai-046",
+        "q": "Supervised Learning requires:",
+        "opts": [
+          "A reward signal.",
+          "Labeled training data.",
+          "Only input data without labels.",
+          "A simulator environment."
+        ],
+        "ans": 1,
+        "exp": "Labeled training data. AI-তে প্রশ্নে বর্ণিত ধারণা, পদ্ধতি বা কাজটির সঠিক পরিচয়/ব্যাখ্যা।"
+      }
+    },
+    {
+      "id": "cloud",
+      "term": "Cloud Computing & Virtualization",
+      "bn": "ক্লাউড কম্পিউটিং",
+      "cat": "ক্লাউড",
+      "icon": "☁️",
+      "color1": "#38bdf8",
+      "color2": "#6366f1",
+      "definition": "ইন্টারনেটের মাধ্যমে **চাহিদামতো computing resource** (server, storage, software) ভাড়া নিয়ে ব্যবহার, যত ব্যবহার তত খরচ।",
+      "points": [
+        "**IaaS:** Virtual machine, storage, network",
+        "**PaaS:** Application তৈরি ও deploy করার platform, infrastructure সামলাতে হয় না",
+        "**SaaS:** তৈরি software (যেমন Gmail)",
+        "**Hypervisor** VM তৈরি করে: Type 1 (bare-metal), Type 2 (hosted); Deployment: Public, Private, Hybrid"
+      ],
+      "tip": "IaaS = ফাঁকা জমি, PaaS = আধা-তৈরি বাড়ি, SaaS = সাজানো বাসা।",
+      "questionCount": 36,
+      "quickCheck": {
+        "mcqId": "pdf36-40-414",
+        "q": "PaaS provides— [PaaS কী প্রদান করে?]",
+        "opts": [
+          "Only raw hardware",
+          "Ready-to-use end-user software",
+          "A platform to develop and deploy applications without managing the underlying infrastructure",
+          "Only domain names"
+        ],
+        "ans": 2,
+        "exp": "Platform as a Service-এ ডেভেলপার শুধু কোড ও ডেটা ম্যানেজ করে, সার্ভার ও রানটাইম প্রোভাইডার সামলায়।"
+      }
+    },
+    {
+      "id": "idx",
+      "term": "Indexing & B-Tree",
+      "bn": "ইনডেক্সিং ও বি-ট্রি",
+      "cat": "ডাটাবেস",
+      "icon": "📇",
+      "color1": "#6366f1",
+      "color2": "#a855f7",
+      "definition": "ডাটা দ্রুত খুঁজে পেতে কলামের ওপর তৈরি অতিরিক্ত ডাটা স্ট্রাকচার (সাধারণত **B+ Tree**) — বইয়ের সূচিপত্রের মতো।",
+      "points": [
+        "**Clustered Index:** ডাটার ফিজিক্যাল ক্রম নির্ধারণ করে; টেবিলে একটিই হতে পারে",
+        "**Non-clustered Index:** আলাদা স্ট্রাকচারে পয়েন্টার রাখে; একাধিক হতে পারে",
+        "Read/Search দ্রুত হয়, কিন্তু **Insert/Update ধীর** ও বাড়তি স্টোরেজ লাগে"
+      ],
+      "tip": "Clustered = বইয়ের পাতার ক্রম, Non-clustered = বইয়ের শেষের সূচিপত্র।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which index determines the physical order of rows in a table? — [কোন ইনডেক্স টেবিলের ডাটার ফিজিক্যাল ক্রম নির্ধারণ করে?]",
+        "opts": [
+          "Non-clustered",
+          "Clustered",
+          "Bitmap",
+          "Hash"
+        ],
+        "ans": 1,
+        "exp": "Clustered index ডাটার ফিজিক্যাল সজ্জা নির্ধারণ করে, তাই প্রতি টেবিলে একটিই থাকে।"
+      }
+    },
+    {
+      "id": "sqlcmd",
+      "term": "SQL Command Types (DDL, DML, DCL, TCL)",
+      "bn": "এসকিউএল কমান্ডের প্রকারভেদ",
+      "cat": "ডাটাবেস",
+      "icon": "📝",
+      "color1": "#4f46e5",
+      "color2": "#06b6d4",
+      "definition": "SQL কমান্ডকে কাজের ধরন অনুযায়ী চারটি ভাগে ভাগ করা হয়।",
+      "points": [
+        "**DDL:** CREATE, ALTER, DROP, TRUNCATE — স্ট্রাকচার তৈরি/পরিবর্তন",
+        "**DML:** INSERT, UPDATE, DELETE (এবং SELECT) — ডাটা নিয়ে কাজ",
+        "**DCL:** GRANT, REVOKE — অনুমতি নিয়ন্ত্রণ",
+        "**TCL:** COMMIT, ROLLBACK, SAVEPOINT — লেনদেন নিয়ন্ত্রণ"
+      ],
+      "tip": "DDL = গঠন, DML = ডাটা, DCL = ক্ষমতা, TCL = লেনদেন।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which of the following is a DCL command? — [কোনটি DCL কমান্ড?]",
+        "opts": [
+          "SELECT",
+          "ALTER",
+          "GRANT",
+          "COMMIT"
+        ],
+        "ans": 2,
+        "exp": "GRANT ও REVOKE হলো Data Control Language (DCL) কমান্ড।"
+      }
+    },
+    {
+      "id": "isol",
+      "term": "Concurrency Problems & Isolation Levels",
+      "bn": "কনকারেন্সি সমস্যা ও আইসোলেশন লেভেল",
+      "cat": "ডাটাবেস",
+      "icon": "🔀",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "একাধিক Transaction একসাথে চললে যে ডাটা-অসঙ্গতি হয় এবং তা ঠেকাতে ব্যবহৃত Isolation স্তর।",
+      "points": [
+        "**Dirty Read:** অন্য Transaction-এর uncommitted ডাটা পড়া",
+        "**Non-repeatable Read:** একই row দুবার পড়লে ভিন্ন মান; **Phantom Read:** নতুন row উদয় হওয়া",
+        "চার লেভেল (নিচ থেকে উপরে): Read Uncommitted → Read Committed → Repeatable Read → **Serializable**"
+      ],
+      "tip": "লেভেল যত উপরে, নিরাপত্তা তত বেশি কিন্তু গতি তত কম।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Reading uncommitted data of another transaction is called— [অন্য Transaction-এর uncommitted ডাটা পড়াকে কী বলে?]",
+        "opts": [
+          "Phantom read",
+          "Dirty read",
+          "Lost update",
+          "Deadlock"
+        ],
+        "ans": 1,
+        "exp": "Commit হয়নি এমন ডাটা পড়াকে Dirty Read বলে।"
+      }
+    },
+    {
+      "id": "er",
+      "term": "ER Model & Cardinality",
+      "bn": "ইআর মডেল ও কার্ডিনালিটি",
+      "cat": "ডাটাবেস",
+      "icon": "🧬",
+      "color1": "#6366f1",
+      "color2": "#a855f7",
+      "definition": "বাস্তব জগতের তথ্যকে Entity, Attribute ও Relationship দিয়ে চিত্রে উপস্থাপনের মডেল।",
+      "points": [
+        "Entity = আয়তক্ষেত্র, Attribute = ডিম্বাকৃতি, Relationship = ডায়মন্ড",
+        "Cardinality: **1:1, 1:N, M:N**",
+        "**Weak Entity**-র নিজস্ব Primary Key থাকে না (ডাবল আয়তক্ষেত্র)",
+        "M:N সম্পর্ককে রিলেশনাল স্কিমায় আলাদা **Junction Table** দিয়ে ভাঙা হয়"
+      ],
+      "tip": "আয়ত = Entity, ডিম = Attribute, হীরা = Relation।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In ER diagram, a relationship is represented by— [ER ডায়াগ্রামে Relationship কী দিয়ে দেখানো হয়?]",
+        "opts": [
+          "Rectangle",
+          "Ellipse",
+          "Diamond",
+          "Triangle"
+        ],
+        "ans": 2,
+        "exp": "Relationship ডায়মন্ড (Diamond) চিহ্ন দিয়ে দেখানো হয়।"
+      }
+    },
+    {
+      "id": "keys",
+      "term": "Super, Candidate & Alternate Key",
+      "bn": "সুপার, ক্যান্ডিডেট ও অল্টারনেট কী",
+      "cat": "ডাটাবেস",
+      "icon": "🗝️",
+      "color1": "#4f46e5",
+      "color2": "#06b6d4",
+      "definition": "টেবিলের প্রতিটি row-কে অনন্যভাবে শনাক্ত করতে পারে এমন Attribute-এর বিভিন্ন স্তর।",
+      "points": [
+        "**Super Key:** unique শনাক্তকারী যেকোনো Attribute সেট (বাড়তি Attribute থাকতে পারে)",
+        "**Candidate Key:** ন্যূনতম (minimal) Super Key",
+        "**Primary Key:** Candidate Key-গুলোর মধ্যে নির্বাচিতটি; বাকিগুলো **Alternate Key**",
+        "দুই বা ততোধিক কলামের Key হলো **Composite Key**"
+      ],
+      "tip": "Super ⊇ Candidate ⊇ Primary — বড় থেকে ছোট।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A minimal super key is called— [Minimal Super Key-কে কী বলে?]",
+        "opts": [
+          "Foreign key",
+          "Candidate key",
+          "Composite key",
+          "Alternate key"
+        ],
+        "ans": 1,
+        "exp": "কোনো Attribute বাদ দিলে আর Super Key থাকে না — এমন Super Key-ই Candidate Key।"
+      }
+    },
+    {
+      "id": "view",
+      "term": "View, Stored Procedure & Trigger",
+      "bn": "ভিউ, স্টোর্ড প্রসিডিউর ও ট্রিগার",
+      "cat": "ডাটাবেস",
+      "icon": "🪟",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "ডাটাবেসের ভেতরে পুনর্ব্যবহারযোগ্য ও স্বয়ংক্রিয় লজিক তৈরির তিনটি অবজেক্ট।",
+      "points": [
+        "**View:** Query-র ফলাফলের ভার্চুয়াল টেবিল; নিজে ডাটা সংরক্ষণ করে না (Materialized View করে)",
+        "**Stored Procedure:** আগে থেকে compile করা SQL কোড, নামে কল করা যায়",
+        "**Trigger:** INSERT/UPDATE/DELETE ঘটলে **স্বয়ংক্রিয়ভাবে** চলে"
+      ],
+      "tip": "View = জানালা, Procedure = ডাকলে আসে, Trigger = নিজেই চলে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which database object executes automatically on an INSERT/UPDATE/DELETE event? — [কোনটি ইভেন্টে স্বয়ংক্রিয়ভাবে চলে?]",
+        "opts": [
+          "View",
+          "Index",
+          "Trigger",
+          "Cursor"
+        ],
+        "ans": 2,
+        "exp": "Trigger নির্দিষ্ট DML ইভেন্টে নিজে থেকেই কার্যকর হয়।"
+      }
+    },
+    {
+      "id": "olap",
+      "term": "OLTP vs OLAP & Data Warehouse",
+      "bn": "ওএলটিপি, ওএলএপি ও ডাটা ওয়্যারহাউস",
+      "cat": "ডাটাবেস",
+      "icon": "🏢",
+      "color1": "#6366f1",
+      "color2": "#a855f7",
+      "definition": "দৈনন্দিন লেনদেন (OLTP) এবং বিশ্লেষণধর্মী প্রসেসিং (OLAP)-এর পার্থক্য।",
+      "points": [
+        "**OLTP:** ছোট দ্রুত লেনদেন, normalized, ATM/ব্যাংকিং",
+        "**OLAP:** জটিল বিশ্লেষণ, ঐতিহাসিক ডাটা, denormalized (Star/Snowflake schema)",
+        "**Data Warehouse:** Subject-oriented, Integrated, Time-variant, **Non-volatile**",
+        "**ETL:** Extract → Transform → Load"
+      ],
+      "tip": "OLTP = Transaction, OLAP = Analysis।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which system is used for complex analysis of historical data? — [ঐতিহাসিক ডাটার জটিল বিশ্লেষণে কোনটি ব্যবহৃত হয়?]",
+        "opts": [
+          "OLTP",
+          "OLAP",
+          "DBMS",
+          "RDBMS"
+        ],
+        "ans": 1,
+        "exp": "OLAP ঐতিহাসিক ডাটার ওপর বিশ্লেষণ ও রিপোর্টিংয়ের জন্য।"
+      }
+    },
+    {
+      "id": "nosql",
+      "term": "NoSQL & CAP Theorem",
+      "bn": "নোএসকিউএল ও ক্যাপ থিওরেম",
+      "cat": "ডাটাবেস",
+      "icon": "🍃",
+      "color1": "#4f46e5",
+      "color2": "#06b6d4",
+      "definition": "নমনীয় স্কিমার, সহজে scale করা যায় এমন non-relational ডাটাবেস।",
+      "points": [
+        "**Document:** MongoDB; **Key-Value:** Redis; **Column:** Cassandra; **Graph:** Neo4j",
+        "**CAP:** Consistency, Availability, Partition tolerance — একসাথে **দুটির বেশি** নিশ্চিত করা যায় না",
+        "SQL-এর ACID বনাম NoSQL-এর **BASE** (Basically Available, Soft state, Eventual consistency)"
+      ],
+      "tip": "C-A-P: তিনটির মধ্যে যেকোনো দুটি।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "MongoDB is a— [MongoDB কী ধরনের ডাটাবেস?]",
+        "opts": [
+          "Relational DB",
+          "Document store",
+          "Graph DB",
+          "Key-value store"
+        ],
+        "ans": 1,
+        "exp": "MongoDB একটি Document-oriented NoSQL ডাটাবেস, ডাটা JSON-সদৃশ (BSON) ডকুমেন্টে থাকে।"
+      }
+    },
+    {
+      "id": "groupby",
+      "term": "Aggregate Functions, GROUP BY & HAVING",
+      "bn": "অ্যাগ্রিগেট ফাংশন, গ্রুপ বাই ও হ্যাভিং",
+      "cat": "ডাটাবেস",
+      "icon": "🧮",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "একাধিক row-কে একত্র করে একটি ফলাফল দেওয়া এবং গ্রুপ অনুযায়ী ফিল্টার করা।",
+      "points": [
+        "**Aggregate:** COUNT, SUM, AVG, MIN, MAX",
+        "**WHERE** গ্রুপ করার আগে row ফিল্টার করে; **HAVING** গ্রুপ করার পরে group ফিল্টার করে",
+        "Aggregate ফাংশন WHERE-এ ব্যবহার করা যায় না — HAVING-এ যায়",
+        "ক্রম: WHERE → GROUP BY → HAVING → ORDER BY"
+      ],
+      "tip": "WHERE = কাঁচা row, HAVING = তৈরি group।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which clause is used to filter groups after GROUP BY? — [GROUP BY-এর পর group ফিল্টার করে কোন ক্লজ?]",
+        "opts": [
+          "WHERE",
+          "HAVING",
+          "ORDER BY",
+          "LIMIT"
+        ],
+        "ans": 1,
+        "exp": "HAVING ক্লজ গ্রুপ তৈরির পর শর্ত প্রয়োগ করে।"
+      }
+    },
+    {
+      "id": "relalg",
+      "term": "Relational Algebra",
+      "bn": "রিলেশনাল অ্যালজেব্রা",
+      "cat": "ডাটাবেস",
+      "icon": "➗",
+      "color1": "#6366f1",
+      "color2": "#a855f7",
+      "definition": "রিলেশনের ওপর কাজ করার তাত্ত্বিক Query ভাষা, যার ওপর SQL দাঁড়িয়ে আছে।",
+      "points": [
+        "**σ (Select):** শর্ত অনুযায়ী row বাছাই; **π (Project):** নির্দিষ্ট কলাম বাছাই",
+        "**⋈ Join, × Cartesian Product, ρ Rename**",
+        "**∪ Union, ∩ Intersection, − Difference** (Union-compatible হতে হবে)"
+      ],
+      "tip": "σ = সারি (Sigma-Select), π = পাই-কলাম (Project)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In relational algebra, the σ operator is used for— [σ অপারেটর কী কাজে ব্যবহৃত হয়?]",
+        "opts": [
+          "Selecting columns",
+          "Selecting rows",
+          "Joining tables",
+          "Renaming"
+        ],
+        "ans": 1,
+        "exp": "σ (Selection) শর্ত মেনে row/tuple বাছাই করে; কলাম বাছাই করে π (Projection)।"
+      }
+    },
+    {
+      "id": "procst",
+      "term": "Process States & PCB",
+      "bn": "প্রসেস স্টেট ও পিসিবি",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🔃",
+      "color1": "#f97316",
+      "color2": "#f43f5e",
+      "definition": "একটি প্রসেস তার জীবনকালে যে অবস্থাগুলোর মধ্য দিয়ে যায় এবং OS যে ডাটা-ব্লক দিয়ে তা ট্র্যাক করে।",
+      "points": [
+        "পাঁচ অবস্থা: **New → Ready → Running → Waiting (Blocked) → Terminated**",
+        "**PCB:** PID, State, Program Counter, CPU Registers, Memory ও I/O তথ্য রাখে",
+        "**Context Switch:** এক প্রসেসের PCB সংরক্ষণ করে অন্যটির লোড করা — এটি overhead"
+      ],
+      "tip": "নতুন → প্রস্তুত → চলছে → অপেক্ষা → শেষ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A process waiting for an I/O completion is in which state? — [I/O শেষের অপেক্ষায় থাকা প্রসেস কোন অবস্থায়?]",
+        "opts": [
+          "Ready",
+          "Running",
+          "Blocked/Waiting",
+          "New"
+        ],
+        "ans": 2,
+        "exp": "I/O বা ইভেন্টের অপেক্ষায় থাকা প্রসেস Blocked/Waiting অবস্থায় থাকে।"
+      }
+    },
+    {
+      "id": "frag",
+      "term": "Memory Allocation & Fragmentation",
+      "bn": "মেমরি অ্যালোকেশন ও ফ্র্যাগমেন্টেশন",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🧩",
+      "color1": "#ef4444",
+      "color2": "#f59e0b",
+      "definition": "মেমরি বণ্টনের পর যে অব্যবহৃত বা বিক্ষিপ্ত ফাঁকা জায়গা তৈরি হয়।",
+      "points": [
+        "**Internal:** বরাদ্দ ব্লকের ভেতরে অব্যবহৃত অংশ (Paging/Fixed partition-এ)",
+        "**External:** মোট ফাঁকা জায়গা আছে কিন্তু একসাথে নয় (Variable partition-এ); সমাধান **Compaction**",
+        "বণ্টন কৌশল: **First fit, Best fit, Worst fit**"
+      ],
+      "tip": "Internal = ভেতরে ফাঁক, External = বাইরে ছড়ানো ফাঁক।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Paging suffers from— [Paging-এ কোন ধরনের fragmentation হয়?]",
+        "opts": [
+          "External fragmentation",
+          "Internal fragmentation",
+          "Both equally",
+          "None"
+        ],
+        "ans": 1,
+        "exp": "Paging-এ শেষ পেজের অব্যবহৃত অংশ নষ্ট হয় — এটি Internal fragmentation; External fragmentation হয় না।"
+      }
+    },
+    {
+      "id": "pagerep",
+      "term": "Page Replacement Algorithms",
+      "bn": "পেজ রিপ্লেসমেন্ট অ্যালগরিদম",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "♻️",
+      "color1": "#fb923c",
+      "color2": "#e11d48",
+      "definition": "ফ্রেম পূর্ণ হলে কোন পেজ সরিয়ে নতুন পেজ আনা হবে তা ঠিক করার নিয়ম।",
+      "points": [
+        "**FIFO:** সবচেয়ে পুরোনো পেজ বাদ; **Belady's Anomaly** ঘটতে পারে",
+        "**LRU:** সবচেয়ে কম সম্প্রতি ব্যবহৃত পেজ বাদ",
+        "**Optimal:** যে পেজ সবচেয়ে দেরিতে লাগবে তা বাদ — সর্বনিম্ন Page Fault, কিন্তু বাস্তবে অসম্ভব"
+      ],
+      "tip": "FIFO = আগে এসেছে আগে যাবে; LRU = অনেকদিন লাগেনি যেটা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Belady's anomaly is associated with— [Belady's Anomaly কোন অ্যালগরিদমে ঘটে?]",
+        "opts": [
+          "LRU",
+          "Optimal",
+          "FIFO",
+          "Clock"
+        ],
+        "ans": 2,
+        "exp": "FIFO-তে ফ্রেম সংখ্যা বাড়ালেও page fault বাড়তে পারে — একে Belady's Anomaly বলে।"
+      }
+    },
+    {
+      "id": "fsalloc",
+      "term": "File Allocation Methods",
+      "bn": "ফাইল অ্যালোকেশন পদ্ধতি",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🗂️",
+      "color1": "#f97316",
+      "color2": "#eab308",
+      "definition": "ডিস্কে ফাইলের ব্লকগুলো কীভাবে রাখা হবে তার পদ্ধতি।",
+      "points": [
+        "**Contiguous:** পরপর ব্লক; দ্রুত অ্যাক্সেস কিন্তু External fragmentation",
+        "**Linked:** প্রতি ব্লক পরেরটির দিকে নির্দেশ করে; Random access ধীর",
+        "**Indexed:** Index block-এ সব ব্লকের ঠিকানা; Direct access ভালো",
+        "ফাইল সিস্টেম: FAT32, NTFS (Windows), ext4 (Linux)"
+      ],
+      "tip": "একসাথে = Contiguous, শিকল = Linked, সূচি = Indexed।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which file allocation method suffers from external fragmentation? — [কোন পদ্ধতিতে External fragmentation হয়?]",
+        "opts": [
+          "Linked",
+          "Indexed",
+          "Contiguous",
+          "None"
+        ],
+        "ans": 2,
+        "exp": "Contiguous allocation-এ পরপর ফাঁকা ব্লক খুঁজতে হয়, তাই External fragmentation হয়।"
+      }
+    },
+    {
+      "id": "disk",
+      "term": "Disk Scheduling",
+      "bn": "ডিস্ক শিডিউলিং",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "💿",
+      "color1": "#f97316",
+      "color2": "#f43f5e",
+      "definition": "Disk head-এর গতিবিধি কমিয়ে সীমা-অনুরোধ (request) সামলানোর অ্যালগরিদম।",
+      "points": [
+        "**FCFS:** আসার ক্রমে; **SSTF:** সবচেয়ে কাছেরটি আগে (Starvation সম্ভব)",
+        "**SCAN (Elevator):** এক দিকে শেষ পর্যন্ত গিয়ে উল্টো দিকে; **C-SCAN:** ফিরতি পথে সার্ভিস না দিয়ে শুরুতে ফেরে",
+        "সময় = **Seek time + Rotational latency + Transfer time**"
+      ],
+      "tip": "SCAN = লিফটের মতো ওঠানামা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The 'Elevator algorithm' in disk scheduling is— [Disk scheduling-এ 'Elevator algorithm' কোনটি?]",
+        "opts": [
+          "FCFS",
+          "SSTF",
+          "SCAN",
+          "Random"
+        ],
+        "ans": 2,
+        "exp": "SCAN অ্যালগরিদম লিফটের মতো এক দিকে গিয়ে ফিরে আসে, তাই একে Elevator algorithm বলে।"
+      }
+    },
+    {
+      "id": "kernel",
+      "term": "Kernel, System Call & Modes",
+      "bn": "কার্নেল, সিস্টেম কল ও মোড",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🧠",
+      "color1": "#ef4444",
+      "color2": "#f59e0b",
+      "definition": "OS-এর মূল অংশ ও তার সাথে ব্যবহারকারী প্রোগ্রামের যোগাযোগের মাধ্যম।",
+      "points": [
+        "**Kernel:** CPU, মেমরি, ডিভাইস নিয়ন্ত্রণ করে",
+        "**System Call:** প্রোগ্রাম থেকে Kernel-এর সেবা চাওয়ার ইন্টারফেস (fork, exec, read, write)",
+        "**User mode** বনাম **Kernel mode** (mode bit); **Monolithic** বনাম **Microkernel**"
+      ],
+      "tip": "System Call = ব্যবহারকারী ও কার্নেলের সেতু।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The interface between a user program and the OS kernel is— [ইউজার প্রোগ্রাম ও কার্নেলের মধ্যে ইন্টারফেস কোনটি?]",
+        "opts": [
+          "Shell",
+          "System call",
+          "Compiler",
+          "Driver"
+        ],
+        "ans": 1,
+        "exp": "System call-এর মাধ্যমে প্রোগ্রাম কার্নেলের সুরক্ষিত সেবা ব্যবহার করে।"
+      }
+    },
+    {
+      "id": "critsec",
+      "term": "Critical Section & Race Condition",
+      "bn": "ক্রিটিক্যাল সেকশন ও রেস কন্ডিশন",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🏁",
+      "color1": "#fb923c",
+      "color2": "#e11d48",
+      "definition": "একাধিক প্রসেস শেয়ার্ড ডাটায় একসাথে কাজ করলে ফলাফল চালনার ক্রমের ওপর নির্ভর করা হলো **Race Condition**।",
+      "points": [
+        "Critical Section সমাধানের তিন শর্ত: **Mutual Exclusion, Progress, Bounded Waiting**",
+        "সমাধান: Peterson's Solution, Test-and-Set, Semaphore, Mutex",
+        "Critical Section-এ একসাথে একটির বেশি প্রসেস থাকতে পারে না"
+      ],
+      "tip": "ME-P-BW: মিউচুয়াল, প্রগ্রেস, বাউন্ডেড।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which is NOT a requirement of a critical section solution? — [কোনটি Critical Section সমাধানের শর্ত নয়?]",
+        "opts": [
+          "Mutual Exclusion",
+          "Progress",
+          "Bounded Waiting",
+          "Context Switching"
+        ],
+        "ans": 3,
+        "exp": "Context Switching কোনো শর্ত নয়; তিনটি শর্ত হলো Mutual Exclusion, Progress ও Bounded Waiting।"
+      }
+    },
+    {
+      "id": "boot",
+      "term": "Booting Process",
+      "bn": "বুটিং প্রক্রিয়া",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🔌",
+      "color1": "#f97316",
+      "color2": "#eab308",
+      "definition": "কম্পিউটার চালু হওয়ার পর OS মেমরিতে লোড হওয়ার ধাপগুলো।",
+      "points": [
+        "ক্রম: **POST → BIOS/UEFI → Bootloader (GRUB) → Kernel → OS**",
+        "**POST (Power-On Self-Test):** হার্ডওয়্যার যাচাই",
+        "**Cold boot:** বন্ধ অবস্থা থেকে; **Warm boot:** চালু অবস্থায় রিস্টার্ট"
+      ],
+      "tip": "পোস্ট → বায়োস → বুটলোডার → কার্নেল।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which test checks hardware when a computer is powered on? — [চালু হলে হার্ডওয়্যার পরীক্ষা করে কোনটি?]",
+        "opts": [
+          "POST",
+          "GRUB",
+          "DNS",
+          "BIOS Setup"
+        ],
+        "ans": 0,
+        "exp": "POST হলো Power-On Self-Test, যা বুটের শুরুতে হার্ডওয়্যার পরীক্ষা করে।"
+      }
+    },
+    {
+      "id": "linux",
+      "term": "Linux Commands & Permissions",
+      "bn": "লিনাক্স কমান্ড ও পারমিশন",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🐧",
+      "color1": "#f97316",
+      "color2": "#f43f5e",
+      "definition": "লিনাক্সের মৌলিক কমান্ড ও ফাইল অনুমতি পদ্ধতি।",
+      "points": [
+        "**ls** তালিকা, **cd** ডিরেক্টরি বদল, **pwd** বর্তমান পথ, **cp/mv/rm** কপি/সরানো/মোছা, **grep** টেক্সট খোঁজা",
+        "পারমিশন: **r=4, w=2, x=1** (Owner, Group, Others)",
+        "**chmod 755** = Owner: rwx, Group ও Others: r-x"
+      ],
+      "tip": "r=৪, w=২, x=১ — যোগ করে লিখুন।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "chmod 755 gives the owner which permissions? — [chmod 755-এ Owner কী পারমিশন পায়?]",
+        "opts": [
+          "Read only",
+          "Read & write",
+          "Read, write & execute",
+          "Execute only"
+        ],
+        "ans": 2,
+        "exp": "7 = 4+2+1 = rwx, অর্থাৎ Owner read, write ও execute তিনটিই পায়।"
+      }
+    },
+    {
+      "id": "ostype",
+      "term": "Types of Operating Systems",
+      "bn": "অপারেটিং সিস্টেমের প্রকারভেদ",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🖥️",
+      "color1": "#ef4444",
+      "color2": "#f59e0b",
+      "definition": "ব্যবহার ও কাজের ধরন অনুযায়ী OS-এর শ্রেণিবিভাগ।",
+      "points": [
+        "**Batch:** একই ধরনের জব জমিয়ে চালানো; **Time-sharing:** CPU সময় ভাগ করে (Multitasking)",
+        "**Real-Time (RTOS):** নির্দিষ্ট সময়সীমা মানা জরুরি — Hard ও Soft",
+        "**Distributed:** একাধিক কম্পিউটার একক সিস্টেমের মতো; **Embedded:** ডিভাইসের ভেতরে"
+      ],
+      "tip": "RTOS = ডেডলাইন ভাঙা চলবে না।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which OS is used where meeting deadlines is critical? — [ডেডলাইন মানা অত্যন্ত জরুরি এমন ক্ষেত্রে কোন OS?]",
+        "opts": [
+          "Batch OS",
+          "Time-sharing OS",
+          "Real-time OS",
+          "Network OS"
+        ],
+        "ans": 2,
+        "exp": "Real-Time OS নির্দিষ্ট সময়সীমার মধ্যে কাজ সম্পন্ন করার নিশ্চয়তা দেয়।"
+      }
+    },
+    {
+      "id": "mtype",
+      "term": "Multiprogramming, Multitasking & Multiprocessing",
+      "bn": "মাল্টিপ্রোগ্রামিং, মাল্টিটাস্কিং ও মাল্টিপ্রসেসিং",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "🎛️",
+      "color1": "#fb923c",
+      "color2": "#e11d48",
+      "definition": "একসাথে একাধিক কাজ সামলানোর তিনটি ভিন্ন ধারণা।",
+      "points": [
+        "**Multiprogramming:** মেমরিতে একাধিক প্রোগ্রাম; CPU idle কমানো",
+        "**Multitasking:** CPU দ্রুত টাস্ক বদলে সবাইকে সাড়া দেয় (Time-sharing)",
+        "**Multiprocessing:** একাধিক CPU/Core সত্যিকারের সমান্তরাল কাজ করে"
+      ],
+      "tip": "Multiprocessing-এ হার্ডওয়্যার বেশি, বাকি দুটিতে সময় ভাগ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Using more than one CPU in a system is called— [একাধিক CPU ব্যবহার করাকে কী বলে?]",
+        "opts": [
+          "Multitasking",
+          "Multiprocessing",
+          "Multiprogramming",
+          "Multithreading"
+        ],
+        "ans": 1,
+        "exp": "একাধিক প্রসেসর/কোরে সত্যিকারের সমান্তরাল কাজকে Multiprocessing বলে।"
+      }
+    },
+    {
+      "id": "starv",
+      "term": "Starvation & Aging",
+      "bn": "স্টারভেশন ও এজিং",
+      "cat": "অপারেটিং সিস্টেম",
+      "icon": "⏳",
+      "color1": "#f97316",
+      "color2": "#eab308",
+      "definition": "নিম্ন-অগ্রাধিকার প্রসেস অনির্দিষ্টকাল CPU না পেলে তাকে **Starvation** বলে।",
+      "points": [
+        "কারণ: Priority Scheduling ও SJF-এ উচ্চ অগ্রাধিকারের প্রসেস বারবার আসা",
+        "সমাধান: **Aging** — অপেক্ষার সময়ের সাথে প্রসেসের অগ্রাধিকার ধীরে ধীরে বাড়ানো",
+        "**Priority Inversion:** নিম্ন-অগ্রাধিকার প্রসেস লক ধরে রাখলে উচ্চটি আটকে যায়"
+      ],
+      "tip": "Aging = অপেক্ষা যত লম্বা, অগ্রাধিকার তত বেশি।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which technique solves starvation in priority scheduling? — [Priority scheduling-এ Starvation-এর সমাধান কী?]",
+        "opts": [
+          "Aging",
+          "Compaction",
+          "Paging",
+          "Swapping"
+        ],
+        "ans": 0,
+        "exp": "Aging অপেক্ষারত প্রসেসের অগ্রাধিকার ক্রমে বাড়িয়ে Starvation রোধ করে।"
+      }
+    },
+    {
+      "id": "ipclass",
+      "term": "IP Address Classes & Private IP",
+      "bn": "আইপি অ্যাড্রেস ক্লাস ও প্রাইভেট আইপি",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🏷️",
+      "color1": "#0ea5e9",
+      "color2": "#22d3ee",
+      "definition": "IPv4 ঠিকানাকে প্রথম অক্টেট অনুযায়ী পাঁচটি ক্লাসে ভাগ করা হয়।",
+      "points": [
+        "**A:** 1–126 (/8); **B:** 128–191 (/16); **C:** 192–223 (/24)",
+        "**D:** 224–239 (Multicast); **E:** 240–255 (গবেষণা); **127.x.x.x** = Loopback",
+        "Private রেঞ্জ: **10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16**"
+      ],
+      "tip": "A-B-C: ১২৬, ১৯১, ২২৩ — প্রতিটি ক্লাসের শেষ সীমা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The first octet of a Class C address ranges from— [Class C-এর প্রথম অক্টেটের পরিসর কত?]",
+        "opts": [
+          "1–126",
+          "128–191",
+          "192–223",
+          "224–239"
+        ],
+        "ans": 2,
+        "exp": "Class C ঠিকানার প্রথম অক্টেট 192 থেকে 223 পর্যন্ত।"
+      }
+    },
+    {
+      "id": "nat",
+      "term": "NAT & Proxy Server",
+      "bn": "ন্যাট ও প্রক্সি সার্ভার",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🔀",
+      "color1": "#14b8a6",
+      "color2": "#3b82f6",
+      "definition": "ব্যক্তিগত (Private) নেটওয়ার্ক থেকে ইন্টারনেটে যোগাযোগের সময় ঠিকানা রূপান্তর ও মধ্যস্থতার প্রযুক্তি।",
+      "points": [
+        "**NAT:** Private IP ↔ Public IP অনুবাদ করে; IPv4 ঠিকানা সাশ্রয় করে",
+        "**PAT:** একটি Public IP-কে একাধিক ডিভাইস পোর্ট দিয়ে ভাগ করে ব্যবহার করে",
+        "**Proxy:** ক্লায়েন্ট ও সার্ভারের মাঝে মধ্যস্থতাকারী; Caching, Filtering, Anonymity দেয়"
+      ],
+      "tip": "NAT = ঠিকানার অনুবাদক, Proxy = মধ্যস্থতাকারী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "NAT is primarily used to— [NAT প্রধানত কী কাজে ব্যবহৃত হয়?]",
+        "opts": [
+          "Translate private IPs to public IPs",
+          "Encrypt traffic",
+          "Assign MAC addresses",
+          "Resolve domain names"
+        ],
+        "ans": 0,
+        "exp": "NAT ব্যক্তিগত IP-কে Public IP-তে রূপান্তর করে।"
+      }
+    },
+    {
+      "id": "arp",
+      "term": "ARP, RARP & ICMP",
+      "bn": "এআরপি, আরএআরপি ও আইসিএমপি",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🔎",
+      "color1": "#2563eb",
+      "color2": "#06b6d4",
+      "definition": "লোকাল নেটওয়ার্কে ঠিকানা সমাধান ও নেটওয়ার্ক ত্রুটি বার্তার প্রোটোকল।",
+      "points": [
+        "**ARP:** IP ঠিকানা → MAC ঠিকানা; **RARP:** MAC → IP",
+        "**ICMP:** ত্রুটি ও নিয়ন্ত্রণ বার্তা; **ping** (Echo Request/Reply) ও **traceroute** ব্যবহার করে",
+        "ARP Data Link ও Network স্তরের মাঝামাঝি কাজ করে"
+      ],
+      "tip": "ARP = Address Resolution — IP থেকে MAC।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "ARP is used to map— [ARP কী ম্যাপ করে?]",
+        "opts": [
+          "MAC to IP",
+          "IP to MAC",
+          "Domain to IP",
+          "Port to IP"
+        ],
+        "ans": 1,
+        "exp": "ARP IP ঠিকানা থেকে MAC ঠিকানা বের করে।"
+      }
+    },
+    {
+      "id": "topo",
+      "term": "Network Topologies",
+      "bn": "নেটওয়ার্ক টপোলজি",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🕸️",
+      "color1": "#0284c7",
+      "color2": "#14b8a6",
+      "definition": "ডিভাইসগুলোর শারীরিক বা যৌক্তিক সংযোগ বিন্যাস।",
+      "points": [
+        "**Bus:** একক ক্যাবল; ক্যাবল নষ্ট হলে সব বন্ধ",
+        "**Star:** কেন্দ্রীয় Hub/Switch; সবচেয়ে প্রচলিত, কেন্দ্র ব্যর্থ হলে সব বন্ধ",
+        "**Ring:** বৃত্তাকার; **Mesh:** n টি নোডে **n(n−1)/2** লিংক, সবচেয়ে নির্ভরযোগ্য কিন্তু ব্যয়বহুল"
+      ],
+      "tip": "Star-এর সুবিধা: একটি ডিভাইস নষ্ট হলে বাকিরা চলে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "How many links are needed for a full mesh of 5 nodes? — [৫টি নোডের Full Mesh-এ কতটি লিংক লাগে?]",
+        "opts": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "ans": 1,
+        "exp": "n(n−1)/2 = 5×4/2 = 10 টি লিংক।"
+      }
+    },
+    {
+      "id": "nwdev",
+      "term": "Hub, Switch, Router, Bridge & Gateway",
+      "bn": "হাব, সুইচ, রাউটার, ব্রিজ ও গেটওয়ে",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "📶",
+      "color1": "#0ea5e9",
+      "color2": "#22d3ee",
+      "definition": "নেটওয়ার্ক ডিভাইসগুলো OSI-র কোন স্তরে কাজ করে তা জানা গুরুত্বপূর্ণ।",
+      "points": [
+        "**Hub (L1):** সব পোর্টে ডাটা ব্রডকাস্ট করে",
+        "**Switch/Bridge (L2):** MAC ঠিকানা দেখে নির্দিষ্ট পোর্টে পাঠায়",
+        "**Router (L3):** IP ঠিকানা দেখে ভিন্ন নেটওয়ার্ক সংযুক্ত করে",
+        "**Gateway:** ভিন্ন প্রোটোকলের নেটওয়ার্ক জুড়ে দেয়"
+      ],
+      "tip": "Hub বোকা, Switch চালাক, Router পথ-প্রদর্শক।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A router operates at which OSI layer? — [Router OSI-র কোন স্তরে কাজ করে?]",
+        "opts": [
+          "Physical",
+          "Data Link",
+          "Network",
+          "Transport"
+        ],
+        "ans": 2,
+        "exp": "Router Network Layer (Layer 3)-এ IP ঠিকানা দেখে প্যাকেট ফরওয়ার্ড করে।"
+      }
+    },
+    {
+      "id": "mac",
+      "term": "MAC Address & CSMA",
+      "bn": "ম্যাক অ্যাড্রেস ও সিএসএমএ",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🪪",
+      "color1": "#14b8a6",
+      "color2": "#3b82f6",
+      "definition": "NIC-এর স্থায়ী ফিজিক্যাল ঠিকানা এবং মাধ্যম ভাগ করার নিয়ম।",
+      "points": [
+        "**MAC:** ৪৮ বিট (৬ বাইট), ১২টি হেক্সাডেসিমাল অঙ্ক; প্রথম ২৪ বিট **OUI** (নির্মাতা)",
+        "**Ethernet (তারযুক্ত):** **CSMA/CD** — সংঘর্ষ শনাক্ত করে",
+        "**Wi-Fi (তারবিহীন):** **CSMA/CA** — সংঘর্ষ এড়ায়"
+      ],
+      "tip": "D = Detection (তার), A = Avoidance (বেতার)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Wi-Fi networks use which access method? — [Wi-Fi কোন অ্যাক্সেস পদ্ধতি ব্যবহার করে?]",
+        "opts": [
+          "CSMA/CD",
+          "CSMA/CA",
+          "Token passing",
+          "ALOHA"
+        ],
+        "ans": 1,
+        "exp": "তারবিহীন নেটওয়ার্কে সংঘর্ষ শনাক্ত করা কঠিন, তাই CSMA/CA (Collision Avoidance) ব্যবহার হয়।"
+      }
+    },
+    {
+      "id": "wifi",
+      "term": "IEEE Standards & Wireless Networking",
+      "bn": "আইইইই স্ট্যান্ডার্ড ও ওয়্যারলেস",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "📻",
+      "color1": "#2563eb",
+      "color2": "#06b6d4",
+      "definition": "নেটওয়ার্ক প্রযুক্তির আন্তর্জাতিক মান নির্ধারণকারী IEEE 802 পরিবার।",
+      "points": [
+        "**802.3:** Ethernet; **802.11:** Wi-Fi (a/b/g/n/ac/ax); **802.15:** Bluetooth/PAN; **802.16:** WiMAX",
+        "Wi-Fi নিরাপত্তা: WEP (দুর্বল) → **WPA2 → WPA3**",
+        "**2.4 GHz:** বেশি পাল্লা, ধীর; **5 GHz:** দ্রুত, কম পাল্লা"
+      ],
+      "tip": "802.3 = তার, 802.11 = বেতার।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "IEEE 802.11 is the standard for— [IEEE 802.11 কিসের মান?]",
+        "opts": [
+          "Ethernet",
+          "Wi-Fi",
+          "Bluetooth",
+          "WiMAX"
+        ],
+        "ans": 1,
+        "exp": "IEEE 802.11 হলো ওয়্যারলেস LAN (Wi-Fi)-এর স্ট্যান্ডার্ড।"
+      }
+    },
+    {
+      "id": "mail",
+      "term": "Email Protocols (SMTP, POP3, IMAP)",
+      "bn": "ইমেইল প্রোটোকল",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "📧",
+      "color1": "#0284c7",
+      "color2": "#14b8a6",
+      "definition": "ইমেইল পাঠানো ও গ্রহণের জন্য ব্যবহৃত প্রোটোকল।",
+      "points": [
+        "**SMTP:** ইমেইল **পাঠায়** (পোর্ট 25/587)",
+        "**POP3:** ডাউনলোড করে সাধারণত সার্ভার থেকে মুছে দেয় (পোর্ট 110)",
+        "**IMAP:** মেইল সার্ভারে রেখে একাধিক ডিভাইসে সিঙ্ক করে (পোর্ট 143)",
+        "**MIME:** ইমেইলে অ্যাটাচমেন্ট/মাল্টিমিডিয়া সমর্থন"
+      ],
+      "tip": "SMTP = Send, POP = Pull down, IMAP = Interactive sync।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which protocol is used to send email? — [ইমেইল পাঠাতে কোন প্রোটোকল?]",
+        "opts": [
+          "POP3",
+          "IMAP",
+          "SMTP",
+          "FTP"
+        ],
+        "ans": 2,
+        "exp": "SMTP (Simple Mail Transfer Protocol) ইমেইল পাঠানোর প্রোটোকল।"
+      }
+    },
+    {
+      "id": "ports",
+      "term": "Common Port Numbers",
+      "bn": "সাধারণ পোর্ট নম্বর",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🚪",
+      "color1": "#0ea5e9",
+      "color2": "#22d3ee",
+      "definition": "অ্যাপ্লিকেশন সার্ভিস শনাক্ত করার জন্য Transport স্তরের Port নম্বর (0–65535)।",
+      "points": [
+        "**FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53**",
+        "**HTTP 80, POP3 110, IMAP 143, HTTPS 443, RDP 3389**",
+        "Well-known পোর্ট: **0–1023**"
+      ],
+      "tip": "২২ = SSH (সুরক্ষিত), ২৩ = Telnet (অসুরক্ষিত); ৮০ → ৪৪৩ = HTTP → HTTPS।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "SSH uses which default port? — [SSH-এর ডিফল্ট পোর্ট কত?]",
+        "opts": [
+          "21",
+          "22",
+          "23",
+          "25"
+        ],
+        "ans": 1,
+        "exp": "SSH-এর ডিফল্ট পোর্ট 22।"
+      }
+    },
+    {
+      "id": "flow",
+      "term": "Flow Control & Congestion Control",
+      "bn": "ফ্লো ও কনজেশন কন্ট্রোল",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🚦",
+      "color1": "#14b8a6",
+      "color2": "#3b82f6",
+      "definition": "তথ্য প্রবাহের গতি নিয়ন্ত্রণের দুটি আলাদা ধারণা।",
+      "points": [
+        "**Flow Control:** প্রেরক-গ্রাহকের গতির সামঞ্জস্য (Stop-and-Wait, **Sliding Window**)",
+        "**Congestion Control:** পুরো নেটওয়ার্কের ভিড় কমানো (TCP-র Slow Start, Congestion Avoidance)",
+        "Flow control দুই প্রান্তের মধ্যে; Congestion control নেটওয়ার্ক জুড়ে"
+      ],
+      "tip": "Flow = দুজনের মধ্যে, Congestion = রাস্তার জ্যাম।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Sliding window protocol is used for— [Sliding Window কিসের জন্য?]",
+        "opts": [
+          "Flow control",
+          "Encryption",
+          "Routing",
+          "Addressing"
+        ],
+        "ans": 0,
+        "exp": "Sliding window প্রেরক ও গ্রাহকের মধ্যে Flow Control করে।"
+      }
+    },
+    {
+      "id": "errdet",
+      "term": "Error Detection & Correction",
+      "bn": "ত্রুটি শনাক্তকরণ ও সংশোধন",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🩹",
+      "color1": "#2563eb",
+      "color2": "#06b6d4",
+      "definition": "ডাটা ট্রান্সমিশনে বিট বদলে যাওয়া শনাক্ত ও ঠিক করার কৌশল।",
+      "points": [
+        "**Parity bit:** সবচেয়ে সহজ, একক বিট ত্রুটি ধরে",
+        "**CRC:** বহুল ব্যবহৃত, শক্তিশালী শনাক্তকরণ; **Checksum:** TCP/IP-তে",
+        "**Hamming Code:** একক বিট ত্রুটি **সংশোধনও** করে",
+        "Hamming distance d হলে: শনাক্ত **d−1**, সংশোধন **(d−1)/2** বিট"
+      ],
+      "tip": "Parity/CRC = ধরে, Hamming = ধরে ও ঠিক করে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which code can correct single-bit errors? — [কোন কোড একক বিট ত্রুটি সংশোধন করতে পারে?]",
+        "opts": [
+          "Parity",
+          "CRC",
+          "Hamming code",
+          "Checksum"
+        ],
+        "ans": 2,
+        "exp": "Hamming code ত্রুটি শনাক্ত ও একক বিট সংশোধন উভয়ই করতে পারে।"
+      }
+    },
+    {
+      "id": "mux",
+      "term": "Multiplexing & Switching",
+      "bn": "মাল্টিপ্লেক্সিং ও সুইচিং",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🔱",
+      "color1": "#0284c7",
+      "color2": "#14b8a6",
+      "definition": "একই মাধ্যমে একাধিক সংকেত পাঠানো এবং ডাটা গন্তব্যে পৌঁছানোর কৌশল।",
+      "points": [
+        "**FDM** (ফ্রিকোয়েন্সি), **TDM** (সময়), **WDM** (তরঙ্গদৈর্ঘ্য — ফাইবার অপটিক্সে)",
+        "**Circuit Switching:** আগে থেকে নির্দিষ্ট পথ (টেলিফোন)",
+        "**Packet Switching:** ডাটা ছোট প্যাকেটে ভাগ হয় (ইন্টারনেট)"
+      ],
+      "tip": "ইন্টারনেট = Packet Switching।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Internet primarily uses which switching technique? — [ইন্টারনেট প্রধানত কোন সুইচিং ব্যবহার করে?]",
+        "opts": [
+          "Circuit switching",
+          "Packet switching",
+          "Message switching",
+          "None"
+        ],
+        "ans": 1,
+        "exp": "ইন্টারনেট ডাটা প্যাকেটে ভেঙে পাঠায় — Packet Switching।"
+      }
+    },
+    {
+      "id": "media",
+      "term": "Transmission Media",
+      "bn": "ট্রান্সমিশন মিডিয়া",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🔌",
+      "color1": "#0ea5e9",
+      "color2": "#22d3ee",
+      "definition": "ডাটা বহনকারী ভৌত বা বেতার মাধ্যম।",
+      "points": [
+        "**Twisted Pair (UTP/STP):** সস্তা, LAN-এ প্রচলিত, RJ-45 কানেক্টর",
+        "**Coaxial:** ক্যাবল টিভি/ব্রডব্যান্ড",
+        "**Fiber Optic:** আলোর সংকেত; সর্বোচ্চ গতি, EMI-মুক্ত, ব্যয়বহুল",
+        "**Wireless:** রেডিও, মাইক্রোওয়েভ, ইনফ্রারেড, স্যাটেলাইট"
+      ],
+      "tip": "ফাইবার = আলো, তামা = বিদ্যুৎ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which medium is immune to electromagnetic interference? — [কোন মাধ্যম তড়িৎচুম্বকীয় ব্যাঘাতমুক্ত?]",
+        "opts": [
+          "UTP",
+          "Coaxial",
+          "Fiber optic",
+          "Radio waves"
+        ],
+        "ans": 2,
+        "exp": "Fiber optic আলোর সংকেত ব্যবহার করে, তাই EMI-এর প্রভাব নেই।"
+      }
+    },
+    {
+      "id": "lanwan",
+      "term": "LAN, MAN, WAN & VLAN",
+      "bn": "ল্যান, ম্যান, ওয়ান ও ভিল্যান",
+      "cat": "নেটওয়ার্কিং",
+      "icon": "🌍",
+      "color1": "#14b8a6",
+      "color2": "#3b82f6",
+      "definition": "ভৌগোলিক বিস্তার অনুযায়ী নেটওয়ার্কের শ্রেণি।",
+      "points": [
+        "**PAN** (ব্যক্তিগত) < **LAN** (ভবন/ক্যাম্পাস) < **MAN** (শহর) < **WAN** (দেশ/বিশ্ব)",
+        "**Internet** সবচেয়ে বড় WAN",
+        "**VLAN:** একই সুইচকে যৌক্তিকভাবে একাধিক আলাদা নেটওয়ার্কে ভাগ করে (নিরাপত্তা ও ব্রডকাস্ট নিয়ন্ত্রণ)"
+      ],
+      "tip": "ছোট থেকে বড়: P-L-M-W।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The Internet is an example of a— [ইন্টারনেট কোন ধরনের নেটওয়ার্ক?]",
+        "opts": [
+          "LAN",
+          "MAN",
+          "WAN",
+          "PAN"
+        ],
+        "ans": 2,
+        "exp": "ইন্টারনেট বিশ্বব্যাপী বিস্তৃত বৃহত্তম WAN।"
+      }
+    },
+    {
+      "id": "htmlcss",
+      "term": "HTML, CSS & JavaScript",
+      "bn": "এইচটিএমএল, সিএসএস ও জাভাস্ক্রিপ্ট",
+      "cat": "ওয়েব",
+      "icon": "🌐",
+      "color1": "#059669",
+      "color2": "#0ea5e9",
+      "definition": "ওয়েবপেজের তিন মূল স্তম্ভ: কাঠামো, সাজসজ্জা ও আচরণ।",
+      "points": [
+        "**HTML:** কাঠামো ও কন্টেন্ট (Markup Language)",
+        "**CSS (Cascading Style Sheets):** রং, লেআউট, ফন্ট; Box Model = Content, Padding, Border, Margin",
+        "**JavaScript:** ইন্টারঅ্যাকশন ও গতিশীলতা (Client-side scripting)"
+      ],
+      "tip": "HTML = কঙ্কাল, CSS = পোশাক, JS = প্রাণ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "CSS is used for— [CSS কী কাজে ব্যবহৃত হয়?]",
+        "opts": [
+          "Page structure",
+          "Styling pages",
+          "Database access",
+          "Server logic"
+        ],
+        "ans": 1,
+        "exp": "CSS ওয়েবপেজের স্টাইল ও লেআউট নিয়ন্ত্রণ করে।"
+      }
+    },
+    {
+      "id": "rest",
+      "term": "REST API & HTTP Methods",
+      "bn": "রেস্ট এপিআই ও এইচটিটিপি মেথড",
+      "cat": "ওয়েব",
+      "icon": "🔁",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "ওয়েবভিত্তিক সার্ভিসের মধ্যে ডাটা আদান-প্রদানের স্থাপত্যশৈলী; সাধারণত JSON ব্যবহার করে এবং **Stateless**।",
+      "points": [
+        "**GET** পড়া, **POST** তৈরি, **PUT** সম্পূর্ণ আপডেট, **PATCH** আংশিক আপডেট, **DELETE** মোছা",
+        "স্ট্যাটাস কোড: **200** OK, **201** Created, **400** Bad Request, **401** Unauthorized, **403** Forbidden, **404** Not Found, **500** Server Error"
+      ],
+      "tip": "২xx সফল, ৪xx ক্লায়েন্টের ভুল, ৫xx সার্ভারের ভুল।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "HTTP status code 404 means— [HTTP 404 কী বোঝায়?]",
+        "opts": [
+          "Forbidden",
+          "Server error",
+          "Not found",
+          "Success"
+        ],
+        "ans": 2,
+        "exp": "404 মানে অনুরোধকৃত রিসোর্স খুঁজে পাওয়া যায়নি (Not Found)।"
+      }
+    },
+    {
+      "id": "cookie",
+      "term": "Cookie, Session & Token",
+      "bn": "কুকি, সেশন ও টোকেন",
+      "cat": "ওয়েব",
+      "icon": "🍪",
+      "color1": "#059669",
+      "color2": "#0ea5e9",
+      "definition": "HTTP স্টেটলেস হওয়ায় ব্যবহারকারীর অবস্থা মনে রাখার কৌশল।",
+      "points": [
+        "**Cookie:** ব্রাউজারে (client) রাখা ছোট ডাটা (প্রায় 4 KB)",
+        "**Session:** ডাটা **সার্ভারে** থাকে, ক্লায়েন্টের কাছে শুধু Session ID",
+        "**Token (JWT):** স্বাক্ষরিত টোকেন; API-তে Authentication-এ বহুল ব্যবহৃত"
+      ],
+      "tip": "Cookie = ক্লায়েন্টে, Session = সার্ভারে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Where is session data stored? — [Session ডাটা কোথায় সংরক্ষিত হয়?]",
+        "opts": [
+          "Browser",
+          "Server",
+          "Router",
+          "DNS"
+        ],
+        "ans": 1,
+        "exp": "Session ডাটা সার্ভারে থাকে; ক্লায়েন্ট শুধু Session ID রাখে।"
+      }
+    },
+    {
+      "id": "url",
+      "term": "URL, Web Server & Browser",
+      "bn": "ইউআরএল, ওয়েব সার্ভার ও ব্রাউজার",
+      "cat": "ওয়েব",
+      "icon": "🔗",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "ওয়েব ঠিকানার গঠন এবং ক্লায়েন্ট-সার্ভার মডেল।",
+      "points": [
+        "URL: **protocol://domain:port/path?query#fragment**",
+        "**Web Server:** Apache, Nginx, IIS — অনুরোধের জবাবে পেজ পাঠায়",
+        "**Browser:** Chrome, Firefox — HTML রেন্ডার করে; **Web Crawler** সার্চ ইঞ্জিনের জন্য পেজ সংগ্রহ করে"
+      ],
+      "tip": "URL = ঠিকানা (কোথায়), URI = পরিচয়।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which of the following is a web server? — [কোনটি ওয়েব সার্ভার?]",
+        "opts": [
+          "Chrome",
+          "Apache",
+          "Python",
+          "Oracle"
+        ],
+        "ans": 1,
+        "exp": "Apache HTTP Server একটি জনপ্রিয় ওয়েব সার্ভার সফটওয়্যার।"
+      }
+    },
+    {
+      "id": "json",
+      "term": "JSON, XML & AJAX",
+      "bn": "জেসন, এক্সএমএল ও অ্যাজাক্স",
+      "cat": "ওয়েব",
+      "icon": "📦",
+      "color1": "#059669",
+      "color2": "#0ea5e9",
+      "definition": "ওয়েবে ডাটা বিনিময়ের ফরম্যাট ও কৌশল।",
+      "points": [
+        "**JSON:** key-value জোড়া, হালকা ও সহজে পড়া যায়",
+        "**XML:** ট্যাগভিত্তিক, বেশি ভারী কিন্তু কাঠামোবদ্ধ",
+        "**AJAX:** পেজ রিলোড ছাড়াই সার্ভারের সাথে অ্যাসিনক্রোনাস ডাটা বিনিময়"
+      ],
+      "tip": "JSON হালকা, XML ভারী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "AJAX allows a web page to— [AJAX ওয়েবপেজকে কী করতে দেয়?]",
+        "opts": [
+          "Update without full reload",
+          "Encrypt data",
+          "Compile code",
+          "Create database"
+        ],
+        "ans": 0,
+        "exp": "AJAX পেজ সম্পূর্ণ রিলোড না করে সার্ভার থেকে ডাটা নিয়ে অংশবিশেষ হালনাগাদ করে।"
+      }
+    },
+    {
+      "id": "lb",
+      "term": "CDN, Load Balancer & Reverse Proxy",
+      "bn": "সিডিএন, লোড ব্যালান্সার ও রিভার্স প্রক্সি",
+      "cat": "ওয়েব",
+      "icon": "⚖️",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "বড় ওয়েব সার্ভিসের গতি ও নির্ভরযোগ্যতা বাড়ানোর উপাদান।",
+      "points": [
+        "**CDN:** ব্যবহারকারীর কাছাকাছি সার্ভারে কন্টেন্ট ক্যাশ করে",
+        "**Load Balancer:** অনুরোধ একাধিক সার্ভারে সমানভাবে ভাগ করে",
+        "**Reverse Proxy:** সার্ভারের সামনে বসে অনুরোধ গ্রহণ ও ফরওয়ার্ড করে"
+      ],
+      "tip": "CDN = কাছে রাখা, Load Balancer = ভাগ করা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A load balancer is used to— [Load Balancer কী কাজ করে?]",
+        "opts": [
+          "Distribute traffic among servers",
+          "Store backups",
+          "Translate IPs",
+          "Compile code"
+        ],
+        "ans": 0,
+        "exp": "Load Balancer ট্রাফিক একাধিক সার্ভারে ভাগ করে দেয়।"
+      }
+    },
+    {
+      "id": "cia",
+      "term": "CIA Triad",
+      "bn": "সিআইএ ট্রায়াড",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🔺",
+      "color1": "#ef4444",
+      "color2": "#f97316",
+      "definition": "তথ্য নিরাপত্তার তিনটি মৌলিক লক্ষ্য।",
+      "points": [
+        "**Confidentiality:** শুধু অনুমোদিতরাই তথ্য দেখতে পারবে",
+        "**Integrity:** তথ্য অননুমোদিতভাবে পরিবর্তিত হবে না",
+        "**Availability:** প্রয়োজনের সময় তথ্য/সেবা পাওয়া যাবে",
+        "সম্পূরক: **Authentication, Non-repudiation**"
+      ],
+      "tip": "গোপনীয়তা, অখণ্ডতা, প্রাপ্যতা — C-I-A।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which CIA component ensures data is not altered? — [কোন উপাদান তথ্য পরিবর্তন রোধ নিশ্চিত করে?]",
+        "opts": [
+          "Confidentiality",
+          "Integrity",
+          "Availability",
+          "Authentication"
+        ],
+        "ans": 1,
+        "exp": "Integrity নিশ্চিত করে তথ্য অননুমোদিতভাবে বদলায়নি।"
+      }
+    },
+    {
+      "id": "cryptalgo",
+      "term": "DES, AES & RSA",
+      "bn": "ডিইএস, এইইএস ও আরএসএ",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🔏",
+      "color1": "#dc2626",
+      "color2": "#f59e0b",
+      "definition": "জনপ্রিয় এনক্রিপশন অ্যালগরিদম।",
+      "points": [
+        "**DES:** Symmetric, 64-bit ব্লক, 56-bit কী (এখন দুর্বল); **3DES** তিনবার প্রয়োগ",
+        "**AES:** Symmetric, 128-bit ব্লক, কী 128/192/256-bit — বর্তমান মান",
+        "**RSA:** Asymmetric; বড় সংখ্যার **prime factorization**-এর কাঠিন্যের ওপর নির্ভর; **Diffie-Hellman** কী বিনিময় করে"
+      ],
+      "tip": "AES = আধুনিক Symmetric, RSA = Public-Private কী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "RSA's security is based on the difficulty of— [RSA-র নিরাপত্তা কিসের কাঠিন্যের ওপর নির্ভরশীল?]",
+        "opts": [
+          "Hashing",
+          "Factoring large numbers",
+          "Sorting",
+          "Compression"
+        ],
+        "ans": 1,
+        "exp": "RSA দুটি বড় মৌলিক সংখ্যার গুণফলকে উৎপাদকে ভাঙার কাঠিন্যের ওপর নির্ভর করে।"
+      }
+    },
+    {
+      "id": "malware",
+      "term": "Virus, Worm, Trojan & Ransomware",
+      "bn": "ভাইরাস, ওয়ার্ম, ট্রোজান ও র‍্যানসমওয়্যার",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🦠",
+      "color1": "#e11d48",
+      "color2": "#7c3aed",
+      "definition": "ক্ষতিকর সফটওয়্যারের (Malware) প্রধান ধরন।",
+      "points": [
+        "**Virus:** কোনো হোস্ট ফাইলে যুক্ত হয়ে ছড়ায়; **Worm:** হোস্ট ছাড়াই নেটওয়ার্কে নিজে ছড়ায়",
+        "**Trojan:** বৈধ সফটওয়্যারের ছদ্মবেশে আসে",
+        "**Ransomware:** ফাইল এনক্রিপ্ট করে মুক্তিপণ চায়; **Spyware/Keylogger:** গোপনে তথ্য চুরি",
+        "**Botnet:** সংক্রমিত ডিভাইসের নেটওয়ার্ক (DDoS-এ ব্যবহৃত)"
+      ],
+      "tip": "Worm নিজে হাঁটে, Virus বাহক লাগে, Trojan ছদ্মবেশী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which malware self-replicates over networks without a host file? — [কোন ম্যালওয়্যার হোস্ট ফাইল ছাড়া নেটওয়ার্কে নিজে ছড়ায়?]",
+        "opts": [
+          "Virus",
+          "Worm",
+          "Trojan",
+          "Spyware"
+        ],
+        "ans": 1,
+        "exp": "Worm স্বাধীনভাবে নিজের কপি তৈরি করে নেটওয়ার্কে ছড়ায়।"
+      }
+    },
+    {
+      "id": "phish",
+      "term": "Phishing & Social Engineering",
+      "bn": "ফিশিং ও সোশ্যাল ইঞ্জিনিয়ারিং",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🎣",
+      "color1": "#0891b2",
+      "color2": "#4f46e5",
+      "definition": "প্রযুক্তি নয়, মানুষের মনস্তত্ত্বকে কাজে লাগিয়ে তথ্য হাতানোর কৌশল।",
+      "points": [
+        "**Phishing:** ভুয়া ইমেইল/ওয়েবসাইট; **Spear Phishing:** নির্দিষ্ট ব্যক্তিকে লক্ষ্য",
+        "**Whaling:** শীর্ষ কর্মকর্তাদের লক্ষ্য; **Vishing:** ভয়েস কল; **Smishing:** SMS",
+        "**Pretexting, Baiting, Tailgating** — অন্যান্য কৌশল"
+      ],
+      "tip": "Whale = বড় মাছ = বড় কর্মকর্তা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Phishing targeted at senior executives is called— [শীর্ষ কর্মকর্তাদের লক্ষ্য করে ফিশিংকে কী বলে?]",
+        "opts": [
+          "Vishing",
+          "Smishing",
+          "Whaling",
+          "Pharming"
+        ],
+        "ans": 2,
+        "exp": "Whaling হলো সিইও/শীর্ষ কর্মকর্তাদের লক্ষ্য করা Spear Phishing।"
+      }
+    },
+    {
+      "id": "mfa",
+      "term": "Authentication, Authorization & MFA",
+      "bn": "অথেন্টিকেশন, অথোরাইজেশন ও এমএফএ",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🪪",
+      "color1": "#ef4444",
+      "color2": "#f97316",
+      "definition": "কে তুমি, আর তুমি কী করতে পারো — এই দুটি আলাদা প্রশ্ন।",
+      "points": [
+        "**Authentication:** পরিচয় যাচাই; **Authorization:** অনুমতি নির্ধারণ; **Accounting:** কার্যকলাপের লগ (AAA)",
+        "**MFA-র তিন উপাদান:** জানা কিছু (Password), থাকা কিছু (OTP/Card), নিজে যা (Biometric)",
+        "দুই বা ততোধিক ভিন্ন ধরনের উপাদান মেলালে তবেই MFA"
+      ],
+      "tip": "Authn = কে? Authz = কী পারবে?",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A fingerprint is an example of— [Fingerprint কোন ধরনের Authentication উপাদান?]",
+        "opts": [
+          "Something you know",
+          "Something you have",
+          "Something you are",
+          "Somewhere you are"
+        ],
+        "ans": 2,
+        "exp": "Biometric (আঙুলের ছাপ) হলো 'something you are'।"
+      }
+    },
+    {
+      "id": "ids",
+      "term": "IDS vs IPS",
+      "bn": "আইডিএস বনাম আইপিএস",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🚨",
+      "color1": "#dc2626",
+      "color2": "#f59e0b",
+      "definition": "নেটওয়ার্কে সন্দেহজনক কার্যকলাপ শনাক্ত ও প্রতিরোধের সিস্টেম।",
+      "points": [
+        "**IDS:** শনাক্ত করে ও সতর্কবার্তা দেয় (Passive)",
+        "**IPS:** শনাক্তের পাশাপাশি ট্রাফিক **ব্লক** করে (Inline/Active)",
+        "পদ্ধতি: **Signature-based** (জানা আক্রমণ) বনাম **Anomaly-based** (স্বাভাবিকের ব্যতিক্রম)",
+        "**Honeypot:** হ্যাকারকে ফাঁদে ফেলার ভুয়া সিস্টেম"
+      ],
+      "tip": "IDS = সিসিটিভি, IPS = প্রহরী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which system can actively block malicious traffic? — [কোন সিস্টেম সক্রিয়ভাবে ক্ষতিকর ট্রাফিক ব্লক করে?]",
+        "opts": [
+          "IDS",
+          "IPS",
+          "Honeypot",
+          "Sniffer"
+        ],
+        "ans": 1,
+        "exp": "IPS (Intrusion Prevention System) শনাক্তের পর ট্রাফিক ব্লক করে।"
+      }
+    },
+    {
+      "id": "tls",
+      "term": "SSL/TLS Handshake",
+      "bn": "এসএসএল/টিএলএস হ্যান্ডশেক",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🔐",
+      "color1": "#e11d48",
+      "color2": "#7c3aed",
+      "definition": "HTTPS-এর পেছনের প্রোটোকল, যা ডাটা এনক্রিপ্ট ও সার্ভার যাচাই করে।",
+      "points": [
+        "TLS হলো SSL-এর উত্তরসূরি; প্রদান করে **Encryption, Authentication, Integrity**",
+        "Handshake-এ **Asymmetric** দিয়ে নিরাপদে **Symmetric Session Key** বিনিময় হয়",
+        "সার্ভারের পরিচয় প্রমাণ করে **CA (Certificate Authority)** প্রদত্ত ডিজিটাল সার্টিফিকেট"
+      ],
+      "tip": "শুরুতে Asymmetric (ধীর কিন্তু নিরাপদ), তারপর Symmetric (দ্রুত)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In a TLS handshake, the session key is exchanged using— [TLS Handshake-এ Session Key কীভাবে বিনিময় হয়?]",
+        "opts": [
+          "Asymmetric cryptography",
+          "Hash only",
+          "Plain text",
+          "Checksum"
+        ],
+        "ans": 0,
+        "exp": "Asymmetric ক্রিপ্টোগ্রাফি ব্যবহার করে নিরাপদে Symmetric কী ভাগ করা হয়।"
+      }
+    },
+    {
+      "id": "spoof",
+      "term": "MITM, Spoofing & Sniffing",
+      "bn": "এমআইটিএম, স্পুফিং ও স্নিফিং",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🕵️",
+      "color1": "#0891b2",
+      "color2": "#4f46e5",
+      "definition": "যোগাযোগ আড়ি পাতা বা ছদ্মবেশ ধারণের আক্রমণ।",
+      "points": [
+        "**MITM:** দুই পক্ষের মাঝে ঢুকে তথ্য আটকায়/বদলায়",
+        "**Sniffing:** নেটওয়ার্ক ট্রাফিক ধরা (Wireshark); **IP/ARP Spoofing:** ভুয়া ঠিকানা ব্যবহার",
+        "**DNS Poisoning:** ভুয়া IP দিয়ে ব্যবহারকারীকে ভুয়া সাইটে নেওয়া",
+        "প্রতিরোধ: **HTTPS, VPN, এনক্রিপশন**"
+      ],
+      "tip": "Sniff = শোঁকা (শুধু দেখা), MITM = মাঝখানে বসা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Redirecting users to a fake site by corrupting DNS is called— [DNS ক্যাশ নষ্ট করে ভুয়া সাইটে পাঠানোকে কী বলে?]",
+        "opts": [
+          "DNS poisoning",
+          "SQL injection",
+          "Brute force",
+          "Smishing"
+        ],
+        "ans": 0,
+        "exp": "DNS cache poisoning/spoofing-এ ভুল IP সংরক্ষণ করিয়ে ব্যবহারকারীকে ভুয়া সাইটে নেওয়া হয়।"
+      }
+    },
+    {
+      "id": "acl",
+      "term": "DAC, MAC & RBAC",
+      "bn": "ডিএসি, এমএসি ও আরবিএসি",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "🗄️",
+      "color1": "#ef4444",
+      "color2": "#f97316",
+      "definition": "রিসোর্সে প্রবেশাধিকার নিয়ন্ত্রণের মডেল।",
+      "points": [
+        "**DAC:** মালিক নিজে অনুমতি দেয় (Linux পারমিশন)",
+        "**MAC:** সিস্টেম নীতি ও লেবেল (Top Secret ইত্যাদি) দিয়ে নিয়ন্ত্রণ — সামরিক",
+        "**RBAC:** ভূমিকা (Role) অনুযায়ী অনুমতি — ব্যাংক/প্রতিষ্ঠানে বহুল ব্যবহৃত",
+        "**Principle of Least Privilege:** শুধু প্রয়োজনীয় অনুমতি"
+      ],
+      "tip": "RBAC = পদ অনুযায়ী অধিকার।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Access rights based on job roles is— [চাকরির ভূমিকা অনুযায়ী প্রবেশাধিকার কোন মডেল?]",
+        "opts": [
+          "DAC",
+          "MAC",
+          "RBAC",
+          "ACL only"
+        ],
+        "ans": 2,
+        "exp": "Role-Based Access Control (RBAC)-এ ব্যবহারকারীর ভূমিকা অনুযায়ী অনুমতি নির্ধারিত হয়।"
+      }
+    },
+    {
+      "id": "backup",
+      "term": "Backup, RTO/RPO & Disaster Recovery",
+      "bn": "ব্যাকআপ, আরটিও/আরপিও ও ডিজাস্টার রিকভারি",
+      "cat": "সাইবার সিকিউরিটি",
+      "icon": "💾",
+      "color1": "#dc2626",
+      "color2": "#f59e0b",
+      "definition": "ডাটা হারালে বা দুর্যোগে সেবা পুনরুদ্ধারের পরিকল্পনা।",
+      "points": [
+        "**Full** (সব), **Incremental** (শেষ ব্যাকআপের পর পরিবর্তন), **Differential** (শেষ Full-এর পর পরিবর্তন)",
+        "**RPO:** সর্বোচ্চ কতটুকু ডাটা হারানো সহনীয়; **RTO:** সর্বোচ্চ কত সময়ে সেবা ফেরাতে হবে",
+        "DR সাইট: **Hot** (তাৎক্ষণিক), **Warm**, **Cold**"
+      ],
+      "tip": "RPO = কতটা ডাটা, RTO = কতটা সময়।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "RPO defines the maximum acceptable— [RPO কী নির্ধারণ করে?]",
+        "opts": [
+          "Data loss measured in time",
+          "Recovery cost",
+          "Hardware count",
+          "Network speed"
+        ],
+        "ans": 0,
+        "exp": "RPO হলো সময়ের হিসেবে সর্বোচ্চ গ্রহণযোগ্য ডাটা-ক্ষতি।"
+      }
+    },
+    {
+      "id": "gates",
+      "term": "Logic Gates",
+      "bn": "লজিক গেট",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🚪",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "ডিজিটাল সার্কিটের মৌলিক বিল্ডিং ব্লক।",
+      "points": [
+        "**AND** (সব ১ হলে ১), **OR** (যেকোনো ১ হলে ১), **NOT** (উল্টে দেয়)",
+        "**NAND ও NOR হলো Universal Gate** — এগুলো দিয়ে যেকোনো গেট বানানো যায়",
+        "**XOR:** ইনপুট ভিন্ন হলে ১; **XNOR:** একই হলে ১"
+      ],
+      "tip": "Universal = NAND ও NOR।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which gates are called universal gates? — [কোন গেটগুলোকে Universal Gate বলে?]",
+        "opts": [
+          "AND, OR",
+          "XOR, XNOR",
+          "NAND, NOR",
+          "NOT, AND"
+        ],
+        "ans": 2,
+        "exp": "NAND ও NOR দিয়ে অন্য সব গেট তৈরি করা যায়, তাই এরা Universal Gate।"
+      }
+    },
+    {
+      "id": "adder",
+      "term": "Half Adder, Full Adder & Subtractor",
+      "bn": "হাফ অ্যাডার, ফুল অ্যাডার ও সাবট্র্যাক্টর",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "➕",
+      "color1": "#7c3aed",
+      "color2": "#2dd4bf",
+      "definition": "বাইনারি যোগ-বিয়োগের কম্বিনেশনাল সার্কিট।",
+      "points": [
+        "**Half Adder:** Sum = A ⊕ B, Carry = A·B (দুটি ইনপুট)",
+        "**Full Adder:** Sum = A ⊕ B ⊕ Cin (তিনটি ইনপুট); দুটি Half Adder + একটি OR দিয়ে গঠিত",
+        "**Half Subtractor:** Difference = A ⊕ B, Borrow = A'·B"
+      ],
+      "tip": "Sum = XOR, Carry = AND।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The carry output of a half adder is given by— [Half Adder-এর Carry কোন গেটের আউটপুট?]",
+        "opts": [
+          "XOR",
+          "AND",
+          "OR",
+          "NAND"
+        ],
+        "ans": 1,
+        "exp": "Half Adder-এ Sum = A⊕B এবং Carry = A·B (AND)।"
+      }
+    },
+    {
+      "id": "muxdec",
+      "term": "Multiplexer, Decoder & Encoder",
+      "bn": "মাল্টিপ্লেক্সার, ডিকোডার ও এনকোডার",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🎚️",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "ডাটা নির্বাচন ও কোড রূপান্তরের কম্বিনেশনাল সার্কিট।",
+      "points": [
+        "**MUX:** 2ⁿ ইনপুট, n সিলেক্ট লাইন, ১ আউটপুট; **DEMUX** উল্টো",
+        "**Decoder:** n ইনপুট → 2ⁿ আউটপুট; **Encoder:** 2ⁿ → n",
+        "**Priority Encoder:** একাধিক ইনপুট সক্রিয় হলে সর্বোচ্চ অগ্রাধিকারেরটি এনকোড করে"
+      ],
+      "tip": "MUX = অনেক থেকে একটি বাছাই।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "How many select lines does an 8:1 multiplexer have? — [৮:১ MUX-এ কয়টি সিলেক্ট লাইন?]",
+        "opts": [
+          "2",
+          "3",
+          "4",
+          "8"
+        ],
+        "ans": 1,
+        "exp": "2ⁿ = 8 হলে n = 3 টি সিলেক্ট লাইন।"
+      }
+    },
+    {
+      "id": "counter",
+      "term": "Counters & Registers",
+      "bn": "কাউন্টার ও রেজিস্টার",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🔢",
+      "color1": "#7c3aed",
+      "color2": "#2dd4bf",
+      "definition": "Flip-Flop দিয়ে গঠিত সিকোয়েন্সিয়াল সার্কিট।",
+      "points": [
+        "**Asynchronous (Ripple)** কাউন্টারে ক্লক ধাপে ধাপে; **Synchronous** কাউন্টারে সব FF একসাথে ক্লক পায় (দ্রুত)",
+        "n টি Flip-Flop দিয়ে সর্বোচ্চ **2ⁿ** অবস্থা গণনা সম্ভব (Mod-2ⁿ)",
+        "**Shift Register:** SISO, SIPO, PISO, PIPO"
+      ],
+      "tip": "Synchronous = একসাথে ক্লক = দ্রুত।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A counter with 4 flip-flops can have a maximum modulus of— [৪টি Flip-Flopের কাউন্টারের সর্বোচ্চ মডুলাস কত?]",
+        "opts": [
+          "4",
+          "8",
+          "16",
+          "32"
+        ],
+        "ans": 2,
+        "exp": "2⁴ = 16।"
+      }
+    },
+    {
+      "id": "numsys",
+      "term": "Number Systems & Complement",
+      "bn": "সংখ্যা পদ্ধতি ও কমপ্লিমেন্ট",
+      "cat": "ডিজিটাল লজিক",
+      "icon": "🔟",
+      "color1": "#8b5cf6",
+      "color2": "#ec4899",
+      "definition": "কম্পিউটারে সংখ্যা ও কোড উপস্থাপনের পদ্ধতি।",
+      "points": [
+        "বেস: Binary(2), Octal(8), Decimal(10), Hex(16)",
+        "**2's complement** = 1's complement + 1; n-বিটে পরিসর **−2ⁿ⁻¹ থেকে 2ⁿ⁻¹−1**",
+        "**BCD:** প্রতি দশমিক অঙ্ক ৪ বিটে; **Gray Code:** পরপর মানে এক বিট বদলায়; **ASCII:** ৭ বিট"
+      ],
+      "tip": "৮ বিট 2's complement: −১২৮ থেকে +১২৭।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The range of an 8-bit 2's complement number is— [৮-বিট 2's complement-এর পরিসর কত?]",
+        "opts": [
+          "0 to 255",
+          "−127 to 127",
+          "−128 to 127",
+          "−256 to 255"
+        ],
+        "ans": 2,
+        "exp": "−2⁷ থেকে 2⁷−1, অর্থাৎ −128 থেকে 127।"
+      }
+    },
+    {
+      "id": "memtype",
+      "term": "Memory Hierarchy, RAM & ROM",
+      "bn": "মেমরি হায়ারার্কি, র‍্যাম ও রম",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🧱",
+      "color1": "#0d9488",
+      "color2": "#2563eb",
+      "definition": "গতি, খরচ ও আকারের ভারসাম্যে মেমরির স্তরবিন্যাস।",
+      "points": [
+        "ক্রম (দ্রুত→ধীর): **Register → Cache → RAM → SSD/HDD**; উপরে গেলে দাম বাড়ে, আকার কমে",
+        "**SRAM** (Flip-Flop, দ্রুত, Cache-এ) বনাম **DRAM** (Capacitor, Refresh লাগে, Main Memory)",
+        "**ROM:** স্থায়ী (non-volatile) — PROM, EPROM, EEPROM, Flash"
+      ],
+      "tip": "RAM অস্থায়ী (Volatile), ROM স্থায়ী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Cache memory is built using— [Cache মেমরি কী দিয়ে তৈরি?]",
+        "opts": [
+          "DRAM",
+          "SRAM",
+          "ROM",
+          "Magnetic disk"
+        ],
+        "ans": 1,
+        "exp": "Cache সাধারণত দ্রুত গতির SRAM দিয়ে তৈরি।"
+      }
+    },
+    {
+      "id": "instcycle",
+      "term": "Instruction Cycle & CPU Registers",
+      "bn": "ইন্সট্রাকশন সাইকেল ও সিপিইউ রেজিস্টার",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🔄",
+      "color1": "#14b8a6",
+      "color2": "#6366f1",
+      "definition": "CPU যেভাবে একটি নির্দেশ সম্পন্ন করে।",
+      "points": [
+        "ধাপ: **Fetch → Decode → Execute** (→ Store)",
+        "**PC:** পরবর্তী নির্দেশের ঠিকানা; **IR:** বর্তমান নির্দেশ; **MAR:** মেমরি ঠিকানা; **MDR:** মেমরি ডাটা; **ACC:** ফলাফল",
+        "**ALU** গাণিতিক/লজিক্যাল কাজ, **CU** নিয়ন্ত্রণ করে"
+      ],
+      "tip": "PC = পরের পাতার নম্বর।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The register holding the address of the next instruction is— [পরবর্তী নির্দেশের ঠিকানা কোন রেজিস্টারে থাকে?]",
+        "opts": [
+          "IR",
+          "MAR",
+          "PC",
+          "ACC"
+        ],
+        "ans": 2,
+        "exp": "Program Counter (PC) পরবর্তী নির্দেশের ঠিকানা ধারণ করে।"
+      }
+    },
+    {
+      "id": "addrmode",
+      "term": "Addressing Modes",
+      "bn": "অ্যাড্রেসিং মোড",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🎯",
+      "color1": "#0d9488",
+      "color2": "#2563eb",
+      "definition": "নির্দেশে অপারেন্ড কোথায় আছে তা নির্ধারণের পদ্ধতি।",
+      "points": [
+        "**Immediate:** অপারেন্ড নির্দেশের ভেতরেই; **Direct:** নির্দেশে মেমরি ঠিকানা",
+        "**Indirect:** ঠিকানার ঠিকানা; **Register:** অপারেন্ড রেজিস্টারে",
+        "**Indexed/Base/Relative:** ঠিকানা = রেজিস্টার + অফসেট (অ্যারে ও লুপে সুবিধাজনক)"
+      ],
+      "tip": "Immediate সবচেয়ে দ্রুত — মেমরি অ্যাক্সেস লাগে না।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In immediate addressing, the operand is— [Immediate Addressing-এ অপারেন্ড কোথায় থাকে?]",
+        "opts": [
+          "In memory",
+          "In a register",
+          "In the instruction itself",
+          "On disk"
+        ],
+        "ans": 2,
+        "exp": "Immediate mode-এ অপারেন্ড নির্দেশের অংশ হিসেবেই থাকে।"
+      }
+    },
+    {
+      "id": "riscisc",
+      "term": "RISC vs CISC",
+      "bn": "রিস্ক বনাম সিস্ক",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "⚙️",
+      "color1": "#14b8a6",
+      "color2": "#6366f1",
+      "definition": "প্রসেসরের নির্দেশমালার দুটি দর্শন।",
+      "points": [
+        "**RISC:** সরল ও নির্দিষ্ট দৈর্ঘ্যের নির্দেশ, Load/Store স্থাপত্য, বেশি রেজিস্টার, Pipelining সহজ (ARM)",
+        "**CISC:** জটিল ও পরিবর্তনশীল দৈর্ঘ্যের নির্দেশ, Microcode, কম কোড-সাইজ (x86 — Intel/AMD)"
+      ],
+      "tip": "RISC = Reduced (সহজ), CISC = Complex (জটিল)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "ARM processors are based on— [ARM প্রসেসর কোন স্থাপত্যভিত্তিক?]",
+        "opts": [
+          "CISC",
+          "RISC",
+          "VLIW",
+          "Harvard only"
+        ],
+        "ans": 1,
+        "exp": "ARM হলো RISC স্থাপত্যের উদাহরণ।"
+      }
+    },
+    {
+      "id": "vonn",
+      "term": "Von Neumann vs Harvard Architecture",
+      "bn": "ভন নিউম্যান বনাম হার্ভার্ড",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🏛️",
+      "color1": "#0d9488",
+      "color2": "#2563eb",
+      "definition": "ইনস্ট্রাকশন ও ডাটা মেমরিতে রাখার দুটি ভিন্ন নকশা।",
+      "points": [
+        "**Von Neumann:** ইনস্ট্রাকশন ও ডাটা একই মেমরি ও বাস — **Von Neumann Bottleneck**",
+        "**Harvard:** ইনস্ট্রাকশন ও ডাটার আলাদা মেমরি ও বাস — একসাথে অ্যাক্সেস সম্ভব (মাইক্রোকন্ট্রোলার/DSP)",
+        "**Stored Program Concept:** প্রোগ্রাম মেমরিতে সংরক্ষিত থাকে"
+      ],
+      "tip": "Harvard = দুই আলাদা বাসস্থান।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which architecture uses separate memories for instructions and data? — [কোন স্থাপত্যে ইনস্ট্রাকশন ও ডাটার আলাদা মেমরি?]",
+        "opts": [
+          "Von Neumann",
+          "Harvard",
+          "Both",
+          "Neither"
+        ],
+        "ans": 1,
+        "exp": "Harvard architecture-এ ইনস্ট্রাকশন ও ডাটার জন্য পৃথক মেমরি ও বাস থাকে।"
+      }
+    },
+    {
+      "id": "bus",
+      "term": "Data, Address & Control Bus",
+      "bn": "ডাটা, অ্যাড্রেস ও কন্ট্রোল বাস",
+      "cat": "কম্পিউটার আর্কিটেকচার",
+      "icon": "🚌",
+      "color1": "#14b8a6",
+      "color2": "#6366f1",
+      "definition": "CPU, মেমরি ও I/O-র মধ্যে তথ্য আদান-প্রদানের পথ।",
+      "points": [
+        "**Data Bus:** দ্বিমুখী; প্রস্থ = শব্দের আকার",
+        "**Address Bus:** একমুখী; n-বিট হলে **2ⁿ** ঠিকানা (মেমরি ক্ষমতা নির্ধারণ করে)",
+        "**Control Bus:** Read/Write ও টাইমিং সংকেত"
+      ],
+      "tip": "Address একমুখী, Data দ্বিমুখী।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A 16-bit address bus can address— [১৬-বিট অ্যাড্রেস বাস কত মেমরি লোকেশন অ্যাক্সেস করতে পারে?]",
+        "opts": [
+          "16 KB",
+          "32 KB",
+          "64 KB",
+          "256 KB"
+        ],
+        "ans": 2,
+        "exp": "2¹⁶ = 65,536 = 64K লোকেশন।"
+      }
+    },
+    {
+      "id": "hashtbl",
+      "term": "Hash Table & Collision Handling",
+      "bn": "হ্যাশ টেবিল ও কলিশন",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🧷",
+      "color1": "#10b981",
+      "color2": "#84cc16",
+      "definition": "Hash Function দিয়ে Key-কে সরাসরি ইনডেক্সে রূপান্তর করে গড়ে **O(1)** সময়ে খোঁজার ডাটা স্ট্রাকচার।",
+      "points": [
+        "**Collision:** দুটি Key একই ইনডেক্স পেলে",
+        "**Chaining:** প্রতি স্লটে Linked List",
+        "**Open Addressing:** Linear Probing, Quadratic Probing, Double Hashing",
+        "**Load Factor** = উপাদান ÷ স্লট; বেশি হলে কর্মদক্ষতা কমে"
+      ],
+      "tip": "Chaining = লাইন, Probing = পরের ফাঁকা সিট খোঁজা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Chaining resolves hash collisions using— [Chaining কিভাবে Collision সমাধান করে?]",
+        "opts": [
+          "Linked lists at each slot",
+          "Probing next slots",
+          "Resizing only",
+          "Deleting keys"
+        ],
+        "ans": 0,
+        "exp": "Chaining-এ প্রতি স্লটে একটি Linked List রেখে একাধিক Key সংরক্ষণ করা হয়।"
+      }
+    },
+    {
+      "id": "treetrav",
+      "term": "Tree Traversals",
+      "bn": "ট্রি ট্র্যাভার্সাল",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🌲",
+      "color1": "#059669",
+      "color2": "#65a30d",
+      "definition": "বাইনারি ট্রির সব নোড নির্দিষ্ট ক্রমে ভ্রমণ করার পদ্ধতি।",
+      "points": [
+        "**Inorder (L-N-R):** BST-এ **ক্রমানুসারে সাজানো** আউটপুট দেয়",
+        "**Preorder (N-L-R):** ট্রি কপি করতে/Prefix; **Postorder (L-R-N):** ট্রি মুছতে/Postfix",
+        "**Level Order:** স্তর ধরে ধরে (Queue/BFS)",
+        "Inorder + Preorder (বা Postorder) থেকে অনন্য ট্রি পুনর্গঠন সম্ভব"
+      ],
+      "tip": "N-এর অবস্থান: Pre = আগে, In = মাঝে, Post = পরে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Inorder traversal of a BST produces— [BST-এর Inorder Traversal কী উৎপন্ন করে?]",
+        "opts": [
+          "Random order",
+          "Sorted order",
+          "Reverse level order",
+          "Postfix expression"
+        ],
+        "ans": 1,
+        "exp": "BST-এর Inorder Traversal মানগুলো ঊর্ধ্বক্রমে সাজানো অবস্থায় দেয়।"
+      }
+    },
+    {
+      "id": "bintree",
+      "term": "Binary Tree Properties",
+      "bn": "বাইনারি ট্রির বৈশিষ্ট্য",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🔱",
+      "color1": "#16a34a",
+      "color2": "#0891b2",
+      "definition": "বাইনারি ট্রির নোড ও উচ্চতার গাণিতিক সম্পর্ক।",
+      "points": [
+        "i-তম স্তরে সর্বোচ্চ **2ⁱ** নোড (রুট স্তর ০)",
+        "উচ্চতা h হলে সর্বোচ্চ নোড = **2ʰ⁺¹ − 1**",
+        "**Leaf = Degree-2 নোড + 1**; n লিফের Full Binary Tree-তে মোট নোড **2n − 1**",
+        "ধরন: **Full, Complete, Perfect, Skewed**"
+      ],
+      "tip": "লিফ = দুই-সন্তানওয়ালা নোড + ১।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A full binary tree with n leaves has how many nodes? — [n লিফওয়ালা Full Binary Tree-তে মোট নোড কত?]",
+        "opts": [
+          "n+1",
+          "2n−1",
+          "2n",
+          "n²"
+        ],
+        "ans": 1,
+        "exp": "Full Binary Tree-তে মোট নোড = 2n − 1।"
+      }
+    },
+    {
+      "id": "graphrep",
+      "term": "Graph Representation",
+      "bn": "গ্রাফ উপস্থাপন",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "📈",
+      "color1": "#10b981",
+      "color2": "#84cc16",
+      "definition": "গ্রাফকে মেমরিতে সংরক্ষণের দুটি প্রধান উপায়।",
+      "points": [
+        "**Adjacency Matrix:** V×V ম্যাট্রিক্স; স্পেস **O(V²)**; Edge যাচাই O(1)",
+        "**Adjacency List:** স্পেস **O(V+E)**; Sparse গ্রাফে ভালো",
+        "n শীর্ষের **Complete Graph**-এ প্রান্ত = n(n−1)/2; **Tree**-তে প্রান্ত = n−1"
+      ],
+      "tip": "Sparse গ্রাফ = List, Dense গ্রাফ = Matrix।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "How many edges are in a complete undirected graph with 6 vertices? — [৬ শীর্ষের Complete গ্রাফে কয়টি প্রান্ত?]",
+        "opts": [
+          "12",
+          "15",
+          "18",
+          "30"
+        ],
+        "ans": 1,
+        "exp": "6×5/2 = 15।"
+      }
+    },
+    {
+      "id": "btree",
+      "term": "B-Tree & B+ Tree",
+      "bn": "বি-ট্রি ও বি+ ট্রি",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🌿",
+      "color1": "#059669",
+      "color2": "#65a30d",
+      "definition": "ডিস্কভিত্তিক ডাটাবেস ও ফাইল সিস্টেমে ব্যবহৃত Multiway Balanced Search Tree।",
+      "points": [
+        "Order m হলে একটি নোডে সর্বোচ্চ **m সন্তান** ও **m−1 কী**",
+        "সব লিফ একই স্তরে — সবসময় **Balanced**",
+        "**B+ Tree:** সব ডাটা শুধু লিফে, লিফগুলো Linked List-এ যুক্ত — Range query দ্রুত"
+      ],
+      "tip": "B+ = ডাটা কেবল পাতায়।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In a B+ Tree, actual data records are stored in— [B+ Tree-তে প্রকৃত ডাটা কোথায় থাকে?]",
+        "opts": [
+          "Root only",
+          "Internal nodes",
+          "Leaf nodes",
+          "Every node"
+        ],
+        "ans": 2,
+        "exp": "B+ Tree-তে ডাটা শুধু লিফ নোডে থাকে এবং লিফগুলো পরস্পর যুক্ত।"
+      }
+    },
+    {
+      "id": "expr",
+      "term": "Infix, Prefix & Postfix",
+      "bn": "ইনফিক্স, প্রিফিক্স ও পোস্টফিক্স",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🧾",
+      "color1": "#16a34a",
+      "color2": "#0891b2",
+      "definition": "এক্সপ্রেশন লেখার তিন ধরন; Postfix/Prefix-এ বন্ধনীর দরকার হয় না।",
+      "points": [
+        "**Infix:** A + B; **Prefix:** + A B; **Postfix:** A B +",
+        "রূপান্তর ও মান নির্ণয়ে **Stack** ব্যবহৃত হয়",
+        "প্রাধান্য: **^ > * / > + −**",
+        "উদাহরণ: A + B * C → Postfix **A B C * +**"
+      ],
+      "tip": "Postfix মানে অপারেটর পরে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The postfix form of A + B * C is— [A + B * C-এর Postfix কী?]",
+        "opts": [
+          "AB+C*",
+          "ABC*+",
+          "+A*BC",
+          "ABC+*"
+        ],
+        "ans": 1,
+        "exp": "* অগ্রাধিকার বেশি, তাই B*C আগে: A B C * +।"
+      }
+    },
+    {
+      "id": "cqueue",
+      "term": "Circular Queue, Deque & Priority Queue",
+      "bn": "সার্কুলার কিউ, ডিকিউ ও প্রায়োরিটি কিউ",
+      "cat": "ডাটা স্ট্রাকচার",
+      "icon": "🔄",
+      "color1": "#10b981",
+      "color2": "#84cc16",
+      "definition": "সাধারণ Queue-এর উন্নত রূপ।",
+      "points": [
+        "**Circular Queue:** শেষ ঘর থেকে শুরুতে ঘুরে আসে, ফাঁকা জায়গা অপচয় হয় না; Full শর্ত **(rear+1) % n == front**",
+        "**Deque:** দুই প্রান্ত থেকেই Insert/Delete",
+        "**Priority Queue:** অগ্রাধিকার অনুযায়ী Dequeue — সাধারণত Heap দিয়ে"
+      ],
+      "tip": "Circular = বৃত্তাকার, Deque = দুই মুখ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In a circular queue of size n, the queue is full when— [Circular Queue পূর্ণ হওয়ার শর্ত কী?]",
+        "opts": [
+          "rear == n",
+          "(rear+1) % n == front",
+          "front == 0",
+          "rear == front"
+        ],
+        "ans": 1,
+        "exp": "Circular Queue-তে (rear+1) % n == front হলে queue পূর্ণ।"
+      }
+    },
+    {
+      "id": "bsearch",
+      "term": "Binary Search",
+      "bn": "বাইনারি সার্চ",
+      "cat": "অ্যালগরিদম",
+      "icon": "🔍",
+      "color1": "#22c55e",
+      "color2": "#06b6d4",
+      "definition": "**সাজানো** অ্যারেতে মাঝের উপাদানের সাথে তুলনা করে প্রতিবার অর্ধেক বাদ দিয়ে খোঁজার পদ্ধতি।",
+      "points": [
+        "সময় জটিলতা **O(log n)**; Linear Search **O(n)**",
+        "পূর্বশর্ত: অ্যারে অবশ্যই **Sorted** হতে হবে",
+        "ধাপ: mid = (low+high)/2 → বড়/ছোট দেখে এক পাশ বাদ",
+        "Space: Iterative **O(1)**, Recursive O(log n)"
+      ],
+      "tip": "প্রতিবার অর্ধেক — তাই log।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The time complexity of binary search is— [Binary Search-এর সময় জটিলতা কত?]",
+        "opts": [
+          "O(n)",
+          "O(log n)",
+          "O(n log n)",
+          "O(1)"
+        ],
+        "ans": 1,
+        "exp": "প্রতিধাপে অনুসন্ধান-পরিসর অর্ধেক হয়, তাই O(log n)।"
+      }
+    },
+    {
+      "id": "dnc",
+      "term": "Divide & Conquer & Master Theorem",
+      "bn": "ডিভাইড অ্যান্ড কনকার ও মাস্টার থিওরেম",
+      "cat": "অ্যালগরিদম",
+      "icon": "✂️",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "সমস্যাকে ছোট অংশে ভাগ করে সমাধান করে ফলাফল জোড়া লাগানোর কৌশল।",
+      "points": [
+        "উদাহরণ: **Merge Sort, Quick Sort, Binary Search, Strassen**",
+        "Merge Sort: **T(n) = 2T(n/2) + n → O(n log n)**",
+        "Binary Search: **T(n) = T(n/2) + 1 → O(log n)**",
+        "Master Theorem: **T(n) = aT(n/b) + f(n)**"
+      ],
+      "tip": "ভাগ করো, জয় করো, জোড়া দাও।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The recurrence T(n) = 2T(n/2) + n solves to— [T(n) = 2T(n/2) + n-এর সমাধান কী?]",
+        "opts": [
+          "O(n)",
+          "O(n log n)",
+          "O(n²)",
+          "O(log n)"
+        ],
+        "ans": 1,
+        "exp": "Master Theorem অনুযায়ী এটি O(n log n) — Merge Sort-এর জটিলতা।"
+      }
+    },
+    {
+      "id": "mst",
+      "term": "Minimum Spanning Tree (Kruskal & Prim)",
+      "bn": "মিনিমাম স্প্যানিং ট্রি",
+      "cat": "অ্যালগরিদম",
+      "icon": "🌉",
+      "color1": "#f59e0b",
+      "color2": "#ef4444",
+      "definition": "সব শীর্ষকে সংযুক্ত করে এমন ট্রি যার মোট ওজন সর্বনিম্ন ও কোনো চক্র নেই।",
+      "points": [
+        "n শীর্ষের MST-তে প্রান্ত সংখ্যা **n−1**",
+        "**Kruskal:** প্রান্তগুলো ওজন অনুযায়ী সাজিয়ে বাছাই (Union-Find দিয়ে চক্র এড়ায়)",
+        "**Prim:** একটি শীর্ষ থেকে শুরু করে সবচেয়ে সস্তা প্রান্ত দিয়ে বাড়ে",
+        "দুটিই **Greedy** অ্যালগরিদম"
+      ],
+      "tip": "Kruskal = প্রান্ত ধরে, Prim = শীর্ষ ধরে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "An MST of a graph with n vertices has how many edges? — [n শীর্ষের MST-তে কয়টি প্রান্ত থাকে?]",
+        "opts": [
+          "n",
+          "n−1",
+          "n+1",
+          "n/2"
+        ],
+        "ans": 1,
+        "exp": "Spanning Tree-তে সর্বদা n−1 টি প্রান্ত থাকে।"
+      }
+    },
+    {
+      "id": "npc",
+      "term": "P, NP & NP-Complete",
+      "bn": "পি, এনপি ও এনপি-কমপ্লিট",
+      "cat": "অ্যালগরিদম",
+      "icon": "🧩",
+      "color1": "#22c55e",
+      "color2": "#06b6d4",
+      "definition": "সমস্যার কম্পিউটেশনাল কাঠিন্যের শ্রেণিবিভাগ।",
+      "points": [
+        "**P:** পলিনোমিয়াল সময়ে সমাধানযোগ্য; **NP:** সমাধান পলিনোমিয়াল সময়ে **যাচাই** করা যায়",
+        "**NP-Complete:** NP-তে আছে এবং NP-র সবচেয়ে কঠিন; **NP-Hard:** অন্তত ততটা কঠিন",
+        "প্রথম NP-Complete সমস্যা: **SAT (Cook's Theorem)**; উদাহরণ: TSP, Knapsack, Graph Coloring"
+      ],
+      "tip": "P = সহজে সমাধান, NP = সহজে যাচাই।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The first problem proved NP-complete was— [প্রথম প্রমাণিত NP-Complete সমস্যা কোনটি?]",
+        "opts": [
+          "TSP",
+          "SAT",
+          "Knapsack",
+          "Graph coloring"
+        ],
+        "ans": 1,
+        "exp": "Cook's Theorem দিয়ে Boolean Satisfiability (SAT) প্রথম NP-Complete প্রমাণিত হয়।"
+      }
+    },
+    {
+      "id": "backtrack",
+      "term": "Backtracking & Branch and Bound",
+      "bn": "ব্যাকট্র্যাকিং ও ব্রাঞ্চ অ্যান্ড বাউন্ড",
+      "cat": "অ্যালগরিদম",
+      "icon": "↩️",
+      "color1": "#10b981",
+      "color2": "#3b82f6",
+      "definition": "সব সম্ভাবনা যাচাই করে অসম্ভবগুলো আগেই ছেঁটে ফেলার কৌশল।",
+      "points": [
+        "**Backtracking:** পছন্দ করে এগোয়, ভুল পথ হলে পিছিয়ে অন্য পথ — DFS-সদৃশ",
+        "উদাহরণ: **N-Queens, Sudoku, Graph Coloring, Hamiltonian Cycle**",
+        "**Branch & Bound:** অপটিমাইজেশন সমস্যায় (TSP, 0/1 Knapsack) সীমা দিয়ে অপ্রয়োজনীয় শাখা ছাঁটে"
+      ],
+      "tip": "ভুল হলে ফিরে এসো (Back) — Backtracking।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "N-Queens problem is typically solved using— [N-Queens সাধারণত কোন কৌশলে সমাধান হয়?]",
+        "opts": [
+          "Greedy",
+          "Backtracking",
+          "Hashing",
+          "Sorting"
+        ],
+        "ans": 1,
+        "exp": "N-Queens সমস্যা Backtracking দিয়ে সমাধান করা হয়।"
+      }
+    },
+    {
+      "id": "shortest",
+      "term": "Floyd-Warshall, Bellman-Ford & Topological Sort",
+      "bn": "ফ্লয়েড-ওয়ারশাল, বেলম্যান-ফোর্ড ও টোপোলজিক্যাল সর্ট",
+      "cat": "অ্যালগরিদম",
+      "icon": "🛤️",
+      "color1": "#f59e0b",
+      "color2": "#ef4444",
+      "definition": "গ্রাফের আরও গুরুত্বপূর্ণ অ্যালগরিদম।",
+      "points": [
+        "**Floyd-Warshall:** সব জোড়ার মধ্যে ক্ষুদ্রতম পথ, **O(V³)** (DP)",
+        "**Bellman-Ford:** ঋণাত্মক ওজন সামলায়, **O(VE)**; Dijkstra ঋণাত্মক ওজনে ব্যর্থ",
+        "**Topological Sort:** শুধু **DAG**-এ; কাজের নির্ভরতার ক্রম (Kahn/DFS)"
+      ],
+      "tip": "সব-জোড়া = Floyd; ঋণাত্মক ওজন = Bellman-Ford।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which algorithm finds shortest paths between all pairs of vertices? — [সব জোড়া শীর্ষের ক্ষুদ্রতম পথ বের করে কোনটি?]",
+        "opts": [
+          "Dijkstra",
+          "Floyd-Warshall",
+          "Prim",
+          "Kruskal"
+        ],
+        "ans": 1,
+        "exp": "Floyd-Warshall All-Pairs Shortest Path সমস্যার সমাধান দেয়।"
+      }
+    },
+    {
+      "id": "cstorage",
+      "term": "Storage Classes in C",
+      "bn": "সি-র স্টোরেজ ক্লাস",
+      "cat": "C প্রোগ্রামিং",
+      "icon": "🗃️",
+      "color1": "#14b8a6",
+      "color2": "#84cc16",
+      "definition": "ভ্যারিয়েবলের স্কোপ, লাইফটাইম ও সংরক্ষণস্থান নির্ধারণ করে।",
+      "points": [
+        "**auto:** লোকাল ডিফল্ট; **register:** CPU রেজিস্টারে রাখার অনুরোধ",
+        "**static:** ফাংশন শেষ হলেও মান **ধরে রাখে**, প্রোগ্রাম শেষ পর্যন্ত বাঁচে",
+        "**extern:** অন্য ফাইলে সংজ্ঞায়িত গ্লোবাল ভ্যারিয়েবল ব্যবহার"
+      ],
+      "tip": "static = স্মৃতি ধরে রাখে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A static local variable in C— [C-তে static লোকাল ভ্যারিয়েবল—]",
+        "opts": [
+          "Is reset on each call",
+          "Retains value between calls",
+          "Is stored in a register",
+          "Has global scope"
+        ],
+        "ans": 1,
+        "exp": "static লোকাল ভ্যারিয়েবল ফাংশন কলগুলোর মধ্যে নিজের মান ধরে রাখে।"
+      }
+    },
+    {
+      "id": "cbyval",
+      "term": "Call by Value vs Call by Reference",
+      "bn": "কল বাই ভ্যালু বনাম কল বাই রেফারেন্স",
+      "cat": "C প্রোগ্রামিং",
+      "icon": "📞",
+      "color1": "#0ea5e9",
+      "color2": "#10b981",
+      "definition": "ফাংশনে আর্গুমেন্ট পাঠানোর দুটি পদ্ধতি।",
+      "points": [
+        "**Call by Value:** মানের কপি যায়; মূল ভ্যারিয়েবল বদলায় না — **C-র ডিফল্ট**",
+        "**Call by Reference:** ঠিকানা (pointer) পাঠানো হয়; মূল মান বদলানো যায়",
+        "swap ফাংশনে মান বদলাতে pointer লাগে"
+      ],
+      "tip": "C আসলে সবসময় Call by Value; Pointer দিয়ে রেফারেন্স নকল করা হয়।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "By default, C passes arguments by— [C-তে ডিফল্টভাবে আর্গুমেন্ট কীভাবে পাস হয়?]",
+        "opts": [
+          "Reference",
+          "Value",
+          "Name",
+          "Result"
+        ],
+        "ans": 1,
+        "exp": "C ডিফল্টভাবে Call by Value ব্যবহার করে।"
+      }
+    },
+    {
+      "id": "structunion",
+      "term": "Structure vs Union",
+      "bn": "স্ট্রাকচার বনাম ইউনিয়ন",
+      "cat": "C প্রোগ্রামিং",
+      "icon": "🧱",
+      "color1": "#14b8a6",
+      "color2": "#84cc16",
+      "definition": "ভিন্ন ধরনের ডাটাকে একত্রে রাখার দুটি ব্যবহারকারী-সংজ্ঞায়িত টাইপ।",
+      "points": [
+        "**Structure:** প্রতিটি সদস্যের জন্য আলাদা মেমরি; আকার ≈ সদস্যদের যোগফল (padding সহ)",
+        "**Union:** সব সদস্য **একই মেমরি ভাগ** করে; আকার = সবচেয়ে বড় সদস্যের আকার",
+        "Union-এ একসময়ে একটিই সদস্যের মান নির্ভরযোগ্য"
+      ],
+      "tip": "Union = এক ঘরে সবাই, একজন একবারে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "The size of a union is equal to— [Union-এর আকার কত?]",
+        "opts": [
+          "Sum of all members",
+          "Largest member",
+          "Smallest member",
+          "Always 4 bytes"
+        ],
+        "ans": 1,
+        "exp": "Union সবচেয়ে বড় সদস্যের সমান মেমরি নেয়।"
+      }
+    },
+    {
+      "id": "dynmem",
+      "term": "Dynamic Memory Allocation",
+      "bn": "ডাইনামিক মেমরি অ্যালোকেশন",
+      "cat": "C প্রোগ্রামিং",
+      "icon": "🧮",
+      "color1": "#0ea5e9",
+      "color2": "#10b981",
+      "definition": "রান-টাইমে Heap থেকে মেমরি নেওয়া ও ফেরত দেওয়া।",
+      "points": [
+        "**malloc:** নির্দিষ্ট বাইট বরাদ্দ (মান অনির্ধারিত); **calloc:** বরাদ্দ করে সব **শূন্য** করে",
+        "**realloc:** আকার পরিবর্তন; **free:** মেমরি মুক্ত করা",
+        "ভুল: **Memory Leak** (free না করা), **Dangling Pointer** (মুক্ত মেমরির দিকে নির্দেশ)"
+      ],
+      "tip": "calloc = clear + allocate।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which function allocates memory and initializes it to zero? — [কোন ফাংশন মেমরি বরাদ্দ করে শূন্য দিয়ে ভরে?]",
+        "opts": [
+          "malloc",
+          "calloc",
+          "realloc",
+          "free"
+        ],
+        "ans": 1,
+        "exp": "calloc বরাদ্দ করা মেমরি 0 দিয়ে initialize করে।"
+      }
+    },
+    {
+      "id": "overload",
+      "term": "Method Overloading vs Overriding",
+      "bn": "মেথড ওভারলোডিং বনাম ওভাররাইডিং",
+      "cat": "OOP",
+      "icon": "🔁",
+      "color1": "#ec4899",
+      "color2": "#a855f7",
+      "definition": "একই নামের মেথডের দুটি ভিন্ন ব্যবহার।",
+      "points": [
+        "**Overloading:** একই ক্লাসে একই নাম, ভিন্ন প্যারামিটার — **Compile-time** পলিমরফিজম",
+        "**Overriding:** সাবক্লাস সুপারক্লাসের মেথড নতুন করে লেখে (একই signature) — **Runtime** পলিমরফিজম",
+        "Overriding-এ Inheritance ও (C++-এ) `virtual` দরকার"
+      ],
+      "tip": "Overload = একই ক্লাস, Override = উত্তরাধিকার সূত্রে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Method overriding is an example of— [Method Overriding কোন ধরনের পলিমরফিজম?]",
+        "opts": [
+          "Compile-time polymorphism",
+          "Runtime polymorphism",
+          "Encapsulation",
+          "Abstraction"
+        ],
+        "ans": 1,
+        "exp": "Overriding-এ কোন মেথড চলবে তা রান-টাইমে নির্ধারিত হয়।"
+      }
+    },
+    {
+      "id": "solid",
+      "term": "SOLID Principles",
+      "bn": "সলিড নীতি",
+      "cat": "OOP",
+      "icon": "🧊",
+      "color1": "#d946ef",
+      "color2": "#6366f1",
+      "definition": "মানসম্পন্ন অবজেক্ট-ওরিয়েন্টেড ডিজাইনের পাঁচটি নীতি।",
+      "points": [
+        "**S**ingle Responsibility — ক্লাসের একটিই দায়িত্ব",
+        "**O**pen/Closed — সম্প্রসারণে উন্মুক্ত, পরিবর্তনে বন্ধ",
+        "**L**iskov Substitution — সাবক্লাস সুপারক্লাসের জায়গায় বসানো যাবে",
+        "**I**nterface Segregation — ছোট ও নির্দিষ্ট ইন্টারফেস; **D**ependency Inversion — অ্যাবস্ট্রাকশনের ওপর নির্ভর"
+      ],
+      "tip": "S-O-L-I-D একে একে মনে রাখুন।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "In SOLID, the 'O' stands for— [SOLID-এর 'O' কী?]",
+        "opts": [
+          "Object",
+          "Open/Closed",
+          "Overloading",
+          "Optimal"
+        ],
+        "ans": 1,
+        "exp": "O = Open/Closed Principle।"
+      }
+    },
+    {
+      "id": "exc",
+      "term": "Exception Handling",
+      "bn": "এক্সেপশন হ্যান্ডলিং",
+      "cat": "OOP",
+      "icon": "🛑",
+      "color1": "#a855f7",
+      "color2": "#3b82f6",
+      "definition": "রান-টাইম ত্রুটি সামলে প্রোগ্রামকে স্বাভাবিকভাবে চালু রাখার কৌশল।",
+      "points": [
+        "**try:** ঝুঁকিপূর্ণ কোড; **catch:** ত্রুটি ধরে; **throw:** ত্রুটি ছোঁড়া",
+        "**finally:** ত্রুটি হোক বা না হোক **সবসময় চলে** (ফাইল/কানেকশন বন্ধ করতে)",
+        "Java: **Checked** (compile-time-এ হ্যান্ডেল বাধ্যতামূলক) বনাম **Unchecked**"
+      ],
+      "tip": "finally = যাই ঘটুক, চলবেই।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which block always executes regardless of an exception? — [Exception হোক বা না হোক কোন ব্লক সবসময় চলে?]",
+        "opts": [
+          "try",
+          "catch",
+          "finally",
+          "throw"
+        ],
+        "ans": 2,
+        "exp": "finally ব্লক ত্রুটি ঘটুক বা না ঘটুক সবসময় কার্যকর হয়।"
+      }
+    },
+    {
+      "id": "testing",
+      "term": "Software Testing Types",
+      "bn": "সফটওয়্যার টেস্টিং এর ধরন",
+      "cat": "সফটওয়্যার ইঞ্জিনিয়ারিং",
+      "icon": "🧪",
+      "color1": "#6366f1",
+      "color2": "#0ea5e9",
+      "definition": "সফটওয়্যারের ত্রুটি খুঁজে বের করে মান নিশ্চিত করার প্রক্রিয়া।",
+      "points": [
+        "স্তর: **Unit → Integration → System → Acceptance (UAT)**",
+        "**Black-box:** ভেতরের কোড না জেনে ইনপুট-আউটপুট পরীক্ষা; **White-box:** কোড-কাঠামো জেনে পরীক্ষা",
+        "**Alpha:** ডেভেলপারের পরিবেশে; **Beta:** বাস্তব ব্যবহারকারীর হাতে; **Regression:** পরিবর্তনের পর পুরোনো ফিচার ঠিক আছে কি না"
+      ],
+      "tip": "Black = অন্ধকার (ভেতর দেখা যায় না), White = স্বচ্ছ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Testing without knowledge of internal code is called— [অভ্যন্তরীণ কোড না জেনে টেস্টিংকে কী বলে?]",
+        "opts": [
+          "White-box",
+          "Black-box",
+          "Unit testing",
+          "Regression"
+        ],
+        "ans": 1,
+        "exp": "Black-box testing শুধু ইনপুট ও প্রত্যাশিত আউটপুট যাচাই করে।"
+      }
+    },
+    {
+      "id": "uml",
+      "term": "UML Diagrams",
+      "bn": "ইউএমএল ডায়াগ্রাম",
+      "cat": "সফটওয়্যার ইঞ্জিনিয়ারিং",
+      "icon": "📐",
+      "color1": "#4f46e5",
+      "color2": "#14b8a6",
+      "definition": "সফটওয়্যার সিস্টেমের নকশা চিত্রে প্রকাশের মানসম্মত ভাষা।",
+      "points": [
+        "**Structural:** Class, Object, Component, Deployment",
+        "**Behavioral:** Use Case, Sequence, Activity, State Machine",
+        "**Use Case:** অ্যাক্টর ও সিস্টেমের মধ্যে মিথস্ক্রিয়া; **Sequence:** সময়ক্রমে বার্তা বিনিময়"
+      ],
+      "tip": "Use Case = কে কী করতে পারে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which UML diagram shows interactions between actors and the system? — [অ্যাক্টর ও সিস্টেমের মিথস্ক্রিয়া দেখায় কোন ডায়াগ্রাম?]",
+        "opts": [
+          "Class diagram",
+          "Use case diagram",
+          "Deployment diagram",
+          "Component diagram"
+        ],
+        "ans": 1,
+        "exp": "Use Case Diagram ব্যবহারকারী (Actor) ও সিস্টেমের কার্যাবলি দেখায়।"
+      }
+    },
+    {
+      "id": "coupling",
+      "term": "Coupling & Cohesion",
+      "bn": "কাপলিং ও কোহেশন",
+      "cat": "সফটওয়্যার ইঞ্জিনিয়ারিং",
+      "icon": "🔗",
+      "color1": "#6366f1",
+      "color2": "#0ea5e9",
+      "definition": "মডিউল ডিজাইনের মান পরিমাপের দুটি মাপকাঠি।",
+      "points": [
+        "**Coupling:** মডিউলগুলোর পারস্পরিক নির্ভরতা — **কম** হওয়াই ভালো",
+        "**Cohesion:** একটি মডিউলের ভেতরের উপাদানগুলোর সম্পর্কের ঘনত্ব — **বেশি** হওয়াই ভালো",
+        "আদর্শ ডিজাইন = **Low Coupling + High Cohesion**"
+      ],
+      "tip": "বাইরে ঢিলা, ভেতরে আঁটসাঁট।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A good software design has— [ভালো সফটওয়্যার ডিজাইনে কী থাকে?]",
+        "opts": [
+          "High coupling, low cohesion",
+          "Low coupling, high cohesion",
+          "High coupling, high cohesion",
+          "Low coupling, low cohesion"
+        ],
+        "ans": 1,
+        "exp": "Low coupling ও High cohesion আদর্শ।"
+      }
+    },
+    {
+      "id": "git",
+      "term": "Version Control & Git",
+      "bn": "ভার্সন কন্ট্রোল ও গিট",
+      "cat": "সফটওয়্যার ইঞ্জিনিয়ারিং",
+      "icon": "🌿",
+      "color1": "#4f46e5",
+      "color2": "#14b8a6",
+      "definition": "কোডের পরিবর্তনের ইতিহাস সংরক্ষণ ও দলগত কাজের সুবিধা দেওয়ার ব্যবস্থা।",
+      "points": [
+        "**Git:** বিতরিত (Distributed) ভার্সন কন্ট্রোল; **GitHub/GitLab** হলো হোস্টিং প্ল্যাটফর্ম",
+        "**clone** রিপো কপি, **commit** পরিবর্তন সংরক্ষণ, **push/pull** আদান-প্রদান, **branch/merge** আলাদা ধারা ও একত্রীকরণ",
+        "**Pull Request:** পরিবর্তন মার্জের অনুরোধ ও রিভিউ"
+      ],
+      "tip": "Git = টুল, GitHub = সেবা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which Git command copies a remote repository locally? — [রিমোট রিপোজিটরি লোকালে কপি করে কোন কমান্ড?]",
+        "opts": [
+          "git push",
+          "git clone",
+          "git merge",
+          "git commit"
+        ],
+        "ans": 1,
+        "exp": "git clone রিমোট রিপোজিটরির পূর্ণ কপি তৈরি করে।"
+      }
+    },
+    {
+      "id": "nn",
+      "term": "Neural Network & Deep Learning",
+      "bn": "নিউরাল নেটওয়ার্ক ও ডিপ লার্নিং",
+      "cat": "AI ও ML",
+      "icon": "🕸️",
+      "color1": "#8b5cf6",
+      "color2": "#06b6d4",
+      "definition": "মানব মস্তিষ্কের অনুপ্রেরণায় তৈরি স্তরবিন্যস্ত গাণিতিক মডেল।",
+      "points": [
+        "গঠন: **Input → Hidden → Output** স্তর; প্রতি সংযোগে **weight**",
+        "**Activation Function:** ReLU, Sigmoid, Softmax; প্রশিক্ষণে **Backpropagation**",
+        "**Deep Learning:** অনেক Hidden Layer; **CNN** ছবির জন্য, **RNN/LSTM** ক্রমিক ডাটার জন্য"
+      ],
+      "tip": "CNN = চোখ (ছবি), RNN = স্মৃতি (ক্রম)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which neural network is most commonly used for image recognition? — [ছবি শনাক্তকরণে সবচেয়ে প্রচলিত নিউরাল নেটওয়ার্ক কোনটি?]",
+        "opts": [
+          "RNN",
+          "CNN",
+          "Perceptron only",
+          "SOM"
+        ],
+        "ans": 1,
+        "exp": "Convolutional Neural Network (CNN) ছবি বিশ্লেষণে সবচেয়ে কার্যকর।"
+      }
+    },
+    {
+      "id": "learntype",
+      "term": "Supervised, Unsupervised & Reinforcement Learning",
+      "bn": "সুপারভাইজড, আনসুপারভাইজড ও রিইনফোর্সমেন্ট লার্নিং",
+      "cat": "AI ও ML",
+      "icon": "🎓",
+      "color1": "#7c3aed",
+      "color2": "#ec4899",
+      "definition": "মেশিন লার্নিংয়ের তিন প্রধান ধারা।",
+      "points": [
+        "**Supervised:** লেবেলযুক্ত ডাটা — Classification, Regression",
+        "**Unsupervised:** লেবেলবিহীন ডাটা — Clustering (K-Means), Dimensionality Reduction",
+        "**Reinforcement:** এজেন্ট পরিবেশে কাজ করে **Reward/Penalty** পেয়ে শেখে"
+      ],
+      "tip": "লেবেল আছে = Supervised, নেই = Unsupervised, পুরস্কার = Reinforcement।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "K-Means clustering is an example of— [K-Means ক্লাস্টারিং কোন ধরনের লার্নিং?]",
+        "opts": [
+          "Supervised",
+          "Unsupervised",
+          "Reinforcement",
+          "Transfer"
+        ],
+        "ans": 1,
+        "exp": "K-Means লেবেলবিহীন ডাটাকে গ্রুপে ভাগ করে — Unsupervised learning।"
+      }
+    },
+    {
+      "id": "overfit",
+      "term": "Overfitting & Underfitting",
+      "bn": "ওভারফিটিং ও আন্ডারফিটিং",
+      "cat": "AI ও ML",
+      "icon": "📉",
+      "color1": "#8b5cf6",
+      "color2": "#06b6d4",
+      "definition": "মডেল প্রশিক্ষণ ডাটা ও নতুন ডাটায় কেমন কাজ করছে তার দুটি সমস্যা।",
+      "points": [
+        "**Overfitting:** প্রশিক্ষণ ডাটায় ভালো কিন্তু নতুন ডাটায় খারাপ (High Variance)",
+        "**Underfitting:** উভয় ক্ষেত্রেই খারাপ (High Bias)",
+        "প্রতিকার: **Regularization, Cross-validation, বেশি ডাটা, সরল মডেল**; ডাটা ভাগ: Train/Validation/Test"
+      ],
+      "tip": "Overfit = মুখস্থ করেছে, বুঝেনি।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "A model performing well on training data but poorly on new data is— [প্রশিক্ষণ ডাটায় ভালো কিন্তু নতুন ডাটায় খারাপ মডেল—]",
+        "opts": [
+          "Underfit",
+          "Overfit",
+          "Well-fit",
+          "Regularized"
+        ],
+        "ans": 1,
+        "exp": "এটি Overfitting-এর লক্ষণ।"
+      }
+    },
+    {
+      "id": "genai",
+      "term": "Generative AI, LLM & NLP",
+      "bn": "জেনারেটিভ এআই, এলএলএম ও এনএলপি",
+      "cat": "AI ও ML",
+      "icon": "💬",
+      "color1": "#7c3aed",
+      "color2": "#ec4899",
+      "definition": "নতুন কন্টেন্ট (লেখা, ছবি, কোড) তৈরিতে সক্ষম AI এবং ভাষা-বোঝার প্রযুক্তি।",
+      "points": [
+        "**NLP:** মানুষের ভাষা বোঝা ও তৈরি (অনুবাদ, Sentiment Analysis, Chatbot)",
+        "**LLM:** বিপুল টেক্সটে প্রশিক্ষিত বৃহৎ ভাষা মডেল; ভিত্তি **Transformer** (Attention মেকানিজম)",
+        "**Prompt:** মডেলকে দেওয়া নির্দেশ; **Hallucination:** মডেলের আত্মবিশ্বাসী কিন্তু ভুল উত্তর"
+      ],
+      "tip": "ফলাফল যাচাই না করলে Hallucination-এ ফাঁদ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Modern LLMs are primarily based on which architecture? — [আধুনিক LLM মূলত কোন স্থাপত্যভিত্তিক?]",
+        "opts": [
+          "Transformer",
+          "Decision tree",
+          "K-Means",
+          "Perceptron only"
+        ],
+        "ans": 0,
+        "exp": "আধুনিক LLM-গুলো Transformer স্থাপত্যের ওপর দাঁড়িয়ে।"
+      }
+    },
+    {
+      "id": "cloudmodel",
+      "term": "IaaS, PaaS, SaaS & Deployment Models",
+      "bn": "আইএএএস, পিএএএস, এসএএএস ও ডিপ্লয়মেন্ট মডেল",
+      "cat": "ক্লাউড",
+      "icon": "☁️",
+      "color1": "#38bdf8",
+      "color2": "#6366f1",
+      "definition": "ক্লাউড সেবার তিন স্তর ও স্থাপনার ধরন।",
+      "points": [
+        "**IaaS:** ভার্চুয়াল মেশিন/স্টোরেজ (AWS EC2); **PaaS:** ডেভেলপমেন্ট প্ল্যাটফর্ম; **SaaS:** তৈরি সফটওয়্যার (Gmail, Office 365)",
+        "**Public:** সবার জন্য; **Private:** একক প্রতিষ্ঠানের; **Hybrid:** দুটির মিশ্রণ; **Community**",
+        "সুবিধা: Pay-as-you-go, Scalability, Elasticity"
+      ],
+      "tip": "নিচ থেকে উপরে: I → P → S (Infrastructure, Platform, Software)।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Gmail is an example of— [Gmail কোন ধরনের ক্লাউড সেবা?]",
+        "opts": [
+          "IaaS",
+          "PaaS",
+          "SaaS",
+          "DaaS"
+        ],
+        "ans": 2,
+        "exp": "Gmail একটি Software as a Service (SaaS)।"
+      }
+    },
+    {
+      "id": "blockchain",
+      "term": "Blockchain & Cryptocurrency",
+      "bn": "ব্লকচেইন ও ক্রিপ্টোকারেন্সি",
+      "cat": "উদীয়মান প্রযুক্তি",
+      "icon": "⛓️",
+      "color1": "#f59e0b",
+      "color2": "#ec4899",
+      "definition": "বিতরিত বিকেন্দ্রীভূত খাতা, যেখানে লেনদেন ব্লকে সংরক্ষিত ও হ্যাশের মাধ্যমে একে অপরের সাথে যুক্ত।",
+      "points": [
+        "প্রতি ব্লকে আগের ব্লকের **Hash** থাকে — পরিবর্তন করলে চেইন ভেঙে যায় (**Immutability**)",
+        "**Consensus:** Proof of Work (Bitcoin), Proof of Stake — নেটওয়ার্কের সম্মতি",
+        "**Smart Contract:** শর্ত পূরণ হলে স্বয়ংক্রিয়ভাবে চলা কোড (Ethereum)",
+        "**Bitcoin:** ২০০৯ সালে সাতোশি নাকামোতো-র প্রবর্তিত"
+      ],
+      "tip": "ব্লক + চেইন = হ্যাশে বাঁধা তালিকা।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Each block in a blockchain contains the— [ব্লকচেইনের প্রতিটি ব্লকে কী থাকে?]",
+        "opts": [
+          "Hash of the previous block",
+          "Only the user's password",
+          "DNS record",
+          "Router address"
+        ],
+        "ans": 0,
+        "exp": "প্রতিটি ব্লক আগের ব্লকের হ্যাশ ধারণ করে চেইন তৈরি করে।"
+      }
+    },
+    {
+      "id": "iotbig",
+      "term": "IoT & Big Data",
+      "bn": "আইওটি ও বিগ ডাটা",
+      "cat": "উদীয়মান প্রযুক্তি",
+      "icon": "📡",
+      "color1": "#06b6d4",
+      "color2": "#8b5cf6",
+      "definition": "ইন্টারনেটে যুক্ত সেন্সর-ডিভাইস এবং বিপুল পরিমাণ ডাটা বিশ্লেষণ।",
+      "points": [
+        "**IoT:** সেন্সর, অ্যাকচুয়েটর ও ইন্টারনেট যুক্ত ডিভাইস (স্মার্ট হোম); হালকা প্রোটোকল **MQTT**",
+        "**Big Data 3V:** **Volume, Velocity, Variety** (পরে Veracity, Value যুক্ত — 5V)",
+        "টুল: **Hadoop (HDFS, MapReduce), Spark**"
+      ],
+      "tip": "৩V = পরিমাণ, গতি, বৈচিত্র্য।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which is NOT one of the original 3 Vs of Big Data? — [কোনটি Big Data-র মূল ৩-V এর অন্তর্গত নয়?]",
+        "opts": [
+          "Volume",
+          "Velocity",
+          "Variety",
+          "Validation"
+        ],
+        "ans": 3,
+        "exp": "মূল 3V হলো Volume, Velocity, Variety; Veracity ও Value পরে যুক্ত হয়েছে।"
+      }
+    },
+    {
+      "id": "mobgen",
+      "term": "Mobile Network Generations",
+      "bn": "মোবাইল নেটওয়ার্কের প্রজন্ম",
+      "cat": "উদীয়মান প্রযুক্তি",
+      "icon": "📱",
+      "color1": "#84cc16",
+      "color2": "#0ea5e9",
+      "definition": "মোবাইল যোগাযোগ প্রযুক্তির বিবর্তন।",
+      "points": [
+        "**1G:** অ্যানালগ ভয়েস; **2G:** ডিজিটাল (GSM), SMS",
+        "**3G:** মোবাইল ইন্টারনেট ও ভিডিও কল; **4G (LTE):** সম্পূর্ণ IP-ভিত্তিক, উচ্চগতির ব্রডব্যান্ড",
+        "**5G:** অতি-উচ্চ গতি, অতি-কম লেটেন্সি, IoT সংযোগ বেশি"
+      ],
+      "tip": "১G = অ্যানালগ, ২G থেকে ডিজিটাল।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which generation of mobile networks was analog? — [কোন প্রজন্মের মোবাইল নেটওয়ার্ক অ্যানালগ ছিল?]",
+        "opts": [
+          "1G",
+          "2G",
+          "3G",
+          "4G"
+        ],
+        "ans": 0,
+        "exp": "1G ছিল অ্যানালগ ভয়েস প্রযুক্তি।"
+      }
+    },
+    {
+      "id": "cbs",
+      "term": "Core Banking Solution (CBS)",
+      "bn": "কোর ব্যাংকিং সলিউশন",
+      "cat": "ব্যাংকিং আইটি",
+      "icon": "🏦",
+      "color1": "#0d9488",
+      "color2": "#f59e0b",
+      "definition": "ব্যাংকের সব শাখাকে কেন্দ্রীয় ডাটাবেসে যুক্ত করে রিয়েল-টাইম লেনদেন প্রক্রিয়া করার ব্যবস্থা।",
+      "points": [
+        "**Centralized database:** গ্রাহকের তথ্য একটি কেন্দ্রীয় সার্ভারে",
+        "**Any Branch Banking / Anywhere Banking** সম্ভব হয়",
+        "সেবা: Deposit, Loan, Account management; ATM, Internet ও Mobile Banking সংযুক্ত",
+        "জনপ্রিয় সফটওয়্যার: **Finacle, Temenos T24, Oracle Flexcube**"
+      ],
+      "tip": "CBS = শাখা নয়, ব্যাংকই গ্রাহকের।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Core Banking enables— [Core Banking কী সম্ভব করে?]",
+        "opts": [
+          "Any-branch banking via a central database",
+          "Offline-only transactions",
+          "Cash-only banking",
+          "Isolated branch ledgers"
+        ],
+        "ans": 0,
+        "exp": "CBS কেন্দ্রীয় ডাটাবেসের মাধ্যমে যেকোনো শাখা থেকে সেবা দেওয়া সম্ভব করে।"
+      }
+    },
+    {
+      "id": "bdpay",
+      "term": "BEFTN, RTGS, BACPS & NPSB",
+      "bn": "বিইএফটিএন, আরটিজিএস, বিএসিপিএস ও এনপিএসবি",
+      "cat": "ব্যাংকিং আইটি",
+      "icon": "💸",
+      "color1": "#15803d",
+      "color2": "#ca8a04",
+      "definition": "বাংলাদেশ ব্যাংক-পরিচালিত জাতীয় পেমেন্ট ব্যবস্থার প্রধান উপাদান।",
+      "points": [
+        "**RTGS:** উচ্চমূল্যের লেনদেনের **রিয়েল-টাইম** নিষ্পত্তি",
+        "**BEFTN:** ব্যাচ-ভিত্তিক ইলেকট্রনিক ফান্ড ট্রান্সফার (বেতন, বিল, ডিভিডেন্ড); **BACPS:** চেক ক্লিয়ারিং — উভয়ই **BACH**-এর অংশ",
+        "**NPSB:** ATM, POS ও ইন্টারনেট ব্যাংকিংয়ে ব্যাংকগুলোর মধ্যে আন্তঃব্যাংক পেমেন্ট সুইচ"
+      ],
+      "tip": "RTGS = তাৎক্ষণিক, BEFTN = ব্যাচ।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "Which system provides real-time settlement of high-value payments? — [উচ্চমূল্যের লেনদেনের রিয়েল-টাইম নিষ্পত্তি কোন সিস্টেমে?]",
+        "opts": [
+          "BEFTN",
+          "RTGS",
+          "BACPS",
+          "MFS"
+        ],
+        "ans": 1,
+        "exp": "RTGS (Real Time Gross Settlement) উচ্চমূল্যের লেনদেন তাৎক্ষণিকভাবে নিষ্পত্তি করে।"
+      }
+    },
+    {
+      "id": "swiftcard",
+      "term": "SWIFT, EMV & Card Payments",
+      "bn": "সুইফট, ইএমভি ও কার্ড পেমেন্ট",
+      "cat": "ব্যাংকিং আইটি",
+      "icon": "💳",
+      "color1": "#166534",
+      "color2": "#eab308",
+      "definition": "আন্তর্জাতিক ব্যাংকিং বার্তা আদান-প্রদান ও কার্ড নিরাপত্তা।",
+      "points": [
+        "**SWIFT:** বার্তা পাঠানোর নেটওয়ার্ক (টাকা নিজে সরায় না); **BIC/SWIFT Code** ৮ বা ১১ অক্ষরের",
+        "**EMV:** Europay-Mastercard-Visa চিপ কার্ড — ম্যাগনেটিক স্ট্রাইপের চেয়ে নিরাপদ",
+        "**ATM** (নগদ উত্তোলন), **POS** (বিক্রয়কেন্দ্রে পেমেন্ট), PIN যাচাই"
+      ],
+      "tip": "SWIFT = বার্তাবাহক, টাকার গাড়ি নয়।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "SWIFT is a— [SWIFT কী?]",
+        "opts": [
+          "Messaging network for banks",
+          "Cryptocurrency",
+          "Cloud storage",
+          "Programming language"
+        ],
+        "ans": 0,
+        "exp": "SWIFT ব্যাংকগুলোর মধ্যে নিরাপদ আর্থিক বার্তা আদান-প্রদানের নেটওয়ার্ক।"
+      }
+    },
+    {
+      "id": "fintech",
+      "term": "MFS, e-KYC & Fintech",
+      "bn": "এমএফএস, ই-কেওয়াইসি ও ফিনটেক",
+      "cat": "ব্যাংকিং আইটি",
+      "icon": "📲",
+      "color1": "#0f766e",
+      "color2": "#d97706",
+      "definition": "প্রযুক্তি ব্যবহার করে আর্থিক সেবা সহজ ও সর্বজনীন করা।",
+      "points": [
+        "**MFS:** মোবাইল ফোনভিত্তিক আর্থিক সেবা (bKash, Nagad, Rocket) — **Financial Inclusion** বাড়ায়",
+        "**KYC:** Know Your Customer — গ্রাহকের পরিচয় যাচাই; **e-KYC:** ডিজিটালভাবে (বায়োমেট্রিক/NID)",
+        "**API/Open Banking:** তৃতীয় পক্ষকে নিরাপদে ব্যাংকিং সেবা সংযুক্ত করার সুযোগ; **QR Payment**"
+      ],
+      "tip": "KYC = গ্রাহককে চেনো — AML রোধেও কাজে লাগে।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "KYC stands for— [KYC-এর পূর্ণরূপ কী?]",
+        "opts": [
+          "Know Your Customer",
+          "Keep Your Cash",
+          "Key Your Code",
+          "Know Your Credit"
+        ],
+        "ans": 0,
+        "exp": "KYC = Know Your Customer।"
+      }
+    },
+    {
+      "id": "infosec",
+      "term": "ISO 27001, PCI DSS & Bank Cyber Heist",
+      "bn": "আইএসও ২৭০০১, পিসিআই ডিএসএস ও সাইবার হিস্ট",
+      "cat": "ব্যাংকিং আইটি",
+      "icon": "🛡️",
+      "color1": "#047857",
+      "color2": "#f59e0b",
+      "definition": "ব্যাংকের তথ্য নিরাপত্তা ব্যবস্থাপনার আন্তর্জাতিক মান ও একটি বাস্তব শিক্ষা।",
+      "points": [
+        "**ISO/IEC 27001:** তথ্য নিরাপত্তা ব্যবস্থাপনা সিস্টেম (ISMS)-এর মান",
+        "**PCI DSS:** কার্ডধারীর তথ্য সুরক্ষার নিরাপত্তা মান",
+        "**২০১৬ সালে বাংলাদেশ ব্যাংকের রিজার্ভ হ্যাক:** SWIFT ক্রেডেনশিয়াল ব্যবহার করে প্রায় ৮১ মিলিয়ন মার্কিন ডলার সরানো হয় — শিক্ষা: নেটওয়ার্ক বিভাজন, শক্ত Authentication ও মনিটরিং",
+        "দেশের তথ্যপ্রযুক্তি/সাইবার আইন সময়ে সময়ে হালনাগাদ হয় — পরীক্ষার আগে সর্বশেষ অবস্থা যাচাই করুন"
+      ],
+      "tip": "ISO 27001 = ব্যবস্থাপনা, PCI DSS = কার্ড।",
+      "questionCount": 0,
+      "quickCheck": {
+        "q": "PCI DSS is a security standard for— [PCI DSS কিসের নিরাপত্তা মান?]",
+        "opts": [
+          "Payment card data",
+          "Email servers",
+          "Wireless routers",
+          "Operating systems"
+        ],
+        "ans": 0,
+        "exp": "PCI DSS পেমেন্ট কার্ডের তথ্য সুরক্ষার মান।"
+      }
+    }
+  ]
+}
