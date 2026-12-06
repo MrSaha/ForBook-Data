@@ -1,0 +1,151 @@
+name: Build APK
+
+# Setup (once), in this repository: Settings -> Secrets and variables -> Actions
+#
+#   Variables:
+#     DATA_REPO         public repo that holds index.html + the JSON files, e.g. MrSaha/forbook-data
+#     DATA_BRANCH       (optional) branch of that repo, default: main
+#
+#   Secrets:
+#     KEYSTORE_B64      the .jks keystore, base64 encoded:  base64 -w0 itqa.jks
+#     KEYSTORE_PASSWORD keystore password
+#     KEY_ALIAS         key alias
+#     KEY_PASSWORD      key password
+#
+# The app downloads its updates from the PUBLIC data repo, so this code repo can stay private.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATA_REPO: ${{ vars.DATA_REPO }}
+      DATA_BRANCH: ${{ vars.DATA_BRANCH || 'main' }}
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - name: Check required settings
+        run: |
+          missing=0
+          for v in DATA_REPO KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::$v is not set (see the comment at the top of this workflow)"; missing=1; fi
+          done
+          exit $missing
+
+      - uses: actions/checkout@v4
+
+      - name: Get index.html and the JSON files from the public data repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          ref: ${{ vars.DATA_BRANCH || 'main' }}
+          path: data
+
+      - name: Create Android project from index.html and the JSON data files
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/itqa/book
+          cp data/index.html data/questions-py.json data/questions-cm.json data/mcqs.json data/flashcards.json app/src/main/assets/
+          mkdir -p app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi-v26 app/src/main/res/mipmap-xxxhdpi app/src/main/res/values
+          cp ic_launcher_foreground.png app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          cp ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp ic_launcher.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp ic_launcher_background.xml app/src/main/res/values/ic_launcher_background.xml
+          echo "$KEYSTORE_B64" | base64 -d > itqa.jks
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "ITQABook"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.itqa.book'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.itqa.book'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+                  versionName '1.0'
+                  buildConfigField "String", "BASE_URLS", "\"${System.getenv('ITQA_URLS') ?: ''}\""
+              }
+              buildFeatures { buildConfig true }
+              signingConfigs {
+                  itqa {
+                      storeFile file("$rootDir/itqa.jks")
+                      storePassword System.getenv('KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('KEY_ALIAS')
+                      keyPassword System.getenv('KEY_PASSWORD')
+                  }
+              }
+              buildTypes {
+                  debug { signingConfig signingConfigs.itqa }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }
+          }
+          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="Turing IT Job Solution"
+                  android:icon="@mipmap/ic_launcher"
+                  android:allowBackup="true"
+                  android:enableOnBackInvokedCallback="false"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+                  <provider
+                      android:name=".MainActivity$ShareProvider"
+                      android:authorities="com.itqa.book.share"
+                      android:exported="false"
+                      android:grantUriPermissions="true"/>
+              </application>
+          </manifest>
+          EOF
+          cp MainActivity.java app/src/main/java/com/itqa/book/MainActivity.java
+
+      - name: Set live data URL (the app fetches fresh data from the public data repo)
+        run: |
+          echo "ITQA_URLS=https://raw.githubusercontent.com/${DATA_REPO}/${DATA_BRANCH}/" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itqa-book-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
