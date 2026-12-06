@@ -1249,6 +1249,29 @@ h1 #appName{min-width:0}
 .shview .vh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.5}
 .shview .vb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
 .shview .vb img{width:100%;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+</style><style id="nrStyle">
+.nr-bar{margin:0 0 10px;padding:10px 12px;border:1.5px solid var(--border);border-radius:14px;background:var(--card)}
+.nr-sw{display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;position:relative}
+.nr-sw input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.nr-knob{flex:none;position:relative;width:42px;height:24px;border-radius:999px;background:var(--border);transition:background .2s}
+.nr-knob::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.nr-sw input:checked+.nr-knob{background:var(--rev)}
+.nr-sw input:checked+.nr-knob::after{transform:translateX(18px)}
+.nr-sw input:focus-visible+.nr-knob{outline:2px solid var(--acc);outline-offset:2px}
+.nr-lb{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nr-lb b{font-size:14px;line-height:1.35}
+.nr-lb small{font-size:12px;color:var(--mut);line-height:1.4}
+.nr-ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nr-ops[hidden],.nr-ops select[hidden]{display:none!important}
+.nr-ops select{flex:1 1 100%;min-width:0}
+.nr-ops button{padding:8px 12px;font-size:13px;border-radius:10px;flex:1 1 auto}
+.nr-ops button:disabled{opacity:.5;cursor:default}
+.nr-ops button.nr-clr{color:var(--bad);border-color:var(--bad)}
+.nr-ops button.act{background:var(--rev);color:#fff;border-color:transparent}
+.nr-slot:empty{display:none}
+.nr-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--rev);background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.35);border-radius:999px;padding:2px 10px;margin:0 0 8px}
+.mcq-actions button.nr-un{border-color:rgba(124,58,237,.45);color:var(--rev)}
+.nr-empty{padding:22px 8px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}
 </style></head><body>
 <header><div class="top"><h1><img class="applogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFDElEQVR4nO2dW2gcVRjH/1G8gJjERN9URCloIrlWipqL18QU1Icq+GSCkkBSKAjNDWFXqA99EN8EQ0SxT2oM9EVEQaG5kMuDWvtkaytN1myyNbHBrBvQ3U/OchKnJ7PJnN3Z3W+Z7wcfLIHvXL7f7OycIXMGEARBEARBEARBEARBEARBEASTOwC8BuDpLHJrAbwO4F7LvJsBvKxDfbbhPt1nDex5Rs9VzZkltwD4EQDpCFnkPgfgH523CeBBi9wvHH1+ZpH3kO6LdN/PWuS+4+jzBz13djzmGKSKKxa5nxi5Jz3mqaMz6chLWhyxJ40+1Ri88puRexgMecoYZCzLo5z0EeiFe4w80n+zPcpJj8ErMSNXzZ0dIoQZIoQZIoQZIoQZR41BXgNwl8c4a+Se9ph3yEXIIY+5p428sxbjvWbkqrkXnUcAvKvXHnGXwgQt4roWpwA8XEgR6pTwMYB/GRSBmIaqzUcA7s63jEf1gq/YE6YSicu6ZnnhAZcfMwkcGH/o2zS+ciuAC2ZnlZWVNDo6SjMzMxSJRGhjY4Oi0Sitr6+nP9tGNBrNKi8Wi6WjkH2qOe7kqrlPT0/TyMgIVVRUuEk57/f9rhNmJ+3t7ekiCDeytrZGbW1tblKO+yXjJgArzsYbGxspHo8bQxF22Nraovr6elPI77qWOfOks+GysjJaXFzc7VxwZ35+3u1b8rgfQt52Ntrc3JxhCIKJOpMYQkb9EPKBs9GBgYE9HQvu9Pf3m0JULXPmc2ejoVCI9iORSNDY2Bh1d3dTb28vTUxMUDKZpCASCoVMIaqWOfOts9FwOJxxACsrK1RTU7Pn3NnR0ZEWFTTC4bBZi2/8EHLeq5DOzs6MC6TBwUEKGuG9Qn7yQ8glL0KWl5f3XbFWVVVRKpWigAu56IeQJS9CZmdnD7yNsLm5SQEXsuSHkGUvQtTtA7VGySSjurpaviFI17IwQhRdXV0ZhQwPD1PQCBdbiLrKqq2t3SND/djLVRYKL0Sxvb1N4+Pj1NPTQ319fTQ5ORm4UxUrIcL/iBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiJCACFmyeWBH2PeBHV/+2fpXZ6PySFtOj7SpWubMDRsGNDU1WQwp2DQ0NJhCfvZDyPfORtUjBwsLC8WeK3vm5uZMGSq+80PIhNmwMq8ejhfcUbWpq6tzE6JqmTNjLg1Ta2srra6uZhhScIlGo9TS0uImQ8WHfggxt8LbjfLy8vSDOFNTU7ubzwQxIpFIugZDQ0PpmmSql+Xm0hl5YZ8OJGAVz/u1NdN1BpOhEo8/dS194RSDCVGJh9edVj1RrrcXKvakqEQjAuBO+EwzgL8ZTI5KLBIAjiBPHHW84kECB4aqVRfyjHr5ySyDyRLzmNF7GxcM9UabLwFsMZg8MYm/dE1eQhFRl3L3600enYO7rt+c4yXOGblnPOYdcynKMY+5Z4y8cxbjNZcBx3UNfLus9QPZjJ8ZIoQZIoQZR4xBXrXINc/nQx7z1GIr5chLWSzAho0+P7UY71UjN2/rjFy4Xe+YtjPI9yyv2FKOhZTN5eLXjj6/snxvYsIh8kWL3Pcdff4C4DYwpVpfcbwCoCyLDZvfyuLaXR0IbwJ4Q3+2XVOpPp+wzFM7VL+q56rmLAiCIAiCIAiCIAiCIAgIGv8BvLPU4f4mI74AAAAASUVORK5CYII=" alt="Turing IT Job Solution logo" width="34" height="34"><span id="appName">Turing IT Job Solution</span></h1><span id="role" class="pill"></span><button id="adminBtn" class="o"></button><button id="closeMenu" class="o" aria-label="মেনু বন্ধ করুন">✕</button></div>
 <div class="ctlrow">
@@ -1346,6 +1369,15 @@ h1 #appName{min-width:0}
       <option value="2">কঠিন</option>
     </select>
     <select id="mcqSt"><option value="all">সব স্ট্যাটাস</option><option value="done">সম্পন্ন</option><option value="undone">বাকি</option><option value="star">স্টার</option></select>
+  </div>
+  <div class="nr-bar" id="nrBar">
+    <label class="nr-sw" for="nrTrack"><input type="checkbox" id="nrTrack"><span class="nr-knob"></span><span class="nr-lb"><b id="nrTitle"></b><small id="nrHint"></small></span></label>
+    <div class="nr-ops" id="nrOps" hidden>
+      <button type="button" class="o" id="nrView"></button>
+      <button type="button" class="o" id="nrPdf"></button>
+      <button type="button" class="o nr-clr" id="nrClear"></button>
+      <select id="nrSort" aria-label="Next Read sort" hidden></select>
+    </div>
   </div>
   <div class="meta" id="mcqInfo"></div>
   <div id="mcqProgress" class="progress-wrap mcq-progress">
@@ -2173,7 +2205,7 @@ const HELP = {
 <li>MCQ মোডে দুই পার্ট: <b>Previous Year</b> (আপাতত ফাঁকা) ও <b>Custom Made</b> (আগের সব MCQ)।</li>
 <li>অপশনে ট্যাপ করে উত্তর দিন; ঠিক/ভুল দেখায়। <b>উত্তর ও ব্যাখ্যা দেখুন</b> / <b>উত্তর লুকাও</b> বোতামে ব্যাখ্যা খোলে/বন্ধ হয়। প্রশ্নে স্টারও দেওয়া যায়।</li>
 <li>ফিল্টার: অধ্যায়, লেভেল, স্ট্যাটাস। নিচে <b>আরও MCQ</b> চেপে আরও দেখুন।</li>
-<li>ওপরে MCQ-এর নিজস্ব অগ্রগতি বার ও সঠিকতার হার।</li>
+<li>ওপরে MCQ-এর নিজস্ব অগ্রগতি বার ও সঠিকতার হার।</li><li><b>🎯 Wrong ট্র্যাকিং → Next Read</b>: ট্র্যাকিং চালু করলে ভুল অপশন দাগানো MCQ নিজে থেকে Next Read-এ জমা হয়। স্ট্যাটাস থেকে বা <b>📌 Next Read</b> বোতাম চেপে শুধু সেগুলো আবার পড়ুন, সাজানোর ক্রম বেছে নিন, <b>📄 PDF রিপোর্ট</b> বানিয়ে সেভ/শেয়ার করুন। কার্ডের <b>✕ আনমার্ক</b> দিয়ে একটি বা <b>সব আনমার্ক</b> দিয়ে সবগুলো সরান। ট্র্যাকিং বন্ধ থাকলে সবকিছু আগের মতোই চলে, Next Read সক্রিয় থাকে না।</li>
 <li>কোনো MCQ-তে ব্যাখ্যা না থাকলে উত্তর খুললে “ব্যাখ্যা এখনো যোগ করা হয়নি” দেখায়। ব্যাখ্যায় নতুন লাইন দিলে তা লাইন ভেঙেই দেখায়।</li>
 <li>অ্যাডমিন লগইন থাকলে প্রতিটি MCQ কার্ডে <b>✎ সম্পাদনা / ব্যাখ্যা</b> বোতাম আসে।</li>
 </ul>
@@ -2333,7 +2365,7 @@ const HELP = {
 <li>Two parts: <b>Previous Year</b> (empty for now) and <b>Custom Made</b> (all earlier MCQs).</li>
 <li>Tap an option to answer; right/wrong is shown. <b>Show answer &amp; explanation</b> / <b>Hide answer</b> toggles the explanation. You can star questions too.</li>
 <li>Filters: chapter, level, status. Tap <b>More MCQ</b> to load more.</li>
-<li>MCQ has its own progress bar and accuracy rate on top.</li>
+<li>MCQ has its own progress bar and accuracy rate on top.</li><li><b>🎯 Wrong-answer tracking → Next Read</b>: with tracking ON, an MCQ where you pick a wrong option is saved to Next Read automatically. Re-read only those from the Status filter or the <b>📌 Next Read</b> button, pick a sort order, and make a <b>📄 PDF report</b> to save or share. Use <b>✕ Unmark</b> on a card (or <b>Unmark all</b>) to remove them. With tracking OFF everything works as before and Next Read stays inactive.</li>
 <li>If an MCQ has no explanation yet, opening the answer shows “No explanation added yet.” Line breaks in an explanation are kept.</li>
 <li>When logged in as admin, every MCQ card gets an <b>✎ Edit / explanation</b> button.</li>
 </ul>
@@ -2858,6 +2890,155 @@ let x0=null,y0=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
 if(dy<60){if(!B.classList.contains('menu')&&x0<24&&dx>60)open();else if(B.classList.contains('menu')&&dx<-60)close()}x0=null},{passive:true});
+
+/* ===== MCQ Wrong-answer tracking -> Next Read ===== */
+var NR_ON=false,NR={},NR_SORT='new';
+function nrLoad(){try{NR_ON=localStorage.getItem('itqa_nr_on')==='1'}catch(e){NR_ON=false}
+ try{var o=JSON.parse(localStorage.getItem('itqa_nr')||'{}');NR=(o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){NR={}}
+ try{var s=localStorage.getItem('itqa_nr_sort');NR_SORT=['new','old','ch','easy','hard'].indexOf(s)>=0?s:'new'}catch(e){NR_SORT='new'}}
+function nrSave(){try{localStorage.setItem('itqa_nr',JSON.stringify(NR))}catch(e){}}
+function nrOn(){return !!NR_ON}
+function nrHas(id){return nrOn()&&!!NR[id]}
+function nrAdd(id,w){if(NR[id]){if(w!=null)NR[id].w=w}else NR[id]={t:Date.now(),w:(w==null?-1:w)};nrSave()}
+function nrDel(id){delete NR[id];nrSave()}
+function NRT(){return LANG==='en'?{
+ title:'🎯 Wrong-answer tracking → Next Read',hintOn:'ON: MCQs you answer wrongly are saved to Next Read automatically.',hintOff:'OFF: practice as usual. Next Read stays inactive.',
+ view:function(n){return '📌 Next Read ('+n+')'},back:'↩ Back to all MCQs',pdf:'📄 PDF report',clear:'Unmark all',opt:'📌 Next Read',
+ tag:'📌 Next Read',un:'✕ Unmark',empty:'No MCQ in Next Read yet. With tracking ON, MCQs you answer wrongly will appear here.',
+ sort:{'new':'Newest first','old':'Oldest first',ch:'By chapter',easy:'Easy → Hard',hard:'Hard → Easy'},
+ clearQ:'Remove every MCQ from Next Read?',clearOk:'Unmark all',
+ backQ:function(n){return 'Also add the '+n+' MCQs you answered wrongly before to Next Read?'},backOk:'Add them',
+ mTitle:'Next Read report',scope:'Which questions?',scAll:function(n){return 'All Next Read ('+n+')'},scView:function(n){return 'Current part & filters ('+n+')'},
+ info:function(n){return n+' MCQs in this report'},none:'No MCQ to include in the report.',gen:'Generated',rTitle:'Next Read report (MCQ)',nq:function(n){return n+' MCQs'},
+ sumHd:'Summary',sTotal:'Total MCQs',sCh:'Chapters',sOrd:'Order',right:'Correct',your:'Your answer',exp:'Explanation',added:'Added',ch:'Chapter ',
+ note:'Correct answers are green and your wrong answer is red. Built from your Next Read list at the time of creating this report.'
+}:{
+ title:'🎯 Wrong ট্র্যাকিং → Next Read',hintOn:'চালু: ভুল উত্তর দাগানো MCQ নিজে থেকে Next Read-এ জমা হবে।',hintOff:'বন্ধ: আগের মতোই পড়ুন। Next Read সক্রিয় থাকবে না।',
+ view:function(n){return '📌 Next Read ('+n+')'},back:'↩ সব MCQ-তে ফিরুন',pdf:'📄 PDF রিপোর্ট',clear:'সব আনমার্ক',opt:'📌 Next Read',
+ tag:'📌 Next Read',un:'✕ আনমার্ক',empty:'Next Read-এ এখনো কোনো MCQ নেই। ট্র্যাকিং চালু রেখে ভুল উত্তর দাগালে এখানে জমা হবে।',
+ sort:{'new':'সর্বশেষ আগে','old':'পুরাতন আগে',ch:'অধ্যায় অনুযায়ী',easy:'সহজ → কঠিন',hard:'কঠিন → সহজ'},
+ clearQ:'Next Read থেকে সব MCQ সরিয়ে ফেলবেন?',clearOk:'সব আনমার্ক',
+ backQ:function(n){return 'আগে যে '+n+'টি MCQ-তে ভুল উত্তর দিয়েছিলেন সেগুলোও Next Read-এ যোগ করবেন?'},backOk:'যোগ করুন',
+ mTitle:'Next Read রিপোর্ট',scope:'কোন প্রশ্নগুলো?',scAll:function(n){return 'সব Next Read ('+n+'টি)'},scView:function(n){return 'বর্তমান পার্ট ও ফিল্টার অনুযায়ী ('+n+'টি)'},
+ info:function(n){return 'রিপোর্টে '+n+'টি MCQ থাকবে'},none:'রিপোর্টের জন্য কোনো MCQ নেই।',gen:'তৈরির সময়',rTitle:'Next Read রিপোর্ট (MCQ)',nq:function(n){return n+'টি MCQ'},
+ sumHd:'সারসংক্ষেপ',sTotal:'মোট MCQ',sCh:'অধ্যায়',sOrd:'ক্রম',right:'সঠিক',your:'আপনার উত্তর',exp:'ব্যাখ্যা',added:'যোগ',ch:'অধ্যায় ',
+ note:'সঠিক উত্তর সবুজ ও আপনার ভুল উত্তর লাল রঙে দেখানো হয়েছে। রিপোর্ট তৈরির সময়ের Next Read তালিকা থেকে বানানো।'}}
+function nrCount(){return MCQ_DB.filter(function(x){return inMPart(x)&&NR[x.id]}).length}
+function nrTotal(){return MCQ_DB.filter(function(x){return NR[x.id]}).length}
+function nrSortList(a){var ix=new Map();MCQ_DB.forEach(function(x,i){ix.set(x.id,i)});
+ var m=NR_SORT,g=function(x){return (NR[x.id]&&NR[x.id].t)||0};
+ return a.slice().sort(function(p,q){
+  if(m==='new')return g(q)-g(p);
+  if(m==='old')return g(p)-g(q);
+  if(m==='easy')return (p.d-q.d)||(p.ch-q.ch)||(ix.get(p.id)-ix.get(q.id));
+  if(m==='hard')return (q.d-p.d)||(p.ch-q.ch)||(ix.get(p.id)-ix.get(q.id));
+  return (p.ch-q.ch)||(ix.get(p.id)-ix.get(q.id))})}
+function nrList(scope){var a=MCQ_DB.filter(function(x){return NR[x.id]});
+ if(scope==='view'){var ch=+$('mcqCh').value,df=+$('mcqDiff').value;a=a.filter(function(x){return inMPart(x)&&(!ch||x.ch===ch)&&(df<0||x.d===df)})}
+ return nrSortList(a)}
+function nrUnBtn(id){return nrHas(id)?'<button type="button" class="o nr-un" data-act="nrun" data-id="'+esc(id)+'">'+esc(NRT().un)+'</button>':''}
+function nrDecorate(card){if(!card||card.classList.contains('mcq-edit'))return;var id=card.getAttribute('data-mid'),m=card.querySelector('.mcq-meta');if(!m)return;
+ var s=card.querySelector('.nr-slot');
+ if(nrHas(id)){if(!s){s=document.createElement('div');s.className='nr-slot';m.parentNode.insertBefore(s,m.nextSibling)}s.innerHTML='<span class="nr-tag">'+esc(NRT().tag)+'</span>'}
+ else if(s)s.remove()}
+function nrDecorateAll(){[].forEach.call(document.querySelectorAll('#mcqList .mcq-card'),nrDecorate)}
+function nrInView(){var s=$('mcqSt');return nrOn()&&!!s&&s.value==='nr'}
+function nrEmpty(){if(!nrInView())return;var box=$('mcqList');if(!box||!MPD().length)return;if(!mcqFiltered().length)box.innerHTML='<div class="nr-empty">'+esc(NRT().empty)+'</div>'}
+function nrSyncOpt(){var s=$('mcqSt');if(!s)return;var o=[].filter.call(s.options,function(x){return x.value==='nr'})[0];
+ if(nrOn()){if(!o){o=document.createElement('option');o.value='nr';s.appendChild(o)}o.textContent=NRT().opt}
+ else if(o){var was=s.value==='nr';o.remove();if(was)s.value='all'}}
+function nrLabels(){var T=NRT(),t=$('nrTitle');if(t)t.textContent=T.title;
+ var p=$('nrPdf');if(p)p.textContent=T.pdf;var c=$('nrClear');if(c)c.textContent=T.clear;
+ var so=$('nrSort');if(so){so.innerHTML=['new','old','ch','easy','hard'].map(function(k){return '<option value="'+k+'">'+esc(T.sort[k])+'</option>'}).join('');so.value=NR_SORT}
+ nrSyncOpt()}
+function nrUi(){var T=NRT(),on=nrOn(),inNr=nrInView();
+ var t=$('nrTrack');if(t)t.checked=on;
+ var h=$('nrHint');if(h)h.textContent=on?T.hintOn:T.hintOff;
+ var ops=$('nrOps');if(ops)ops.hidden=!on;
+ var v=$('nrView');if(v){v.textContent=inNr?T.back:T.view(nrCount());v.classList.toggle('act',inNr)}
+ var so=$('nrSort');if(so)so.hidden=!inNr;
+ var tot=nrTotal(),pd=$('nrPdf'),cl=$('nrClear');if(pd)pd.disabled=!tot;if(cl)cl.disabled=!tot}
+/* wrap existing MCQ functions */
+var _nrSo=mcqStOk;mcqStOk=function(x){var e=$('mcqSt');if(e&&e.value==='nr')return nrHas(x.id);return _nrSo.apply(this,arguments)};
+var _nrMf=mcqFiltered;mcqFiltered=function(){var a=_nrMf.apply(this,arguments);return nrInView()?nrSortList(a):a};
+var _nrMab=mcqAdminBtn;mcqAdminBtn=function(id){return _nrMab.apply(this,arguments)+nrUnBtn(id)};
+var _nrRm=renderMcq;renderMcq=function(){_nrRm.apply(this,arguments);nrDecorateAll();nrEmpty();nrUi()};
+var _nrMs=mcqShow;mcqShow=function(id,pick){
+ if(nrOn()&&pick!=null&&!mcqRevealed[id]){var x=MCQ_DB.find(function(i){return i.id===id});if(x&&+pick!==x.ans)nrAdd(id,+pick)}
+ _nrMs.apply(this,arguments);
+ nrDecorate(document.querySelector('.mcq-card[data-mid="'+id+'"]'));nrUi()};
+$('mcqList')&&$('mcqList').addEventListener('click',function(e){var b=e.target.closest('button[data-act="nrun"]');if(!b)return;
+ nrDel(b.dataset.id);
+ if(nrInView())renderMcq();else{nrDecorate(b.closest('.mcq-card'));b.remove();nrUi()}});
+/* controls */
+function nrBackfill(){var T=NRT(),l=MCQ_DB.filter(function(x){return mcqDone[x.id]===2&&!NR[x.id]});if(!l.length)return;
+ appConfirm(T.backQ(l.length),T.backOk,function(){var n=Date.now();l.forEach(function(x,i){NR[x.id]={t:n-(l.length-i),w:-1}});nrSave();if(mcqMode)renderMcq();else nrUi()})}
+$('nrTrack')&&($('nrTrack').onchange=function(){var on=this.checked;NR_ON=on;try{localStorage.setItem('itqa_nr_on',on?'1':'0')}catch(e){}
+ nrSyncOpt();var st=$('mcqSt');
+ if(!on&&st&&st.value==='nr'){st.value='all';mcqLimit=20}
+ try{savePF('m')}catch(e){}
+ if(mcqMode)renderMcq();else nrUi();
+ if(on)nrBackfill()});
+$('nrView')&&($('nrView').onclick=function(){var s=$('mcqSt');if(!s||!nrOn())return;s.value=(s.value==='nr')?'all':'nr';try{savePF('m')}catch(e){}mcqLimit=20;renderMcq()});
+$('nrSort')&&($('nrSort').onchange=function(){NR_SORT=this.value;try{localStorage.setItem('itqa_nr_sort',NR_SORT)}catch(e){}mcqLimit=20;renderMcq()});
+$('nrClear')&&($('nrClear').onclick=function(){var T=NRT();appConfirm(T.clearQ,T.clearOk,function(){NR={};nrSave();if(mcqMode)renderMcq();else nrUi()})});
+$('nrPdf')&&($('nrPdf').onclick=function(){nrReportOpen()});
+/* ---- Next Read report (PDF / image), reuses the progress-report page engine ---- */
+RP_CSS+='.nr-qw{padding-top:8px}.nr-q{border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:9px 12px 8px}'+
+'.nr-qh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:#475569;margin-bottom:2px}'+
+'.nr-o{font-size:13px;line-height:1.45;border:1px solid #cbd5e1;border-radius:8px;padding:3px 10px;margin:4px 0 0;overflow-wrap:anywhere}'+
+'.nr-o.ok{border-color:#16a34a;background:#f0fdf4;color:#14532d;font-weight:700}.nr-o.bad{border-color:#ef4444;background:#fef2f2;color:#991b1b;font-weight:700}'+
+'.nr-o i{font-style:normal;font-size:11.5px;font-weight:800;margin-left:8px;white-space:nowrap}'+
+'.nr-e{margin-top:7px;font-size:12.5px;line-height:1.55;color:#334155;white-space:pre-line;border-left:3px solid #16a34a;padding:2px 0 2px 9px;overflow-wrap:anywhere}';
+function nrUnits(list){var T=NRT(),u=[],chs={},LVn=LANG==='en'?['Easy','Medium','Hard']:['সহজ','মাঝারি','কঠিন'];list.forEach(function(x){chs[x.ch]=1});
+ u.push({html:'<div class="rp-sum"><div class="hd">'+esc(T.sumHd)+'</div><div class="rp-g"><div class="rp-b"><div class="k">'+esc(T.sTotal)+'</div><div class="v">'+list.length+'</div></div><div class="rp-b"><div class="k">'+esc(T.sCh)+'</div><div class="v">'+Object.keys(chs).length+'</div></div><div class="rp-b"><div class="k">'+esc(T.sOrd)+'</div><div class="v" style="font-size:14px;padding-top:4px">'+esc(T.sort[NR_SORT])+'</div></div></div></div>'});
+ list.forEach(function(x,i){var nr=NR[x.id]||{},w=nr.w,ds='';
+  try{if(nr.t)ds=new Date(nr.t).toLocaleDateString(rpLoc(),{day:'numeric',month:'short',year:'numeric'})}catch(e){}
+  var ops=x.opts.map(function(o,k){var cls='nr-o',tg='';if(k===x.ans){cls+=' ok';tg='<i>✓ '+esc(T.right)+'</i>'}if(w===k&&k!==x.ans){cls+=' bad';tg='<i>✗ '+esc(T.your)+'</i>'}return '<div class="'+cls+'">'+'ABCD'[k]+'. '+esc(o)+tg+'</div>'}).join('');
+  u.push({html:'<div class="nr-qw"><div class="nr-q"><div class="nr-qh"><span class="rp-code">#'+(i+1)+'</span><span>'+esc(T.ch+x.ch+(x.chapter?': '+x.chapter:''))+'</span><span class="rp-lv" style="margin:0">'+esc(LVn[x.d]||'')+'</span>'+(ds?'<span style="margin-left:auto">'+esc(T.added+': '+ds)+'</span>':'')+'</div><div class="rp-qt">'+esc(x.q)+'</div>'+ops+(x.exp?'<div class="nr-e"><b>'+esc(T.exp)+':</b> '+esc(x.exp)+'</div>':'')+'</div></div>'})});
+ u.push({html:'<div class="rp-note">'+esc(T.note)+'</div>'});return u}
+function nrPageHtml(items,idx,total,n){var T=NRT(),sub=T.rTitle+' · '+T.nq(n)+' · '+T.gen+': '+shTime();
+ return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
+  '<div class="rp-c">'+items.map(function(x){return x.html}).join('')+'</div>'+
+  '<div class="rp-wm"><span style="top:120px">Turing IT Job Solution</span><span style="top:480px">Turing IT Job Solution</span><span style="top:840px">Turing IT Job Solution</span></div>'+
+  '<div class="rp-f"><span>Turing IT Job Solution · '+esc(T.rTitle)+'</span><span>'+esc(rpT().page+' '+(idx+1)+' / '+total)+'</span></div></div>'}
+function nrReportOpen(){var old=$('nrmod');if(old)old.remove();
+ var T=NRT(),RT=rpT(),w=document.createElement('div'),urls=[],pages=null,busy=false,nAll=nrList('all').length,nView=nrList('view').length;
+ w.className='shmod';w.id='nrmod';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ var pdfOk=shCan('application/pdf','pdf'),imgOk=shCan('image/png','png');
+ w.innerHTML='<div class="box"><div class="hd"><span>'+esc(T.mTitle)+'</span><button type="button" class="o" id="nrx" aria-label="close">✕</button></div>'+
+  '<label for="nrscope" class="meta" style="margin:0 0 4px">'+esc(T.scope)+'</label><select id="nrscope"><option value="all">'+esc(T.scAll(nAll))+'</option><option value="view">'+esc(T.scView(nView))+'</option></select><div class="meta" id="nrinfo" style="margin:6px 0"></div>'+
+  '<div class="pv" id="nrpv" hidden></div>'+
+  '<div class="bar"><button type="button" id="nrgen">'+esc(RT.btnGen)+'</button></div>'+
+  '<div id="nract" hidden><div class="bar"><button type="button" id="nrpdfb">'+esc(pdfOk?RT.pdfS:RT.pdfD)+'</button><button type="button" id="nrimgb"></button></div><div class="bar"><button type="button" class="o" id="nrvw">'+esc(RT.view)+'</button></div></div>'+
+  '<div class="st" id="nrst"></div></div>';
+ document.body.appendChild(w);
+ $('nrscope').value=nrInView()?'view':'all';
+ function note(t){var e=$('nrst');if(e)e.textContent=t}
+ function reset(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];pages=null;$('nrpv').hidden=true;$('nrpv').innerHTML='';$('nract').hidden=true;note('')}
+ function close(){reset();w.remove();document.removeEventListener('keydown',kd)}
+ function kd(e){if(e.key==='Escape'&&!document.querySelector('.shview'))close()}
+ function info(){var n=nrList($('nrscope').value).length;$('nrinfo').textContent=n?T.info(n):T.none;$('nrgen').disabled=!n||busy}
+ w.onclick=function(e){if(e.target===w&&!busy)close()};document.addEventListener('keydown',kd);$('nrx').onclick=function(){if(!busy)close()};
+ $('nrscope').onchange=function(){reset();info()};info();
+ $('nrgen').onclick=async function(){if(busy)return;busy=true;reset();$('nrgen').disabled=true;$('nrscope').disabled=true;
+  try{var list=nrList($('nrscope').value),groups=rpPaginate(nrUnits(list)),total=groups.length,out=[];
+   for(var i=0;i<total;i++){note(RT.prog+' '+(i+1)+' / '+total+'…');await new Promise(function(r){setTimeout(r,30)});if(!document.body.contains(w))return;
+    out.push(await rpRenderPage(nrPageHtml(groups[i],i,total,list.length)))}
+   pages=out;urls=out.map(function(p){return URL.createObjectURL(p.png)});
+   var pv=$('nrpv');pv.hidden=false;pv.innerHTML='';var im=new Image();im.alt='';im.src=urls[0];pv.appendChild(im);
+   var multi=total>1;$('nrimgb').textContent=multi?(imgOk?RT.imgSm:RT.imgDm):(imgOk?RT.imgS:RT.imgD);
+   var base='turing-it-next-read-'+localDayKey();
+   $('nrpdfb').onclick=function(){shDeliver(rpPdf(pages),base+'.pdf','application/pdf','Turing IT Job Solution',note)};
+   $('nrimgb').onclick=function(){rpDeliverImgs(pages,base,note)};
+   $('nrvw').onclick=function(){rpView(urls)};
+   $('nract').hidden=false;note(RT.pages(total)+(shWV()&&!shNative()?' · '+RT.wvHint:''))
+  }catch(e){note(RT.err)}
+  busy=false;if($('nrgen')){$('nrgen').disabled=false;$('nrscope').disabled=false}}}
+/* init hooks */
+nrLoad();nrLabels();nrUi();
+var _nrIn=init;init=function(){nrLoad();nrSyncOpt();_nrIn.apply(this,arguments);nrLabels();nrUi()};
+var _nrAl=applyLang;applyLang=function(){_nrAl.apply(this,arguments);nrLabels();nrUi()};
 })();
 </script><style id="saStyle">
 #saRoot{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -2908,19 +3089,6 @@ if(dy<60){if(!B.classList.contains('menu')&&x0<24&&dx>60)open();else if(B.classL
 .sa-prog{flex:1;font-size:13px;color:var(--mut)}
 .sa-qn{font-size:13px;color:var(--mut);margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sa-pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--c,var(--border));color:var(--c,var(--mut))}
-.sa-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sa-mode{border:2px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:var(--fg)}
-.sa-mode b{display:block;font-size:15px;margin-bottom:4px}
-.sa-mode span{font-size:12.5px;color:var(--mut);line-height:1.45;display:block}
-.sa-mode.on{border-color:var(--acc);background:var(--acc-soft)}
-.sa-viol{background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1.5px solid var(--bad);color:var(--bad);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
-.sa-qtm{height:6px;border-radius:99px;background:var(--border);overflow:hidden;margin:0 0 12px}
-.sa-qtm i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
-.sa-opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
-.sa-opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
-.sa-expl{font-size:14px;line-height:1.55;background:var(--acc-soft);border-radius:12px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap}
-#saRoot.sa-secure,#saRoot.sa-secure *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
-@media print{#saRoot.sa-secure{display:none!important}}
 .sa-q{font-size:18px;font-weight:600;line-height:1.55;margin:4px 0 14px;white-space:pre-wrap}
 .sa-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--border);background:var(--card);color:var(--fg);border-radius:14px;padding:12px;margin-bottom:9px;font:inherit;font-size:16px;cursor:pointer}
 .sa-opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
@@ -2977,6 +3145,13 @@ if(dy<60){if(!B.classList.contains('menu')&&x0<24&&dx>60)open();else if(B.classL
 .sa-md .help-body li{margin-bottom:6px}
 .sa-md p{margin:0 0 14px;line-height:1.55}
 .sa-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:120;max-width:90vw;text-align:center}
+.sa-wk{margin-top:10px;padding:8px;border:1.5px dashed var(--star);border-radius:14px}
+.sa-wk .sa-wkrow{border-color:var(--star)}
+.sa-wk.dis{opacity:.65;border-color:var(--border)}
+.sa-wkm{display:grid;gap:6px;margin:8px 0 0 6px}
+.sa-wkm[hidden]{display:none}
+.sa-wkm label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.sa-wkm input{width:18px;height:18px;accent-color:var(--acc);margin:0;flex:none}
 </style>
 <div id="saRoot" hidden role="dialog" aria-label="Self Assessment"></div>
 <script id="saScript">
@@ -3014,9 +3189,9 @@ function split(N,mix){var raw=mix.map(function(p){return N*p/100}),fl=raw.map(Ma
  raw.map(function(r,i){return[r-fl[i],i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,rem).forEach(function(o){fl[o[1]]++});return fl}
 function calc(lv,N){var L=LV[lv],pass=N*L.pass/100;return{dist:split(N,L.mix),sec:N*L.sec,total:N,pass:pass,need:Math.ceil((pass+L.pen*N)/(1+L.pen)-1e-9),min:-L.pen*N}}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function chapters(){var m={};DBQ().forEach(function(x){if(x.d<0||x.d>2)return;var o=m[x.ch]||(m[x.ch]={ch:x.ch,name:x.chapter,c:[0,0,0]});o.c[x.d]++});
+function chapters(){var m={},WK=wkInfo();DBQ().forEach(function(x){if(x.d<0||x.d>2)return;var o=m[x.ch]||(m[x.ch]={ch:x.ch,name:x.chapter,c:[0,0,0]});if(!WK.ids[x.id])o.c[x.d]++});
  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.ch-b.ch})}
-function poolBy(chs){var by=[[],[],[]];DBQ().forEach(function(x){if(chs.indexOf(x.ch)>=0&&x.d>=0&&x.d<=2&&x.opts&&x.opts.length>1)by[x.d].push(x)});return by}
+function poolBy(chs){var by=[[],[],[]],WK=wkInfo();DBQ().forEach(function(x){if(!WK.ids[x.id]&&chs.indexOf(x.ch)>=0&&x.d>=0&&x.d<=2&&x.opts&&x.opts.length>1)by[x.d].push(x)});return by}
 function pickSet(by,N,lv){var want=split(N,LV[lv].mix),short=0,i,order=[0,1,2].sort(function(a,b){return Math.abs(a-lv)-Math.abs(b-lv)});
  for(i=0;i<3;i++)if(want[i]>by[i].length){short+=want[i]-by[i].length;want[i]=by[i].length}
  order.forEach(function(j){var room=by[j].length-want[j],g=Math.min(room,short);if(g>0){want[j]+=g;short-=g}});
@@ -3024,8 +3199,22 @@ function pickSet(by,N,lv){var want=split(N,LV[lv].mix),short=0,i,order=[0,1,2].s
  return shuffle(out).map(function(x){var ord=shuffle(x.opts.map(function(_,k){return k}));
   return{id:x.id,ch:x.ch,chapter:x.chapter,d:x.d,q:x.q,opts:ord.map(function(k){return x.opts[k]}),ans:ord.indexOf(x.ans),exp:x.exp||'',pick:null,revs:0,ban:[]}})}
 
+
+/* ---------- Weak questions (= MCQ portal Next Read list; active only while Next Read tracking is ON) ---------- */
+function wkInfo(){var on=false,m={};try{on=localStorage.getItem('itqa_nr_on')==='1';m=JSON.parse(localStorage.getItem('itqa_nr')||'{}')||{}}catch(e){on=false;m={}}
+ var by=[[],[],[]],ids={};if(on)DBQ().forEach(function(x){if(m[x.id]&&x.d>=0&&x.d<=2&&x.opts&&x.opts.length>1){by[x.d].push(x);ids[x.id]=1}});
+ return{on:on,by:by,ids:ids,total:by[0].length+by[1].length+by[2].length}}
+function wmode(){var W=wkInfo();return(W.on&&W.total>0&&cfg.wk)?(cfg.wm==='mix'?'mix':'only'):''}
+function plan(N,by){var mode=wmode(),Wt=wkInfo().total,Ot=by[0].length+by[1].length+by[2].length,nW=0,nO=N;
+ if(mode){nW=Math.min(mode==='only'?N:Math.ceil(N/2),Wt);nO=N-nW;if(nO>Ot){nO=Ot;nW=Math.min(Wt,N-nO)}}
+ return{mode:mode,Wt:Wt,Ot:Ot,nW:nW,nO:nO,cap:Ot+(mode?Wt:0)}}
+function compose(by,pl,lv){var w=pl.nW?pickSet(wkInfo().by,pl.nW,lv):[],o=pl.nO?pickSet(by,pl.nO,lv):[];w.forEach(function(x){x.wk=1});return shuffle(w.concat(o))}
+function wkBlock(){var W=wkInfo(),dis=!W.on||!W.total,chk=!dis&&!!cfg.wk,m=cfg.wm==='mix'?'mix':'only';
+ return'<div class="sa-wk'+(dis?' dis':'')+'" id="saWk"><label class="sa-ch sa-wkrow"><input type="checkbox" data-wk="on"'+(chk?' checked':'')+(dis?' disabled':'')+'><span>⚠️ Weak questions</span><em>'+nb(W.total)+'টি</em></label>'+
+ '<div class="sa-wkm" id="saWkM"'+(chk?'':' hidden')+'><label><input type="radio" name="sawk" data-wk="mode" value="only"'+(m==='only'?' checked':'')+'><span>শুধু Weak questions দিয়ে পরীক্ষা</span></label><label><input type="radio" name="sawk" data-wk="mode" value="mix"'+(m==='mix'?' checked':'')+'><span>অন্য প্রশ্নের সাথে ১:১ মিক্স</span></label></div>'+
+ '<div class="sa-hint" style="margin-top:6px">'+(!W.on?'MCQ পোর্টালে Next Read ট্র্যাকিং বন্ধ আছে, তাই Weak questions নেই।':(!W.total?'Next Read-এ এখনো কোনো প্রশ্ন নেই।':'MCQ পোর্টালের Next Read-এর প্রশ্নগুলো। এটি বেছে না নিলে এই প্রশ্নগুলো পরীক্ষায় আসবে না। Weak কম পড়লে বাকি প্রশ্ন অন্য প্রশ্ন দিয়ে পূরণ হবে।'))+'</div></div>'}
 /* ---------- state ---------- */
-var cfg=jget(KC,{n:20,lv:0,chs:null,mode:'exam'});var PSEC=30;
+var cfg=jget(KC,{n:20,lv:0,chs:null});
 var V={view:'new',rep:null,flt:'all',fromHist:false},ACT=jget(KA,null),tick=null,ready=false;
 function saveCfg(){jset(KC,cfg)}
 function saveAct(){if(ACT)jset(KA,ACT);else try{localStorage.removeItem(KA)}catch(e){}}
@@ -3047,7 +3236,7 @@ function render(){
  if(!ready)return;
  var v=V.view;
  if(v==='exam'){topExam();viewExam()}
- else{topNormal();if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes();else if(v==='pdone')viewPDone()}
+ else{topNormal();if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes()}
  $('saBody').scrollTop=0;root.scrollTop=0}
 
 /* ---------- setup view ---------- */
@@ -3055,11 +3244,10 @@ function viewNew(){
  var chs=chapters();
  if(!cfg.chs)cfg.chs=chs.map(function(c){return c.ch});
  cfg.chs=cfg.chs.filter(function(c){return chs.some(function(o){return o.ch===c})});
- cfg.n=Math.min(NMAX,Math.max(NMIN,+cfg.n||NMIN));if(!(cfg.lv>=0&&cfg.lv<3))cfg.lv=0;if(cfg.mode!=='practice')cfg.mode='exam';
+ cfg.n=Math.min(NMAX,Math.max(NMIN,+cfg.n||NMIN));if(!(cfg.lv>=0&&cfg.lv<3))cfg.lv=0;
  $('saBody').innerHTML=
- '<div class="sa-card"><h3>মোড বেছে নিন</h3><div class="sa-modes" id="saModes"></div><div class="sa-hint" id="saModeHint"></div></div>'+
  '<div class="sa-card"><h3>১. প্রশ্ন সংখ্যা</h3><div class="sa-nrow"><button class="sa-b o sm" data-sa="nm">−</button><input type="range" id="saN" min="'+NMIN+'" max="'+NMAX+'" value="'+cfg.n+'"><button class="sa-b o sm" data-sa="np">+</button><b id="saNv"></b></div><div class="sa-hint">সর্বনিম্ন '+nb(NMIN)+'টি, সর্বোচ্চ '+nb(NMAX)+'টি প্রশ্ন।</div></div>'+
- '<div class="sa-card"><h3>২. অধ্যায় বেছে নিন</h3><div class="sa-row"><button class="sa-b o sm" data-sa="chall">সব নির্বাচন</button><button class="sa-b o sm" data-sa="chnone">সব বাদ</button></div><div class="sa-chs" id="saChs">'+
+ '<div class="sa-card"><h3>২. অধ্যায় বেছে নিন</h3><div class="sa-row"><button class="sa-b o sm" data-sa="chall">সব নির্বাচন</button><button class="sa-b o sm" data-sa="chnone">সব বাদ</button></div>'+wkBlock()+'<div class="sa-chs" id="saChs">'+
  chs.map(function(c){return'<label class="sa-ch"><input type="checkbox" data-ch="'+c.ch+'"'+(cfg.chs.indexOf(c.ch)>=0?' checked':'')+'><span>'+nb(c.ch)+'. '+esc(c.name)+'</span><em>'+nb(c.c[0]+c.c[1]+c.c[2])+'টি</em></label>'}).join('')+
  '</div><div class="sa-hint" id="saPool"></div></div>'+
  '<div class="sa-card"><h3>৩. কঠিনতার স্তর</h3><div class="sa-hint" style="margin:-4px 0 10px">প্রতিটি স্তরে আপনার নির্বাচিত প্রশ্ন সংখ্যা অনুযায়ী সময় ও মার্কের হিসাব নিচে দেখুন।</div><div class="sa-lvs" id="saCalc"></div></div>'+
@@ -3067,14 +3255,10 @@ function viewNew(){
  '<div class="sa-hint" style="margin-top:12px">নিয়ম: একবার উত্তর দাগালে বদলানো যায় না (লাইফ টোকেন ছাড়া)। সময় শেষ হলে পরীক্ষা নিজে থেকেই শেষ হবে। পরীক্ষায় পাস করলে ১টি লাইফ টোকেন পাবেন।</div>';
  refreshSetup()}
 function refreshSetup(){
- var N=cfg.n,by=poolBy(cfg.chs),tot=by[0].length+by[1].length+by[2].length;
+ var N=cfg.n,by=poolBy(cfg.chs),pl=plan(N,by),tot=pl.cap;
  $('saNv').textContent=nb(N);$('saN').value=N;
- var PR=cfg.mode==='practice';
- $('saModes').innerHTML='<button type="button" class="sa-mode'+(PR?'':' on')+'" data-mode="exam"><b>🏆 এক্সাম মোড</b><span>মার্কিং, পাস/ফেল, লাইফ টোকেন ও রিপোর্ট। কড়া নিরাপত্তা চালু।</span></button><button type="button" class="sa-mode'+(PR?' on':'')+'" data-mode="practice"><b>🎓 প্র্যাকটিস মোড</b><span>মার্কিং নেই, রিপোর্ট নেই। প্রতি প্রশ্নে '+nb(PSEC)+' সেকেন্ড।</span></button>';
- $('saModeHint').textContent=PR?'প্র্যাকটিস মোডে কোনো মার্ক/স্কোর হয় না, লাইফ টোকেন লাগে না এবং কোনো রিপোর্ট তৈরি হয় না। লেভেল শুধু প্রশ্নের মিশ্রণ ঠিক করে।':'এক্সাম মোডে পরীক্ষা চলাকালীন অন্য ট্যাব/অ্যাপে গেলে, কপি বা স্ক্রিনশটের চেষ্টা করলে পরীক্ষা বাতিল হয়।';
- $('saStart').textContent=PR?'▶ প্র্যাকটিস শুরু করুন':'▶ পরীক্ষা শুরু করুন';
- $('saPool').innerHTML='নির্বাচিত অধ্যায়ে মোট <b>'+nb(tot)+'</b>টি প্রশ্ন আছে (সহজ '+nb(by[0].length)+', মাঝারি '+nb(by[1].length)+', কঠিন '+nb(by[2].length)+')।';
- $('saCalc').innerHTML=PR?LV.map(function(L,i){var c=calc(i,N);return'<label class="sa-lv'+(cfg.lv===i?' on':'')+'" data-lv="'+i+'" style="--c:'+L.c+'"><div class="hd"><input type="radio" name="salv"'+(cfg.lv===i?' checked':'')+'><b>'+L.name+'</b></div><div class="sa-kv"><div>প্রশ্ন বিন্যাস</div><div>সহজ '+nb(L.mix[0])+'% · মাঝারি '+nb(L.mix[1])+'% · কঠিন '+nb(L.mix[2])+'%<br><b>= '+nb(c.dist[0])+' + '+nb(c.dist[1])+' + '+nb(c.dist[2])+' টি</b></div><div>সময়</div><div>প্রতি প্রশ্নে '+nb(PSEC)+' সেকেন্ড<br><span class="big">মোট '+ft(N*PSEC)+' মিনিট</span></div><div>মার্কিং</div><div>নেই (শুধু অনুশীলন)</div></div></label>'}).join(''):LV.map(function(L,i){var c=calc(i,N);
+ $('saPool').innerHTML='নির্বাচিত অধ্যায়ে মোট <b>'+nb(pl.Ot)+'</b>টি প্রশ্ন আছে (সহজ '+nb(by[0].length)+', মাঝারি '+nb(by[1].length)+', কঠিন '+nb(by[2].length)+')।'+(pl.mode?'<br>⚠️ এই পরীক্ষায়: Weak questions <b>'+nb(pl.nW)+'</b>টি + অন্য প্রশ্ন <b>'+nb(pl.nO)+'</b>টি'+(pl.nW<(pl.mode==='only'?N:Math.ceil(N/2))?' (Weak কম থাকায় বাকিটা অন্য প্রশ্ন দিয়ে পূরণ হবে)':''):'');
+ $('saCalc').innerHTML=LV.map(function(L,i){var c=calc(i,N);
   return'<label class="sa-lv'+(cfg.lv===i?' on':'')+'" data-lv="'+i+'" style="--c:'+L.c+'"><div class="hd"><input type="radio" name="salv"'+(cfg.lv===i?' checked':'')+'><b>'+L.name+'</b><span class="tag">পাস '+nb(L.pass)+'%</span></div><div class="sa-kv">'+
   '<div>প্রশ্ন বিন্যাস</div><div>সহজ '+nb(L.mix[0])+'% · মাঝারি '+nb(L.mix[1])+'% · কঠিন '+nb(L.mix[2])+'%<br><b>= '+nb(c.dist[0])+' + '+nb(c.dist[1])+' + '+nb(c.dist[2])+' টি</b></div>'+
   '<div>সময়</div><div>প্রতি প্রশ্নে '+nb(L.sec)+' সেকেন্ড<br><span class="big">মোট '+ft(c.sec)+' মিনিট</span> ('+nb(N)+' × '+nb(L.sec)+')</div>'+
@@ -3084,34 +3268,25 @@ function refreshSetup(){
   '<div>পাসের জন্য</div><div>সব প্রশ্নের উত্তর দিলে কমপক্ষে <b>'+nb(c.need)+'টি</b> সঠিক লাগবে</div>'+
   '<div>সবচেয়ে খারাপ</div><div>সব ভুল হলে '+fn(c.min)+' মার্ক</div></div></label>'}).join('');
  var msg='',ok=true;
- if(!cfg.chs.length){ok=false;msg='কমপক্ষে একটি অধ্যায় বেছে নিন।'}
+ if(!cfg.chs.length&&!(pl.mode==='only'&&pl.Wt>=N)){ok=false;msg='কমপক্ষে একটি অধ্যায় বেছে নিন।'}
  else if(tot<NMIN){ok=false;msg='এই অধ্যায়গুলোতে মাত্র '+nb(tot)+'টি প্রশ্ন আছে; পরীক্ষার জন্য কমপক্ষে '+nb(NMIN)+'টি লাগবে। আরও অধ্যায় যোগ করুন।'}
  else if(tot<N){ok=false;msg='এই অধ্যায়গুলোতে মাত্র '+nb(tot)+'টি প্রশ্ন আছে। প্রশ্ন সংখ্যা কমান (সর্বোচ্চ '+nb(tot)+') অথবা আরও অধ্যায় যোগ করুন।'}
- else{var sh=pickShort(by,N,cfg.lv);if(sh)msg='কিছু স্তরে প্রশ্ন কম থাকায় বিন্যাস সামান্য ভিন্ন হতে পারে।'}
+ else{var sh=pickShort(by,pl.nO,cfg.lv);if(sh)msg='কিছু স্তরে প্রশ্ন কম থাকায় বিন্যাস সামান্য ভিন্ন হতে পারে।'}
  $('saStart').disabled=!ok;var m=$('saSMsg');m.className='sa-msg'+(ok?'':' bad');m.textContent=msg}
 function pickShort(by,N,lv){var w=split(N,LV[lv].mix);return w.some(function(x,i){return x>by[i].length})}
 
 /* ---------- exam ---------- */
 function startExam(){
- if(cfg.mode!=='practice'&&!window.__saRulesOk){modal('⚠️ পরীক্ষার নিয়ম: চলাকালীন অন্য ট্যাব/অ্যাপে গেলে, উইন্ডো/ওভারলে এলে, পেজ রিফ্রেশ করলে, কপি বা স্ক্রিনশট/স্ক্রিন রেকর্ডের চেষ্টা করলে পরীক্ষা সাথে সাথে বাতিল হবে এবং কোনো লাইফ টোকেন মিলবে না। শুরু করবেন?','হ্যাঁ, শুরু করুন','না',function(){window.__saRulesOk=true;try{startExam()}finally{window.__saRulesOk=false}});return}
- var by=poolBy(cfg.chs),tot=by[0].length+by[1].length+by[2].length,N=cfg.n;
- if(!cfg.chs.length||tot<N||N<NMIN)return;
- var items=pickSet(by,N,cfg.lv),L=LV[cfg.lv],now=Date.now(),names=chapters().filter(function(c){return cfg.chs.indexOf(c.ch)>=0}).map(function(c){return c.name});
-  var PR=cfg.mode==='practice',sec=PR?PSEC:L.sec;
- ACT={id:'x'+now.toString(36),start:now,deadline:now+N*sec*1000,lv:cfg.lv,n:N,sec:sec,chs:names,items:items,cur:0};
- if(PR){ACT.practice=true;ACT.qdl=now+PSEC*1000}
- saveCfg();saveAct();V.view='exam';secureOn();render();startTick()}
+ var N=cfg.n,by=poolBy(cfg.chs),pl=plan(N,by),tot=pl.cap;
+ if((!cfg.chs.length&&!(pl.mode==='only'&&pl.Wt>=N))||tot<N||N<NMIN)return;
+ var items=compose(by,pl,cfg.lv),L=LV[cfg.lv],now=Date.now(),names=chapters().filter(function(c){return cfg.chs.indexOf(c.ch)>=0}).map(function(c){return c.name});
+ if(pl.nW)names=['Weak questions'].concat(names);
+ ACT={id:'x'+now.toString(36),start:now,deadline:now+N*L.sec*1000,lv:cfg.lv,n:N,sec:L.sec,chs:names,items:items,cur:0};
+ saveCfg();saveAct();V.view='exam';render();startTick()}
 function startTick(){clearInterval(tick);tick=setInterval(onTick,250);onTick()}
 function onTick(){
  if(!ACT){clearInterval(tick);return}
- var now=Date.now();
- if(ACT.practice){
-  if(now>=ACT.deadline){finish(true);return}
-  while(ACT.qdl&&now>=ACT.qdl){if(ACT.cur>=ACT.n-1){finish(true);return}ACT.cur++;ACT.qdl+=PSEC*1000;if(ACT.qdl<=now)ACT.qdl=now+PSEC*1000;saveAct();if(V.view==='exam')renderQ()}
-  var ql=Math.max(0,ACT.qdl-now),tm1=$('saTm');if(tm1){tm1.textContent=ft(ql/1000);tm1.className='sa-tm'+(ql<=5000?' low':'')}
-  var bar=$('saQBar');if(bar)bar.style.width=(ql/(PSEC*1000)*100)+'%';
-  return}
- var left=ACT.deadline-now;
+ var left=ACT.deadline-Date.now();
  var tm=$('saTm');if(tm){tm.textContent=ft(left/1000);tm.className='sa-tm'+(left<=60000?' low':'')}
  if(left<=0){finish(true)}}
 function viewExam(){
@@ -3119,7 +3294,6 @@ function viewExam(){
  renderQ()}
 function curTok(){var t=getTokens().filter(function(t){return tokUsable(t,ACT.id)}).sort(function(a,b){return a.exp-b.exp});return t[0]||null}
 function renderQ(){
- if(ACT.practice)return renderPQ();
  var it=ACT.items[ACT.cur],L=LV[it.d],answered=ACT.items.filter(function(x){return x.pick!=null}).length;
  var prog=$('saProg');if(prog)prog.textContent='উত্তর দেওয়া: '+nb(answered)+'/'+nb(ACT.n);
  var locked=it.pick!=null,wrong=locked&&it.pick!==it.ans,tk=wrong?curTok():null;
@@ -3131,19 +3305,8 @@ function renderQ(){
  h+='<div class="sa-nav"><button class="sa-b o" data-sa="prev"'+(ACT.cur===0?' disabled':'')+'>◀ আগের</button><button class="sa-b o" data-sa="next"'+(ACT.cur===ACT.n-1?' disabled':'')+'>পরের ▶</button></div></div>';
  $('saQ').innerHTML=h;
  $('saPal').innerHTML=ACT.items.map(function(x,i){return'<button class="sa-pn'+(x.pick!=null?' an':'')+(i===ACT.cur?' cur':'')+'" data-sa="go" data-i="'+i+'">'+nb(i+1)+'</button>'}).join('')}
-function renderPQ(){
- var it=ACT.items[ACT.cur],L=LV[it.d],answered=ACT.items.filter(function(x){return x.pick!=null}).length,locked=it.pick!=null;
- var prog=$('saProg');if(prog)prog.textContent='প্র্যাকটিস · উত্তর দেওয়া: '+nb(answered)+'/'+nb(ACT.n);
- var h='<div class="sa-card"><div class="sa-qtm"><i id="saQBar" style="width:'+(Math.max(0,ACT.qdl-Date.now())/(PSEC*1000)*100)+'%"></i></div><div class="sa-qn"><b>প্রশ্ন '+nb(ACT.cur+1)+'/'+nb(ACT.n)+'</b><span class="sa-pill" style="--c:'+L.c+'">'+LNAME[it.d]+'</span><span>অধ্যায় '+nb(it.ch)+'</span></div><div class="sa-q">'+esc(it.q)+'</div>';
- h+=it.opts.map(function(o,i){var c='sa-opt';if(locked){c+=' lock';if(i===it.ans)c+=' ok';else if(i===it.pick)c+=' no'}
-  return'<button class="'+c+'" data-sa="pick" data-i="'+i+'"'+(locked?' aria-disabled="true"':'')+'><span class="l">'+LET[i]+'</span><span class="t">'+esc(o)+'</span></button>'}).join('');
- if(locked&&it.exp)h+='<div class="sa-expl">💡 '+esc(it.exp)+'</div>';
- h+='<div class="sa-nav"><span></span><button class="sa-b" data-sa="next">'+(ACT.cur===ACT.n-1?'শেষ করুন ✔':'পরের ▶')+'</button></div></div>';
- $('saQ').innerHTML=h;
- $('saPal').innerHTML=ACT.items.map(function(x,i){return'<span class="sa-pn'+(x.pick!=null?' an':'')+(i===ACT.cur?' cur':'')+'">'+nb(i+1)+'</span>'}).join('')}
 function pick(i){
  if(!ACT||Date.now()>=ACT.deadline)return;var it=ACT.items[ACT.cur];
- if(ACT.practice){if(it.pick!=null)return;it.pick=i;saveAct();renderPQ();return}
  if(it.pick!=null||it.ban.indexOf(i)>=0)return;it.pick=i;saveAct();renderQ()}
 function reverse(){
  var it=ACT.items[ACT.cur];if(it.pick==null||it.pick===it.ans)return;var t=curTok();if(!t){toast('ব্যবহারযোগ্য লাইফ টোকেন নেই');renderQ();return}
@@ -3151,33 +3314,32 @@ function reverse(){
  all[k].rev++;if(all[k].exams.indexOf(ACT.id)<0)all[k].exams.push(ACT.id);jset(KT,all);
  it.ban.push(it.pick);it.pick=null;it.revs++;ACT.tr=(ACT.tr||0)+1;saveAct();renderQ();toast('🛡 ভুল উত্তর ফিরিয়ে নেওয়া হয়েছে। আবার উত্তর দিন।')}
 
-function finish(auto,viol){
+function finish(auto){
  if(!ACT)return;clearInterval(tick);
- if(ACT.practice){var PA=ACT;ACT=null;saveAct();secureOff();V.rep=null;V.pdone={n:PA.n,answered:PA.items.filter(function(x){return x.pick!=null}).length};V.view='pdone';if(!root.hidden)render();else toast('প্র্যাকটিস শেষ হয়েছে।');return}
- secureOff();
  var A=ACT,L=LV[A.lv],now=Date.now(),end=Math.min(now,A.deadline),score=0,right=0,wrong=0,per=[0,1,2].map(function(){return{n:0,r:0,w:0,s:0,pos:0,neg:0}});
  A.items.forEach(function(x){var p=per[x.d];p.n++;if(x.pick==null){p.s++;return}if(x.pick===x.ans){p.r++;p.pos+=1;right++}else{p.w++;p.neg+=L.pen;wrong++}});
  per.forEach(function(p){score+=p.pos-p.neg});
- var total=A.n,pass=total*L.pass/100,passed=!viol&&score>=pass-1e-9;
+ var total=A.n,pass=total*L.pass/100,passed=score>=pass-1e-9;
  var R={id:'r'+A.id.slice(1),ts:A.start,end:end,exp:now+REPORT_DAYS*DAY,lv:A.lv,n:A.n,chs:A.chs,sec:A.sec,allot:A.n*A.sec,used:Math.round((end-A.start)/1000),auto:!!auto&&end>=A.deadline,
-  score:score,total:total,passMark:pass,passed:passed,viol:viol||'',pen:L.pen,right:right,wrong:wrong,answered:right+wrong,skipped:A.n-right-wrong,per:per,tr:A.tr||0,tok:false,
-  items:A.items.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,pick:x.pick,exp:x.exp,d:x.d,ch:x.ch,tags:x.tags||[],revs:x.revs}})};
+  score:score,total:total,passMark:pass,passed:passed,pen:L.pen,right:right,wrong:wrong,answered:right+wrong,skipped:A.n-right-wrong,per:per,tr:A.tr||0,wk:A.items.filter(function(x){return x.wk}).length,tok:false,
+  items:A.items.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,pick:x.pick,exp:x.exp,d:x.d,ch:x.ch,tags:x.tags||[],revs:x.revs,wk:x.wk||0}})};
  if(passed){var ts=jget(KT,[]).filter(function(t){return t.exp>now});ts.push({id:'t'+now.toString(36)+Math.floor(Math.random()*1e3),t:now,exp:now+TOKEN_DAYS*DAY,rev:0,exams:[]});jset(KT,ts);R.tok=true}
  var rs=getReports();rs.push(R);
  while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();
  ACT=null;saveAct();
  V.rep=R;V.flt='all';V.fromHist=false;V.view='res';
- if(!root.hidden)render();else toast(viol?'⚠️ নিয়ম ভঙ্গের কারণে পরীক্ষা বাতিল হয়েছে। রিপোর্ট দেখুন।':'একটি পরীক্ষা সময় শেষে স্বয়ংক্রিয়ভাবে জমা হয়েছে। রিপোর্ট দেখুন।')}
+ if(!root.hidden)render();else toast('একটি পরীক্ষা সময় শেষে স্বয়ংক্রিয়ভাবে জমা হয়েছে। রিপোর্ট দেখুন।')}
 function guardExpired(){if(ACT&&Date.now()>=ACT.deadline){finish(true);return true}return false}
 
 /* ---------- result ---------- */
 function resHTML(R){
  var L=LV[R.lv],bar=function(n,c){return n?'<i style="width:'+(n/R.n*100)+'%;background:'+c+'"></i>':''};
  var rows=R.per.map(function(p,i){return'<tr><td>'+LNAME[i]+'</td><td>'+nb(p.n)+'</td><td>'+nb(p.r)+'</td><td>'+nb(p.w)+'</td><td>'+nb(p.s)+'</td><td>+'+fn(p.pos)+'</td><td>−'+fn(p.neg)+'</td><td><b>'+fn(p.pos-p.neg)+'</b></td></tr>'}).join('');
- var h=(R.viol?'<div class="sa-viol">⛔ <b>পরীক্ষা বাতিল</b> — '+esc(R.viol)+'। এই ফল অনুত্তীর্ণ ধরা হয়েছে এবং কোনো লাইফ টোকেন দেওয়া হয়নি।</div>':'')+'<div class="sa-card"><div class="sa-score"><div class="n" style="color:'+(R.passed?'var(--ok)':'var(--bad)')+'">'+fn(R.score)+' <small>/ '+nb(R.total)+'</small></div><span class="sa-badge '+(R.passed?'p':'f')+'">'+(R.passed?'✅ উত্তীর্ণ (PASS)':'❌ অনুত্তীর্ণ (FAIL)')+'</span>'+
+ var h='<div class="sa-card"><div class="sa-score"><div class="n" style="color:'+(R.passed?'var(--ok)':'var(--bad)')+'">'+fn(R.score)+' <small>/ '+nb(R.total)+'</small></div><span class="sa-badge '+(R.passed?'p':'f')+'">'+(R.passed?'✅ উত্তীর্ণ (PASS)':'❌ অনুত্তীর্ণ (FAIL)')+'</span>'+
  '<div class="sa-hint">'+L.name+' স্তর · পাস মার্ক '+fn(R.passMark)+' ('+nb(L.pass)+'%) · '+new Date(R.ts).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'</div></div>'+
  '<div class="sa-grid">'+[['⏱ সময় লেগেছে',ft(R.used)+(R.auto?' (সময় শেষ)':'')],['⌛ মোট সময়',ft(R.allot)],['✅ সঠিক',nb(R.right)],['❌ ভুল',nb(R.wrong)],['✍️ উত্তর দেওয়া',nb(R.answered)],['⏭ উত্তর দেওয়া হয়নি',nb(R.skipped)]].map(function(s){return'<div class="sa-st"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join('')+'</div>'+
  '<div class="sa-bar">'+bar(R.right,'var(--ok)')+bar(R.wrong,'var(--bad)')+bar(R.skipped,'var(--mut)')+'</div><div class="sa-leg"><span><i style="background:var(--ok)"></i>সঠিক</span><span><i style="background:var(--bad)"></i>ভুল</span><span><i style="background:var(--mut)"></i>উত্তর দেওয়া হয়নি</span></div>'+
+ (R.wk?'<div class="sa-hint">⚠️ এই পরীক্ষায় '+nb(R.wk)+'টি Weak question ছিল।</div>':'')+
  (R.tr?'<div class="sa-hint">🛡 এই পরীক্ষায় '+nb(R.tr)+'বার লাইফ টোকেন ব্যবহার হয়েছে।</div>':'')+
  (R.tok&&!V.fromHist?'<div class="sa-tok">🎉 অভিনন্দন! পাস করার জন্য আপনি ১টি <b>লাইফ টোকেন</b> পেয়েছেন। এটি '+nb(TOKEN_DAYS)+' দিন পর্যন্ত বৈধ এবং "লাইফ টোকেন" সেকশনে যোগ হয়েছে।</div>':'')+'</div>'+
  '<div class="sa-card"><h3>মার্ক ডিস্ট্রিবিউশন</h3><div class="sa-tw"><table class="sa-tbl"><thead><tr><th>স্তর</th><th>মোট</th><th>সঠিক</th><th>ভুল</th><th>বাদ</th><th>+ মার্ক</th><th>− কাটা</th><th>নেট</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>মোট</td><td>'+nb(R.n)+'</td><td>'+nb(R.right)+'</td><td>'+nb(R.wrong)+'</td><td>'+nb(R.skipped)+'</td><td>+'+fn(R.right)+'</td><td>−'+fn(R.wrong*R.pen)+'</td><td>'+fn(R.score)+'</td></tr></tfoot></table></div></div>'+
@@ -3188,9 +3350,6 @@ function resHTML(R){
  '<div class="sa-card"><h3>সঠিক উত্তর ও ব্যাখ্যা</h3><div class="sa-flt" id="saFlt"></div><div id="saRv"></div></div>'+
  '<div class="sa-row"><button class="sa-b" data-sa="newexam">📝 নতুন পরীক্ষা</button>'+(V.fromHist?'<button class="sa-b o" data-sa="tab" data-t="rep">◀ রিপোর্ট তালিকা</button>':'')+'</div>';
  return h}
-function viewPDone(){
- var p=V.pdone||{n:0,answered:0};
- $('saBody').innerHTML='<div class="sa-card" style="text-align:center"><h3>🎓 প্র্যাকটিস শেষ</h3><div class="sa-hint" style="font-size:15px">আপনি '+nb(p.n)+'টির মধ্যে '+nb(p.answered)+'টি প্রশ্নে উত্তর দিয়েছেন।<br>প্র্যাকটিস মোডে কোনো মার্কিং বা রিপোর্ট তৈরি হয় না।</div><div class="sa-row" style="justify-content:center;margin-top:12px"><button class="sa-b" data-sa="newexam">🔁 আবার প্র্যাকটিস করুন</button></div></div>'}
 function viewRes(){
  var R=V.rep;if(!R){V.view='new';return viewNew()}
  $('saBody').innerHTML=resHTML(R);renderRv()}
@@ -3199,7 +3358,7 @@ function renderRv(){
  var cnt={all:R.n,wrong:R.wrong,right:R.right,skip:R.skipped};
  $('saFlt').innerHTML=[['all','সব'],['wrong','ভুল'],['right','সঠিক'],['skip','উত্তর নেই']].map(function(o){return'<button class="sa-tab'+(f===o[0]?' on':'')+'" data-sa="flt" data-f="'+o[0]+'">'+o[1]+' ('+nb(cnt[o[0]])+')</button>'}).join('');
  $('saRv').innerHTML=R.items.map(function(x,i){var st=x.pick==null?'skip':(x.pick===x.ans?'right':'wrong');if(f!=='all'&&f!==st)return'';
-  return'<div class="sa-rv '+(st==='right'?'ok':st==='wrong'?'bad':'')+'"><div class="rh"><b>প্রশ্ন '+nb(i+1)+'</b><span class="sa-pill" style="--c:'+LV[x.d].c+'">'+LNAME[x.d]+'</span><span>অধ্যায় '+nb(x.ch)+'</span><span>'+(st==='right'?'✅ সঠিক':st==='wrong'?'❌ ভুল':'⏭ উত্তর দেওয়া হয়নি')+'</span></div><div class="rq">'+esc(x.q)+'</div>'+
+  return'<div class="sa-rv '+(st==='right'?'ok':st==='wrong'?'bad':'')+'"><div class="rh"><b>প্রশ্ন '+nb(i+1)+'</b><span class="sa-pill" style="--c:'+LV[x.d].c+'">'+LNAME[x.d]+'</span><span>অধ্যায় '+nb(x.ch)+'</span>'+(x.wk?'<span class="sa-pill" style="--c:var(--star)">⚠️ Weak</span>':'')+'<span>'+(st==='right'?'✅ সঠিক':st==='wrong'?'❌ ভুল':'⏭ উত্তর দেওয়া হয়নি')+'</span></div><div class="rq">'+esc(x.q)+'</div>'+
   x.opts.map(function(o,k){var c=k===x.ans?' ok':(k===x.pick?' bad':'');return'<div class="ro'+c+'"><b>'+LET[k]+'.</b> '+esc(o)+(k===x.ans?' ✓':(k===x.pick?' ✗ (আপনার উত্তর)':''))+'</div>'}).join('')+
   '<div class="sa-hint">সঠিক উত্তর: <b>'+LET[x.ans]+'</b> · আপনার উত্তর: <b>'+(x.pick==null?'—':LET[x.pick])+'</b></div>'+(x.exp?'<div class="rx">💡 <b>ব্যাখ্যা:</b> '+esc(x.exp)+'</div>':'')+'</div>'}).join('')||'<div class="sa-hint">এই ফিল্টারে কোনো প্রশ্ন নেই।</div>'}
 
@@ -3214,7 +3373,7 @@ function viewRep(){
  var rs=getReports();
  var h='<div class="sa-card"><h3>📋 পরীক্ষার রিপোর্ট</h3><div class="sa-hint" style="margin-top:0">রিপোর্ট এই ডিভাইসের লোকাল স্টোরেজে সর্বোচ্চ '+nb(REPORT_DAYS)+' দিন সংরক্ষিত থাকে।</div></div>';
  if(!rs.length)h+='<div class="sa-card sa-hint">এখনো কোনো রিপোর্ট নেই।</div>';
- h+=rs.map(function(r){return'<div class="sa-li"><div class="m"><b style="color:'+(r.passed?'var(--ok)':'var(--bad)')+'">'+(r.viol?'⛔ বাতিল':(r.passed?'✅ পাস':'❌ ফেল'))+' · '+fn(r.score)+'/'+nb(r.total)+'</b><div class="s">'+LNAME[r.lv]+' · '+nb(r.n)+'টি প্রশ্ন · '+new Date(r.ts).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'</div><div class="s">মুছে যাবে: '+nb(daysLeft(r.exp))+' দিন পর</div></div><div class="sa-row"><button class="sa-b sm" data-sa="open" data-id="'+r.id+'">দেখুন</button><button class="sa-b dg sm" data-sa="del" data-id="'+r.id+'">🗑</button></div></div>'}).join('');
+ h+=rs.map(function(r){return'<div class="sa-li"><div class="m"><b style="color:'+(r.passed?'var(--ok)':'var(--bad)')+'">'+(r.passed?'✅ পাস':'❌ ফেল')+' · '+fn(r.score)+'/'+nb(r.total)+'</b><div class="s">'+LNAME[r.lv]+' · '+nb(r.n)+'টি প্রশ্ন · '+new Date(r.ts).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'</div><div class="s">মুছে যাবে: '+nb(daysLeft(r.exp))+' দিন পর</div></div><div class="sa-row"><button class="sa-b sm" data-sa="open" data-id="'+r.id+'">দেখুন</button><button class="sa-b dg sm" data-sa="del" data-id="'+r.id+'">🗑</button></div></div>'}).join('');
  $('saBody').innerHTML=h}
 
 /* ---------- export (canvas) ---------- */
@@ -3367,26 +3526,9 @@ function exportSheet(kind,mode,which){
   say('');go()
  }).catch(function(e){XBUSY=false;try{console.error(e)}catch(_){}say('শিট তৈরি করা যায়নি। আবার চেষ্টা করুন।'+(e&&e.message?' ('+e.message+')':''),true)})}
 
-/* ---------- exam security (শুধু এক্সাম মোড) ---------- */
-var SECK='itqa_sa_hb',hbT=null,secOn=false;
-function scoredAct(){return !!(ACT&&!ACT.practice)}
-function nativeSecure(on){try{if(window.AndroidApp&&typeof AndroidApp.setSecureMode==='function')AndroidApp.setSecureMode(!!on)}catch(e){}}
-function secureOn(){if(!scoredAct()||secOn)return;secOn=true;root.classList.add('sa-secure');nativeSecure(true);clearInterval(hbT);var beat=function(){try{localStorage.setItem(SECK,String(Date.now()))}catch(e){}};beat();hbT=setInterval(beat,1000)}
-function secureOff(){secOn=false;root.classList.remove('sa-secure');nativeSecure(false);clearInterval(hbT);try{localStorage.removeItem(SECK)}catch(e){}}
-function violate(why){if(!scoredAct())return;try{finish(false,why)}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.hidden)violate('অন্য ট্যাব/অ্যাপে যাওয়া বা পেজ ছেড়ে যাওয়া হয়েছে')});
-window.addEventListener('blur',function(){violate('উইন্ডো ফোকাস হারিয়েছে (অন্য অ্যাপ/ওভারলে/উইন্ডো)')});
-['copy','cut','paste','contextmenu','selectstart','dragstart'].forEach(function(t){document.addEventListener(t,function(e){if(scoredAct()){e.preventDefault();if(t==='copy'||t==='cut'){try{e.clipboardData&&e.clipboardData.setData('text/plain','')}catch(_){}}}},true)});
-document.addEventListener('keydown',function(e){if(!scoredAct())return;var k=(e.key||'').toLowerCase();
- if(k==='printscreen'||k==='snapshot'){e.preventDefault();try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(_){}violate('স্ক্রিনশট নেওয়ার চেষ্টা');return}
- if((e.ctrlKey||e.metaKey)&&['c','x','a','p','s','u'].indexOf(k)>=0){e.preventDefault();return}
- if(k==='f12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].indexOf(k)>=0)){e.preventDefault()}
- if(e.metaKey&&e.shiftKey&&['3','4','5'].indexOf(k)>=0){violate('স্ক্রিনশট নেওয়ার চেষ্টা')}},true);
-document.addEventListener('keyup',function(e){if(scoredAct()&&e.key==='PrintScreen'){try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(_){}violate('স্ক্রিনশট নেওয়ার চেষ্টা')}},true);
 /* ---------- events ---------- */
 root.addEventListener('click',function(e){
  e.stopPropagation();
- var md=e.target.closest('[data-mode]');if(md&&V.view==='new'){cfg.mode=md.dataset.mode==='practice'?'practice':'exam';saveCfg();refreshSetup();return}
  var lv=e.target.closest('[data-lv]');if(lv&&V.view==='new'){cfg.lv=+lv.dataset.lv;saveCfg();refreshSetup();return}
  var b=e.target.closest('[data-sa]');if(!b||b.disabled)return;var a=b.dataset.sa;
  if(a==='close')close();
@@ -3398,10 +3540,10 @@ root.addEventListener('click',function(e){
  else if(a==='start')startExam();
  else if(a==='pick')pick(+b.dataset.i);
  else if(a==='rev')reverse();
- else if(a==='prev'){if(ACT.practice)return;ACT.cur=Math.max(0,ACT.cur-1);saveAct();renderQ()}
- else if(a==='next'){if(ACT.practice){if(ACT.cur>=ACT.n-1){finish(false)}else{ACT.cur++;ACT.qdl=Date.now()+PSEC*1000;saveAct();renderQ()}return}ACT.cur=Math.min(ACT.n-1,ACT.cur+1);saveAct();renderQ()}
- else if(a==='go'){if(ACT.practice)return;ACT.cur=+b.dataset.i;saveAct();renderQ()}
- else if(a==='fin'){var un=ACT.items.filter(function(x){return x.pick==null}).length;modal(ACT.practice?'প্র্যাকটিস শেষ করবেন?':(un?nb(un)+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও পরীক্ষা শেষ করবেন?':'পরীক্ষা শেষ করে রেজাল্ট দেখবেন?'),'হ্যাঁ, শেষ করুন','না, চালিয়ে যাই',function(){finish(false)})}
+ else if(a==='prev'){ACT.cur=Math.max(0,ACT.cur-1);saveAct();renderQ()}
+ else if(a==='next'){ACT.cur=Math.min(ACT.n-1,ACT.cur+1);saveAct();renderQ()}
+ else if(a==='go'){ACT.cur=+b.dataset.i;saveAct();renderQ()}
+ else if(a==='fin'){var un=ACT.items.filter(function(x){return x.pick==null}).length;modal(un?nb(un)+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও পরীক্ষা শেষ করবেন?':'পরীক্ষা শেষ করে রেজাল্ট দেখবেন?','হ্যাঁ, শেষ করুন','না, চালিয়ে যাই',function(){finish(false)})}
  else if(a==='flt'){V.flt=b.dataset.f;renderRv()}
  else if(a==='newexam'){V.view='new';render()}
  else if(a==='open'){var r=getReports().find(function(x){return x.id===b.dataset.id});if(r){V.rep=r;V.flt='all';V.fromHist=true;V.view='res';render()}}
@@ -3410,6 +3552,9 @@ root.addEventListener('click',function(e){
 root.addEventListener('input',function(e){e.stopPropagation();if(e.target.id==='saN'){cfg.n=+e.target.value;saveCfg();refreshSetup()}});
 root.addEventListener('change',function(e){e.stopPropagation();var c=e.target.closest('[data-ch]');if(c){var n=+c.dataset.ch,i=cfg.chs.indexOf(n);if(c.checked&&i<0)cfg.chs.push(n);if(!c.checked&&i>=0)cfg.chs.splice(i,1);saveCfg();refreshSetup()}});
 
+root.addEventListener('change',function(e){var w=e.target.closest('[data-wk]');if(!w)return;
+ if(w.dataset.wk==='on')cfg.wk=!!w.checked;else cfg.wm=(w.value==='mix')?'mix':'only';
+ saveCfg();var m=$('saWkM');if(m)m.hidden=!cfg.wk;refreshSetup()});
 function open(){
  document.body.classList.remove('menu');root.hidden=false;document.body.style.overflow='hidden';
  if(ACT&&guardExpired()){render();return}
@@ -3427,26 +3572,24 @@ bn:'<h3>🎯 Self Assessment (নতুন)</h3><p>নিজের প্রস�
 '<li><b>সহজ</b>: ৮০% সহজ, ১৫% মাঝারি, ৫% কঠিন · প্রতি প্রশ্নে ৩০ সেকেন্ড · ভুলে −০.২৫ · পাস ৫০%</li>'+
 '<li><b>মাঝারি</b>: ৭০% মাঝারি, ২০% সহজ, ১০% কঠিন · ২৫ সেকেন্ড · ভুলে −০.৫ · পাস ৬০%</li>'+
 '<li><b>কঠিন</b>: ৭০% কঠিন, ২০% মাঝারি, ১০% সহজ · ১৫ সেকেন্ড · ভুলে −০.৭৫ · পাস ৭০%</li></ul>সঠিক উত্তরে সবসময় +১; উত্তর না দিলে ০।</li>'+
-'<li><b>সময়</b> — মোট সময় = প্রশ্ন সংখ্যা × প্রতি প্রশ্নের সময়। সময় শেষ হলে পরীক্ষা নিজে থেকেই শেষ হয়ে যায়। এক্সাম মোডে পেজ রিফ্রেশ করলে বা অন্য ট্যাব/অ্যাপে গেলে পরীক্ষা বাতিল হয়। প্র্যাকটিস মোডে ঘড়ি চলতে থাকে ও রিফ্রেশের পর চালিয়ে যাওয়া যায়।</li>'+
+'<li><b>⚠️ Weak questions</b> — অধ্যায় তালিকার উপরের এই অপশনে MCQ পোর্টালের <b>Next Read</b>-এর প্রশ্নগুলো থাকে (Next Read ট্র্যাকিং চালু থাকলে)। বেছে নিলে দুটি উপায়: <b>শুধু Weak questions</b> অথবা অন্য প্রশ্নের সাথে <b>১:১ মিক্স</b>। Weak প্রশ্ন কম পড়লে বাকিটা অন্য প্রশ্ন দিয়ে পূরণ হয়। বেছে না নিলে Weak প্রশ্নগুলো পরীক্ষায় আসে না।</li>'+
+'<li><b>সময়</b> — মোট সময় = প্রশ্ন সংখ্যা × প্রতি প্রশ্নের সময়। সময় শেষ হলে পরীক্ষা নিজে থেকেই শেষ হয়ে যায়। পেজ রিফ্রেশ করলেও ঘড়ি চলতে থাকে এবং পরীক্ষা চালিয়ে যাওয়া যায়।</li>'+
 '<li><b>উত্তর লক</b> — একবার দাগালে বদলানো যায় না।</li>'+
 '<li><b>🛡 লাইফ টোকেন</b> — পরীক্ষায় পাস করলে ১টি পাবেন। ভুল দাগানোর পর টোকেন থাকলে "ভুল" সতর্কতা ও রিভার্স বাটন আসে। একটি টোকেনে সর্বোচ্চ ২টি ভুল রিভার্স ও সর্বোচ্চ ২টি পরীক্ষায় ব্যবহার করা যায়; মেয়াদ ১৫ দিন। টোকেন দেখা যাবে <b>লাইফ টোকেন</b> ট্যাবে।</li>'+
 '<li><b>📄 রেজাল্ট শিট</b> — পরীক্ষা শেষে সাথে সাথে পাবেন: মার্ক ডিস্ট্রিবিউশন, লাগা সময়, সঠিক/ভুল, উত্তর দেওয়া/না-দেওয়া, সঠিক উত্তর ও ব্যাখ্যা। রেজাল্ট সামারি ছবি (PNG) বা PDF হিসেবে, আর ডিটেইল আনসার শিট শুধু PDF হিসেবে ডাউনলোড ও শেয়ার করা যায় (ব্যাকগ্রাউন্ডে "Turing IT Job Solution" ওয়াটারমার্ক)।</li>'+
-'<li><b>📋 রিপোর্ট</b> — পুরোনো রিপোর্ট এই ডিভাইসে সর্বোচ্চ ৩০ দিন সংরক্ষিত থাকে; <b>রিপোর্ট</b> ট্যাব থেকে আবার দেখা ও ডাউনলোড করা যায়।</li>'+
-'<li><b>🎓 প্র্যাকটিস মোড</b> — মার্কিং ও রিপোর্ট নেই, লাইফ টোকেন লাগে না; প্রতি প্রশ্নে ৩০ সেকেন্ড, সময় শেষে নিজে থেকে পরের প্রশ্নে যায়। উত্তর দাগালে সঠিক উত্তর ও ব্যাখ্যা দেখা যায়।</li>'+
-'<li><b>🔒 এক্সাম মোডের নিরাপত্তা</b> — অন্য ট্যাব/অ্যাপে গেলে, উইন্ডো বা ওভারলে এলে, কপি/স্ক্রিনশটের চেষ্টা করলে পরীক্ষা বাতিল হয় (কোনো টোকেন মেলে না)।</li></ol>',
+'<li><b>📋 রিপোর্ট</b> — পুরোনো রিপোর্ট এই ডিভাইসে সর্বোচ্চ ৩০ দিন সংরক্ষিত থাকে; <b>রিপোর্ট</b> ট্যাব থেকে আবার দেখা ও ডাউনলোড করা যায়।</li></ol>',
 en:'<h3>🎯 Self Assessment (new)</h3><p>A timed MCQ test to check your preparation. Open it from the <b>🎯 Self Assessment</b> button in the sidebar. <button type="button" class="o" onclick="SelfAssessment.open()">🎯 Open now</button></p>'+
 '<ol><li><b>Questions</b> — min 20, max 50. You choose the chapters; questions are picked at random from existing MCQs in them.</li>'+
 '<li><b>Level</b> — time and marks are shown before you pick:<ul>'+
 '<li><b>Easy</b>: 80% easy / 15% medium / 5% hard · 30 s per question · −0.25 per wrong · pass 50%</li>'+
 '<li><b>Medium</b>: 70% medium / 20% easy / 10% hard · 25 s · −0.5 · pass 60%</li>'+
 '<li><b>Hard</b>: 70% hard / 20% medium / 10% easy · 15 s · −0.75 · pass 70%</li></ul>Correct = +1 always; unanswered = 0.</li>'+
-'<li><b>Time</b> — total = questions × seconds per question. The exam ends automatically when time runs out. In Exam mode, refreshing or leaving the tab/app cancels the exam; Practice mode can be resumed after a refresh.</li>'+
+'<li><b>⚠️ Weak questions</b> — this option above the chapter list holds the questions in the MCQ portal’s <b>Next Read</b> (while Next Read tracking is ON). Pick <b>Weak only</b> or a <b>1:1 mix</b> with other questions. If there are too few weak questions the rest is filled from other questions. If not selected, weak questions never appear in the exam.</li>'+
+'<li><b>Time</b> — total = questions × seconds per question. The exam ends automatically when time runs out and can be resumed after a refresh.</li>'+
 '<li><b>Locked answers</b> — an answer cannot be changed once chosen.</li>'+
 '<li><b>🛡 Life Token</b> — earned by passing. With a token you can reverse a wrong answer: max 2 reversals and 2 exams per token, valid 15 days. See the <b>Life Token</b> tab.</li>'+
 '<li><b>📄 Result sheet</b> — instant: mark distribution, time taken, correct/wrong, answered/unanswered, correct answers and explanations. Download or share the summary as PNG/PDF and the detailed answer sheet as PDF only, with a "Turing IT Job Solution" watermark.</li>'+
-'<li><b>📋 Reports</b> — kept on this device for up to 30 days; reopen them from the <b>Reports</b> tab.</li>'+
-'<li><b>🎓 Practice mode</b> — no marking, no report, no Life Token; 30 s per question, then it moves on by itself. After you answer, the correct option and explanation are shown.</li>'+
-'<li><b>🔒 Exam-mode security</b> — switching tab/app, a window or overlay appearing, or trying to copy or screenshot cancels the exam (no token).</li></ol>'};
+'<li><b>📋 Reports</b> — kept on this device for up to 30 days; reopen them from the <b>Reports</b> tab.</li></ol>'};
 window.addGuideFeature(SA_GUIDE);
 function guideHTML(f){var en=false;try{en=(typeof LANG!=='undefined'&&LANG==='en')}catch(e){}return en?(f.en||f.bn):f.bn}
 if(typeof showHelp==='function'){var origHelp=showHelp;window.showHelp=function(on){origHelp(on);if(!on)return;var b=$('helpBody');if(!b)return;var d=document.createElement('div');d.id='guideExtra';d.innerHTML='<hr>'+GUIDES.map(guideHTML).join('<hr>');b.appendChild(d)}}
@@ -3459,11 +3602,9 @@ function init(){
  var btn=$('mcqBtn'),nb2=document.createElement('button');nb2.id='saBtn';nb2.className=btn?btn.className:'o';nb2.style.cssText='width:100%;margin-top:6px';nb2.textContent='🎯 Self Assessment';
  if(btn&&btn.parentNode)btn.parentNode.insertBefore(nb2,btn.nextSibling);else{nb2.style.cssText='position:fixed;right:12px;bottom:12px;z-index:40';document.body.appendChild(nb2)}
  nb2.onclick=open;
- if(ACT&&!ACT.practice){var hb=+localStorage.getItem(SECK)||0;if(hb&&Date.now()-hb>6000){finish(false,'পরীক্ষা চলাকালে পেজ/অ্যাপ বন্ধ বা ব্যাকগ্রাউন্ডে ছিল')}}
  if(ACT&&Date.now()>=ACT.deadline)finish(true);
- if(ACT&&scoredAct())secureOn();
  setInterval(function(){if(ACT&&Date.now()>=ACT.deadline)finish(true)},5000);
- window.SelfAssessment={open:open,close:close,violate:violate,_t:{split:split,calc:calc,pickSet:pickSet,poolBy:poolBy,startExam:startExam,finish:finish,cfg:function(){return cfg},act:function(){return ACT},makePdf:makePdf,makePng:makePng,V:V}}}
+ window.SelfAssessment={open:open,close:close,_t:{split:split,calc:calc,pickSet:pickSet,poolBy:poolBy,startExam:startExam,finish:finish,cfg:function(){return cfg},act:function(){return ACT},makePdf:makePdf,makePng:makePng,V:V}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
