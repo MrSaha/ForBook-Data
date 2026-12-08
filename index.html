@@ -1278,6 +1278,7 @@ h1 #appName{min-width:0}
    Firebase Console → Project settings → Your apps → Web app (</>) থেকে কপি করে নিচের ঘরগুলো ভরুন।
    apiKey খালি থাকলে লগইন সিস্টেম বন্ধ থাকে এবং অ্যাপ আগের মতোই চলে। */
 window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomain:"titjobsolution.firebaseapp.com",projectId:"titjobsolution",storageBucket:"titjobsolution.firebasestorage.app",messagingSenderId:"698879588445",appId:"1:698879588445:web:230a3a2a1f315fb181f5b4"};
+window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্যানেল শুধু এই (যাচাই করা) ইমেইলের জন্য; firestore.rules-এও একই ইমেইল দিতে হবে */
 </script>
 <style id="authCss">html.ag-lock,html.ag-lock body{overflow:hidden}
 #authGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);overflow:auto;box-sizing:border-box}
@@ -1316,6 +1317,142 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
 .agbanner button{flex:none;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:var(--grad);color:#fff}
 .agbanner button[aria-label]{background:transparent;color:var(--mut);padding:7px 8px}
 </style></head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
+<script id="retention">/* ======================================================================
+   ডেটা রিটেনশন (লোকাল + ক্লাউড একই নিয়মে)
+   - স্টার / রিভিশন / দুর্বল / রিড / নেক্সট রিড / MCQ স্টার ও ফলাফল: প্রতিটি আইটেম শেষ পরিবর্তনের ৩০ দিন পর মুছে যায়
+   - Reminisce: শুধু আজকের দিন; রাত ১২টায় Day by day-তে যায় (অ্যাপের নিজস্ব কোড), Day by day ৭ দিন
+   - এক্সাম রিপোর্ট: সর্বোচ্চ ১০টি, নতুন হলে সবচেয়ে পুরনোটা বাদ
+   - ইউজার CSV এক্সপোর্ট করতে পারে
+   ====================================================================== */
+(function () {
+  'use strict';
+  var LS = window.localStorage, SP = Storage.prototype;
+  var rawSet = SP.setItem, rawRem = SP.removeItem, rawGet = SP.getItem;
+  var DAY = 864e5, TTL_DAYS = 30, TKEY = 'itqa_ttl', MKEY = 'itqa_sync_meta';
+  var FIELDS = ['read', 'star', 'rev', 'dis', 'rtag', 'time', 'lastRead'];
+  var NAMES = FIELDS.map(function (f) { return 'itqa.' + f; }).concat(['itqa_nr', 'itqa_mcqstar', 'itqa_mcqdone']);
+  function storeKey(n) { return n.indexOf('itqa.') === 0 ? 'itqa' : n; }
+  function namesOf(k) { return NAMES.filter(function (n) { return storeKey(n) === k; }); }
+  function tracked(k) { return k === 'itqa' || k === 'itqa_nr' || k === 'itqa_mcqstar' || k === 'itqa_mcqdone'; }
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function jparse(s) { try { var v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } }
+  function jget(k) { var s = null; try { s = rawGet.call(LS, k); } catch (e) {} return jparse(s); }
+  function bucketOf(n, whole) { if (!isObj(whole)) return {}; return n.indexOf('itqa.') === 0 ? (isObj(whole[n.slice(5)]) ? whole[n.slice(5)] : {}) : whole; }
+
+  var TTL = jget(TKEY) || {};     // { bucket: { id: শেষ পরিবর্তনের সময় } }
+  var SNAP = {};                  // bucket -> { id: JSON } (পরিবর্তন ধরার জন্য)
+
+  function init() {
+    var now = Date.now(), changed = false;
+    NAMES.forEach(function (n) {
+      var m = bucketOf(n, jget(storeKey(n))), t = TTL[n] = isObj(TTL[n]) ? TTL[n] : {}, s = SNAP[n] = {};
+      Object.keys(m).forEach(function (id) {
+        s[id] = JSON.stringify(m[id]);
+        if (!(+t[id] > 0)) { t[id] = (n === 'itqa_nr' && m[id] && +m[id].t > 0) ? +m[id].t : now; changed = true; }
+      });
+      Object.keys(t).forEach(function (id) { if (!(id in m)) { delete t[id]; changed = true; } });
+    });
+    return changed;
+  }
+
+  /* মেয়াদ শেষ আইটেম মুছে ফেলা (অ্যাপ ডেটা পড়ার আগেই চলে) */
+  function prune() {
+    var now = Date.now(), cut = TTL_DAYS * DAY, touched = {}, whole = {};
+    NAMES.forEach(function (n) {
+      var k = storeKey(n), t = TTL[n] || {}, w = whole[k] || (whole[k] = jget(k)), m;
+      if (!w) return;
+      m = n.indexOf('itqa.') === 0 ? w[n.slice(5)] : w;
+      if (!isObj(m)) return;
+      Object.keys(t).forEach(function (id) {
+        if (now - t[id] > cut) { delete m[id]; delete t[id]; delete SNAP[n][id]; touched[k] = 1; }
+      });
+    });
+    Object.keys(touched).forEach(function (k) { rawSet.call(LS, k, JSON.stringify(whole[k])); });
+    return Object.keys(touched);
+  }
+
+  function writeTTL(chain) { var v = JSON.stringify(TTL); if (chain) LS.setItem(TKEY, v); else rawSet.call(LS, TKEY, v); }
+  function markMeta(keys) {      // লগইন করা ডিভাইসে: ক্লাউডে এই পরিবর্তন যাবে, পুরনো ডেটা ফিরে আসবে না
+    try {
+      var m = jparse(rawGet.call(LS, MKEY)); if (!m || !m.uid) return;
+      var now = Date.now(); m.mod = m.mod || {}; m.dirty = m.dirty || {};
+      keys.forEach(function (k) { m.mod[k] = now; m.dirty[k] = 1; if (m.del) delete m.del[k]; });
+      rawSet.call(LS, MKEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  var changed0 = init(), pruned = prune();
+  if (changed0 || pruned.length) { writeTTL(false); markMeta(pruned.concat([TKEY])); }
+
+  /* চলমান অবস্থায় প্রতিটি লেখায় নতুন/বদলানো আইটেমের সময় বসানো */
+  var saveT = null;
+  function saveSoon() { clearTimeout(saveT); saveT = setTimeout(function () { writeTTL(true); }, 600); }
+  function onWrite(k, v) {
+    var whole = jparse(v), now = Date.now(), dirty = false;
+    namesOf(k).forEach(function (n) {
+      var m = bucketOf(n, whole), t = TTL[n] = TTL[n] || {}, s = SNAP[n] = SNAP[n] || {}, ns = {};
+      Object.keys(m).forEach(function (id) {
+        var sv = JSON.stringify(m[id]); ns[id] = sv;
+        if (s[id] !== sv || !(+t[id] > 0)) { t[id] = (s[id] === undefined && n === 'itqa_nr' && m[id] && +m[id].t > 0) ? +m[id].t : now; dirty = true; }
+      });
+      Object.keys(t).forEach(function (id) { if (!(id in m)) { delete t[id]; dirty = true; } });
+      SNAP[n] = ns;
+    });
+    if (dirty) saveSoon();
+  }
+  SP.setItem = function (k, v) {
+    rawSet.call(this, k, v);
+    if (this === LS && tracked(k)) { try { onWrite(k, v); } catch (e) {} }
+  };
+  SP.removeItem = function (k) {
+    rawRem.call(this, k);
+    if (this === LS && tracked(k)) { try { onWrite(k, 'null'); } catch (e) {} }
+  };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); saveT = null; writeTTL(true); } });
+  window.addEventListener('pagehide', function () { if (saveT) { clearTimeout(saveT); saveT = null; writeTTL(true); } });
+
+  /* ---------------- CSV এক্সপোর্ট ---------------- */
+  function cell(v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function dstr(ts) { if (!(+ts > 0)) return ''; var d = new Date(+ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function exportCSV() {
+    var wq = {}, mq = {};
+    try { if (typeof DB !== 'undefined') DB.forEach(function (x) { wq[x.id] = x; }); } catch (e) {}
+    try { if (typeof MCQ_DB !== 'undefined') MCQ_DB.forEach(function (x) { mq[x.id] = x; }); } catch (e) {}
+    var rows = [['category', 'date', 'id', 'chapter', 'question', 'value']];
+    function add(cat, date, id, bank, val) { var q = bank[id] || {}; rows.push([cat, date, id, q.chapter || '', q.q || '', val == null ? '' : val]); }
+    var S = jget('itqa') || {};
+    function each(n, f) { var m = bucketOf(n, n.indexOf('itqa.') === 0 ? S : jget(storeKey(n))), t = TTL[n] || {}; Object.keys(m).forEach(function (id) { f(id, m[id], dstr(t[id])); }); }
+    each('itqa.star', function (id, v, d) { add('star', d, id, wq, v); });
+    each('itqa.rev', function (id, v, d) { add('revision', d, id, wq, ((S.rtag || {})[id] || []).join('|')); });
+    each('itqa.dis', function (id, v, d) { add('weak_dismissed', d, id, wq, ''); });
+    each('itqa.read', function (id, v, d) { add('read', d, id, wq, (S.time || {})[id] || ''); });
+    each('itqa_nr', function (id, v, d) { add('next_read', dstr(v && v.t) || d, id, mq, v && v.w); });
+    each('itqa_mcqstar', function (id, v, d) { add('mcq_star', d, id, mq, v); });
+    each('itqa_mcqdone', function (id, v, d) { add('mcq_result', d, id, mq, v === 1 ? 'correct' : v === 2 ? 'wrong' : 'skipped'); });
+    var rem = jget('itqa_reminisce');
+    if (rem && Array.isArray(rem.entries)) rem.entries.forEach(function (e) { if (e && e.id) add('reminisce_today', rem.date, e.id, wq, e.seconds); });
+    var dtd = jget('itqa_dtd') || {};
+    Object.keys(dtd).sort().forEach(function (day) { (dtd[day] || []).forEach(function (id) { add('day_by_day', day, id, wq, ''); }); });
+    var rp = []; try { rp = JSON.parse(rawGet.call(LS, 'itqa_sa_reports') || '[]') || []; } catch (e) {}
+    rp.forEach(function (r) { rows.push(['exam_report', dstr(r.ts), r.id || '', '', 'level ' + (r.lv + 1) + ', questions ' + r.n, (r.score != null ? r.score : '') + '/' + (r.total != null ? r.total : '') + (r.passed ? ' passed' : ' failed')]); });
+    try { if (window.ITQA_CLOUD && window.ITQA_CLOUD.ready) window.ITQA_CLOUD.log('csv_export'); } catch (e) {}
+    var csv = '\ufeff' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'itqa-data-' + dstr(Date.now()) + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function addBtn() {
+    var row = document.getElementById('acctRow'), ref = document.getElementById('acctSync');
+    if (!row || !ref || document.getElementById('acctCsv')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = ref.className; b.id = 'acctCsv'; b.textContent = '⬇ CSV';
+    b.onclick = exportCSV; ref.parentNode.insertBefore(b, ref.nextSibling);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+  window.ITQA_RETAIN = { prune: prune, exportCSV: exportCSV, days: TTL_DAYS };
+})();
+</script>
 <script id="authSync">/* ======================================================================
    Account + Cloud Sync (Firebase)
    - ইমেইল + পাসওয়ার্ড রেজিস্ট্রেশন, Gmail-এ যাওয়া ভেরিফিকেশন লিংকে ক্লিক করে নিশ্চিত করা
@@ -1357,15 +1494,18 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
   var remoteN = {};      // key -> রিমোটে কয়টি chunk আছে
 
   SP.setItem = function (k, v) {
+    var old = null, live = this === LS && st.armed && syncable(k);
+    if (live) { try { old = rawGet.call(this, k); } catch (e) {} }
     rawSet.call(this, k, v);
-    if (this === LS && st.armed && syncable(k)) {
-      META.mod[k] = Date.now(); META.dirty[k] = 1; delete META.del[k]; saveMeta(); schedule();
+    if (live) {
+      META.mod[k] = Date.now(); META.dirty[k] = 1; delete META.del[k]; saveMeta();
+      schedule(old !== null && String(v).length < old.length);   // ডেটা কমলে (ক্লিয়ার/মোছা) প্রায় সাথে সাথেই সার্ভারে যায়
     }
   };
   SP.removeItem = function (k) {
     rawRem.call(this, k);
     if (this === LS && st.armed && syncable(k)) {
-      META.del[k] = Date.now(); META.dirty[k] = 1; saveMeta(); schedule();
+      META.del[k] = Date.now(); META.dirty[k] = 1; saveMeta(); schedule(true);
     }
   };
 
@@ -1411,6 +1551,22 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
   /* ---------------- Firebase handles (লোড হলে ভরে) ---------------- */
   var M = null, auth = null, fdb = null;
   function col() { return M.fs.collection(fdb, 'users', st.uid, 'data'); }
+  /* অ্যাক্টিভিটি লগ + ইউজার প্রোফাইল (অ্যাডমিন প্যানেলের জন্য) */
+  function logEv(ev, d) {
+    try {
+      if (!M || !st.uid || st.offline) return Promise.resolve();
+      return M.fs.addDoc(M.fs.collection(fdb, 'users', st.uid, 'logs'), { t: Date.now(), ev: ev, d: String(d == null ? '' : d).slice(0, 200), dev: DEV }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  var lastTouch = 0;
+  function touchProfile(force) {
+    try {
+      var n = Date.now(); if (!M || !st.uid || st.offline || (!force && n - lastTouch < 300000)) return;
+      lastTouch = n;
+      var o = { email: st.email, lastSeen: n }; if (st.joined) o.joined = st.joined;
+      M.fs.setDoc(M.fs.doc(fdb, 'users', st.uid), o, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
 
   /* ---------------- UI: status / account row / banner / toast ---------------- */
   var STAT_TXT = { idle: '☁️', ok: '☁️ সিঙ্ক হয়েছে', syncing: '☁️ সিঙ্ক হচ্ছে…', err: '⚠️ সিঙ্ক ব্যর্থ', off: '📴 অফলাইন' };
@@ -1445,11 +1601,11 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
 
   /* ---------------- push (লোকাল → ক্লাউড) ---------------- */
   var tmr = null, firstDirtyAt = 0, flushing = false, again = false;
-  function schedule() {
+  function schedule(fast) {
     if (!st.uid || !M) { renderAcct(); return; }
     var now = Date.now(); if (!firstDirtyAt) firstDirtyAt = now;
     clearTimeout(tmr);
-    tmr = setTimeout(flush, Math.min(10000, Math.max(0, firstDirtyAt + 45000 - now)));   // ১০ সেকেন্ড থামলে বা সর্বোচ্চ ৪৫ সেকেন্ডে একবার
+    tmr = setTimeout(flush, fast ? 800 : Math.min(10000, Math.max(0, firstDirtyAt + 45000 - now)));   // ১০ সেকেন্ড থামলে বা সর্বোচ্চ ৪৫ সেকেন্ডে একবার
     renderAcct();
   }
   async function putRemote(k, v) {
@@ -1485,8 +1641,31 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
     }
     saveMeta(); flushing = false;
     if (failed) { setStatus('err'); clearTimeout(tmr); tmr = setTimeout(flush, 30000); return; }
-    setStatus('ok');
+    setStatus('ok'); touchProfile(false);
     if (again || Object.keys(META.dirty).length) { again = false; schedule(); }
+  }
+
+  /* ---------------- অ্যাডমিন ডেটা-মোছা নির্দেশ (users/{uid}/admin/purge) ---------------- */
+  async function checkPurge(remote, first) {
+    var d;
+    try { d = await M.fs.getDoc(M.fs.doc(fdb, 'users', st.uid, 'admin', 'purge')); } catch (e) { return false; }
+    if (!d.exists()) return false;
+    var x = d.data() || {}, t = +x.t || 0;
+    if (!(t > (META.purged || 0))) return false;
+    META.purged = t;
+    if (first) return false;                      // নতুন ডিভাইস: ক্লাউড আগেই মোছা হয়েছে
+    var ks = {}; (Array.isArray(x.keys) ? x.keys : []).forEach(function (k) { ks[k] = 1; });
+    if (x.all === true) { localKeys().forEach(function (k) { ks[k] = 1; }); Object.keys(remote).forEach(function (k) { ks[k] = 1; }); }
+    var did = false, list = Object.keys(ks), i, k;
+    if (x.files === true || x.all === true) { try { if (window.FSsync && await window.FSsync.wipeLocal()) did = true; } catch (e) {} }
+    for (i = 0; i < list.length; i++) {
+      k = list[i]; if (!syncable(k)) continue;
+      if (lget(k) !== null) { lrem(k); did = true; }
+      delete META.mod[k]; delete META.dirty[k]; delete META.del[k]; delete lastPushed[k];
+      if (remote[k] || remoteN[k]) { try { await delRemote(k); } catch (e) {} delete remote[k]; }
+    }
+    saveMeta();
+    return did;
   }
 
   /* ---------------- pull (ক্লাউড → লোকাল) ---------------- */
@@ -1511,6 +1690,7 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
     }
     var first = !META.uid, changed = false;
     META.uid = st.uid;
+    if (await checkPurge(remote, first)) changed = true;
 
     var all = {}; Object.keys(remote).forEach(function (k) { all[k] = 1; }); localKeys().forEach(function (k) { all[k] = 1; });
     Object.keys(all).forEach(function (k) {
@@ -1539,7 +1719,7 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
   }
 
   /* ---------------- live listener (অন্য ডিভাইসের পরিবর্তন) ---------------- */
-  var unsub = null;
+  var unsub = null, unsubP = null;
   function listen() {
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     var firstSnap = true;
@@ -1553,6 +1733,21 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
       });
       if (other) banner();
     }, function () {});
+    if (unsubP) { try { unsubP(); } catch (e) {} unsubP = null; }
+    var fp = true;
+    unsubP = M.fs.onSnapshot(M.fs.doc(fdb, 'users', st.uid, 'admin', 'purge'), function (snap) {
+      if (fp) { fp = false; return; }
+      if (!snap.exists() || !((+snap.data().t || 0) > (META.purged || 0))) return;
+      purgeNow();
+    }, function () {});
+  }
+  async function purgeNow() {                       // অ্যাডমিন ডেটা মুছলে এই ডিভাইস থেকেও সাথে সাথে মুছে রিলোড
+    try {
+      clearTimeout(tmr);
+      var ch = await pull();
+      if (ch && canReload()) { location.reload(); return; }
+      clearReloadGuard(); setStatus('ok');
+    } catch (e) {}
   }
 
   async function syncNow(forceReload) {
@@ -1708,6 +1903,7 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
   /* ---------------- auth state ---------------- */
   var booted = false;
   async function onUser(u) {
+    st.joined = Date.parse((u.metadata && u.metadata.creationTime) || '') || 0;
     if (!u.emailVerified) { st.uid = null; st.armed = false; viewVerify(u); return; }
     stopPoll(); st.uid = u.uid; st.email = u.email || ''; clearInterval(resendTimer);
     splash('ডেটা সিঙ্ক হচ্ছে…');
@@ -1727,12 +1923,15 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
     st.armed = true;
     try { lset(LAST_KEY, JSON.stringify({ uid: u.uid, email: st.email })); } catch (e) {}
     showGate(false); renderAcct();
-    if (!st.offline) { listen(); flush(); } else setStatus('off');
+    if (!st.offline) { listen(); flush(); logEv('login'); touchProfile(true); } else setStatus('off');
+    try { window.dispatchEvent(new Event('itqa-auth')); } catch (e) {}
     if (st.offline) toast('অফলাইন মোড — ইন্টারনেট এলে সিঙ্ক হবে');
   }
   function onNoUser() {
     stopPoll(); st.armed = false; st.uid = null; st.offline = false; st.email = '';
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    if (unsubP) { try { unsubP(); } catch (e) {} unsubP = null; }
+    try { window.dispatchEvent(new Event('itqa-auth')); } catch (e) {}
     renderAcct(); viewLogin();
   }
 
@@ -1741,6 +1940,7 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
     setStatus('syncing'); try { await flush(); } catch (e) {}
     var left = Object.keys(META.dirty).length;
     var go = async function () {
+      try { await logEv('logout'); } catch (e) {}
       try { await M.auth.signOut(auth); } catch (e) {}
       wipeLocal(); lrem(META_KEY); lrem(LAST_KEY); try { sessionStorage.clear(); } catch (e) {}
       location.reload();
@@ -1791,6 +1991,12 @@ window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomai
     auth = M.auth.getAuth(app); fdb = M.fs.getFirestore(app);
     M.auth.onAuthStateChanged(auth, function (u) { if (u) onUser(u); else onNoUser(); });
   }
+  window.ITQA_CLOUD = {
+    get ready() { return !!(M && st.uid && !st.offline); },
+    get M() { return M; }, get fdb() { return fdb; },
+    get uid() { return st.uid; }, get email() { return st.email; },
+    log: logEv, enc: encKey
+  };
   boot();
 })();
 </script>
@@ -3893,7 +4099,7 @@ var LET=['A','B','C','D','E','F'];
 
 /* ---------- storage ---------- */
 function getTokens(){var n=Date.now();return jget(KT,[]).filter(function(t){return t.exp>n})}
-function getReports(){var n=Date.now();return jget(KR,[]).filter(function(r){return r.exp>n}).sort(function(a,b){return b.ts-a.ts})}
+function getReports(){var n=Date.now();return jget(KR,[]).filter(function(r){return r.exp>n}).sort(function(a,b){return b.ts-a.ts}).slice(0,10)}
 function purge(){jset(KT,getTokens());jset(KR,getReports())}
 function tokUsable(t,exId){return t.exp>Date.now()&&t.rev<MAXREV&&(t.exams.indexOf(exId)>=0||t.exams.length<MAXEX)}
 function tokLive(t){return t.rev<MAXREV&&t.exams.length<MAXEX}
@@ -4039,7 +4245,7 @@ function finish(auto){
   score:score,total:total,passMark:pass,passed:passed,pen:L.pen,right:right,wrong:wrong,answered:right+wrong,skipped:A.n-right-wrong,per:per,tr:A.tr||0,wk:A.items.filter(function(x){return x.wk}).length,tok:false,
   items:A.items.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,pick:x.pick,exp:x.exp,d:x.d,ch:x.ch,tags:x.tags||[],revs:x.revs,wk:x.wk||0}})};
  if(passed){var ts=jget(KT,[]).filter(function(t){return t.exp>now});ts.push({id:'t'+now.toString(36)+Math.floor(Math.random()*1e3),t:now,exp:now+TOKEN_DAYS*DAY,rev:0,exams:[]});jset(KT,ts);R.tok=true}
- var rs=getReports();rs.push(R);
+ var rs=getReports();rs.push(R);rs.sort(function(a,b){return b.ts-a.ts});if(rs.length>10)rs=rs.slice(0,10);   /* সর্বোচ্চ ১০টি রিপোর্ট; নতুন এলে সবচেয়ে পুরনোটা বাদ */
  while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();
  ACT=null;saveAct();
  V.rep=R;V.flt='all';V.fromHist=false;V.view='res';
@@ -5186,6 +5392,351 @@ function open(){
  var cur=$(type==='m'?'mcqCh':'ch');if(cur&&+cur.value>0){C.value=cur.value;if(!C.value)C.selectedIndex=0;draw()}
 }
 document.getElementById('skimBtn').onclick=open;
+})();
+</script>
+<script id="adminCloud">/* ======================================================================
+   অ্যাডমিন ক্লাউড প্যানেল: সব ইউজারের লগ দেখা + ডেটা মোছা (পাসওয়ার্ড/অ্যাকাউন্ট ছোঁয়া হয় না)
+   নিরাপত্তা firestore.rules দিয়ে সার্ভারে আটকানো: শুধু যাচাই করা অ্যাডমিন ইমেইল পারে
+   ====================================================================== */
+(function () {
+  'use strict';
+  var ADM = (window.ITQA_ADMINS || []).map(function (x) { return String(x).toLowerCase(); });
+  function C() { return window.ITQA_CLOUD; }
+  function isAdm() { var c = C(); return !!(c && c.ready && c.email && ADM.indexOf(String(c.email).toLowerCase()) >= 0); }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function dt(ts) { if (!(+ts > 0)) return '—'; var d = new Date(+ts), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function mins(sec) { sec = Math.round(+sec || 0); return Math.floor(sec / 60) + 'মি ' + (sec % 60) + 'সে'; }
+  function jp(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function cnt(o) { return o && typeof o === 'object' ? Object.keys(o).length : 0; }
+  function confirmBox(msg, ok, fn) { if (typeof window.appConfirm === 'function') window.appConfirm(msg, ok, fn); else if (window.confirm(msg)) fn(); }
+
+  var css = document.createElement('style');
+  css.textContent = '.admov{position:fixed;inset:0;z-index:2147482500;background:var(--bg);color:var(--fg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px))}' +
+    '.admov .ah{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}.admov .ah b{flex:1;font-size:16px}' +
+    '.admov button{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 12px;font-size:13px}' +
+    '.admov button.dg{color:var(--bad);border-color:var(--bad)}.admov button.pr{background:var(--acc);color:#fff;border-color:var(--acc)}' +
+    '.admov .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin:0 0 9px}.admov .card.tap{cursor:pointer}' +
+    '.admov .m{color:var(--mut);font-size:12px;margin-top:2px}.admov h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}' +
+    '.admov .g{display:flex;flex-wrap:wrap;gap:6px}.admov .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}.admov .row:last-child{border:0}' +
+    '.admov .note{font-size:12px;color:var(--mut);background:var(--acc-soft);border-radius:10px;padding:8px 10px;margin:8px 0}';
+  document.head.appendChild(css);
+
+  var ov = null;
+  function open() { if (ov) ov.remove(); ov = document.createElement('div'); ov.className = 'admov'; document.body.appendChild(ov); document.documentElement.style.overflow = 'hidden'; }
+  function close() { if (ov) { ov.remove(); ov = null; } document.documentElement.style.overflow = ''; }
+  function head(title, back) { return '<div class="ah">' + (back ? '<button type="button" id="adBack">←</button>' : '') + '<b>' + esc(title) + '</b><button type="button" id="adX">✕</button></div>'; }
+  function wireHead(backFn) { var x = ov.querySelector('#adX'); if (x) x.onclick = close; var b = ov.querySelector('#adBack'); if (b && backFn) b.onclick = backFn; }
+  function busy(t) { ov.innerHTML = head('অ্যাডমিন') + '<div class="note">' + esc(t) + '</div>'; wireHead(); }
+  function fail(e) { ov.innerHTML = head('অ্যাডমিন') + '<div class="note" style="color:var(--bad)">লোড করা যায়নি: ' + esc((e && e.code) || (e && e.message) || e) + '<br>firestore.rules ঠিকমতো পাবলিশ হয়েছে কিনা দেখুন।</div>'; wireHead(); }
+
+  /* ---------- ইউজার তালিকা ---------- */
+  async function showList() {
+    busy('ইউজার তালিকা আনা হচ্ছে…');
+    try {
+      var c = C(), fs = c.M.fs, snap = await fs.getDocs(fs.collection(c.fdb, 'users')), us = [];
+      snap.forEach(function (d) { var x = d.data() || {}; us.push({ uid: d.id, email: x.email || '(ইমেইল নেই)', seen: +x.lastSeen || 0, joined: +x.joined || 0 }); });
+      us.sort(function (a, b) { return b.seen - a.seen; });
+      ov.innerHTML = head('👑 ইউজার (' + us.length + ')') +
+        '<div class="note">শুধু সেই ইউজারদের দেখা যায় যারা এই আপডেটের পর অন্তত একবার লগইন করেছে।</div>' +
+        '<div class="g" style="margin-bottom:10px"><button type="button" id="adRef">⟳ রিফ্রেশ</button></div>' +
+        (us.length ? us.map(function (u, i) { return '<div class="card tap" data-i="' + i + '"><b>' + esc(u.email) + '</b><div class="m">শেষ দেখা: ' + dt(u.seen) + (u.joined ? ' · যোগ: ' + dt(u.joined).slice(0, 10) : '') + '</div></div>'; }).join('') : '<div class="card">কোনো ইউজার পাওয়া যায়নি।</div>');
+      wireHead();
+      ov.querySelector('#adRef').onclick = showList;
+      Array.prototype.forEach.call(ov.querySelectorAll('.card.tap'), function (el) { el.onclick = function () { showUser(us[+el.getAttribute('data-i')]); }; });
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- ইউজারের বিস্তারিত ---------- */
+  var GROUPS = [
+    { id: 'marks', label: 'স্টার/রিভিশন/রিড মার্ক', keys: ['itqa'] },
+    { id: 'nr', label: 'নেক্সট রিড', keys: ['itqa_nr', 'itqa_nr_on'] },
+    { id: 'mcq', label: 'MCQ স্টার ও ফলাফল', keys: ['itqa_mcqstar', 'itqa_mcqdone'] },
+    { id: 'rem', label: 'Reminisce', keys: ['itqa_reminisce'] },
+    { id: 'dtd', label: 'Day by day', keys: ['itqa_dtd', 'itqa_dtd_full'] },
+    { id: 'exam', label: 'এক্সাম রিপোর্ট', keys: ['itqa_sa_reports', 'itqa_sa_tokens', 'itqa_sa_active'] },
+    { id: 'files', label: 'রিপোর্ট ফাইল', keys: [], files: true },
+    { id: 'bin', label: 'রিসাইকেল বিন', keys: ['itqa_bin'] },
+    { id: 'logs', label: 'অ্যাক্টিভিটি লগ', keys: [], logs: true }
+  ];
+  var EVN = { login: 'লগইন', logout: 'লগআউট', file_delete: 'ফাইল মুছেছে', file_clear: 'সব ফাইল মুছেছে', csv_export: 'CSV এক্সপোর্ট', file_upload: 'ফাইল আপলোড', admin_delete: 'অ্যাডমিন ডেটা মুছেছে' };
+
+  async function loadUser(uid) {
+    var c = C(), fs = c.M.fs, parts = {}, data = {};
+    var snap = await fs.getDocs(fs.collection(c.fdb, 'users', uid, 'data'));
+    snap.forEach(function (d) { var x = d.data(); if (!x || typeof x.k !== 'string') return; var p = parts[x.k] || (parts[x.k] = { n: x.n || 1, c: {} }); p.c[x.i || 0] = x.v; p.n = x.n || 1; });
+    Object.keys(parts).forEach(function (k) { var p = parts[k], s = '', i; for (i = 0; i < p.n; i++) s += (typeof p.c[i] === 'string' ? p.c[i] : ''); data[k] = s; });
+    var lg = await fs.getDocs(fs.query(fs.collection(c.fdb, 'users', uid, 'logs'), fs.orderBy('t', 'desc'), fs.limit(60))), logs = [];
+    lg.forEach(function (d) { logs.push(d.data()); });
+    var fl = await fs.getDocs(fs.collection(c.fdb, 'users', uid, 'files')), files = [];
+    fl.forEach(function (d) { var x = d.data() || {}; files.push({ id: d.id, name: x.name || d.id, size: +x.size || 0, ts: +x.ts || 0 }); });
+    files.sort(function (a, b) { return b.ts - a.ts; });
+    return { data: data, logs: logs, files: files };
+  }
+
+  async function showUser(u) {
+    busy(u.email + ' — ডেটা আনা হচ্ছে…');
+    try {
+      var r = await loadUser(u.uid), D = r.data, marks = jp(D.itqa) || {}, rem = jp(D.itqa_reminisce) || {}, full = jp(D.itqa_dtd_full) || {}, ex = jp(D.itqa_sa_reports) || [];
+      var remN = Array.isArray(rem.entries) ? rem.entries.length : 0, remT = (rem.entries || []).reduce(function (a, e) { return a + (+e.seconds || 0); }, 0);
+      var days = Object.keys(full).sort().reverse();
+      var h = head(u.email, true) + '<div class="m">শেষ দেখা: ' + dt(u.seen) + '</div>';
+      h += '<h4>সারসংক্ষেপ</h4><div class="card">' +
+        [['স্টার', cnt(marks.star)], ['রিভিশন', cnt(marks.rev)], ['পড়া', cnt(marks.read)], ['নেক্সট রিড', cnt(jp(D.itqa_nr))], ['MCQ স্টার', cnt(jp(D.itqa_mcqstar))], ['MCQ উত্তর', cnt(jp(D.itqa_mcqdone))], ['এক্সাম রিপোর্ট', Array.isArray(ex) ? ex.length : 0]]
+          .map(function (x) { return '<div class="row"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
+      h += '<h4>Reminisce (' + esc(rem.date || '—') + ')</h4><div class="card"><div class="row"><span>সেশন</span><b>' + remN + '</b></div><div class="row"><span>মোট সময়</span><b>' + mins(remT) + '</b></div></div>';
+      h += '<h4>Day by day লগ</h4><div class="card">' + (days.length ? days.map(function (d) { var a = full[d] || []; return '<div class="row"><span>' + esc(d) + '</span><b>' + a.length + ' সেশন · ' + mins(a.reduce(function (s, e) { return s + (+e.seconds || 0); }, 0)) + '</b></div>'; }).join('') : '<span class="m">কিছু নেই</span>') + '</div>';
+      h += '<h4>এক্সাম রিপোর্ট</h4><div class="card">' + (Array.isArray(ex) && ex.length ? ex.slice().sort(function (a, b) { return b.ts - a.ts; }).map(function (e) { return '<div class="row"><span>' + dt(e.ts) + ' · লেভেল ' + ((e.lv | 0) + 1) + ' · ' + (e.n || '') + ' প্রশ্ন</span><b style="color:' + (e.passed ? 'var(--ok)' : 'var(--bad)') + '">' + (e.score != null ? e.score : '') + '/' + (e.total != null ? e.total : '') + '</b></div>'; }).join('') : '<span class="m">কিছু নেই</span>') + '</div>';
+      h += '<h4>রিপোর্ট ফাইল (' + r.files.length + ')</h4><div class="card">' + (r.files.length ? r.files.map(function (f) { return '<div class="row"><span style="min-width:0;overflow-wrap:anywhere">' + esc(f.name) + '<div class="m">' + Math.round(f.size / 1024) + ' KB · ' + dt(f.ts) + '</div></span><button type="button" class="dg" data-f="' + esc(f.id) + '" data-n="' + esc(f.name) + '">✕</button></div>'; }).join('') : '<span class="m">কিছু নেই</span>') + '</div>';
+      h += '<h4>অ্যাক্টিভিটি লগ (সর্বশেষ ' + r.logs.length + 'টি)</h4><div class="card">' + (r.logs.length ? r.logs.map(function (l) { return '<div class="row"><span>' + dt(l.t) + '</span><span style="text-align:right">' + esc(EVN[l.ev] || l.ev) + (l.d ? ' <span class="m">' + esc(l.d) + '</span>' : '') + '</span></div>'; }).join('') : '<span class="m">কিছু নেই</span>') + '</div>';
+      h += '<h4>ডেটা মুছুন</h4><div class="note">এতে ইউজারের পাসওয়ার্ড বা অ্যাকাউন্ট মোছে না। মুছলে ইউজারের ডিভাইস থেকেও ডেটা মুছে যাবে।</div><div class="g">' +
+        GROUPS.map(function (g) { return '<button type="button" class="dg" data-g="' + g.id + '">🗑 ' + esc(g.label) + '</button>'; }).join('') +
+        '<button type="button" class="dg" data-g="all">🗑 সব ডেটা + ফাইল (লগ বাদে)</button></div>';
+      ov.innerHTML = h; wireHead(showList);
+      Array.prototype.forEach.call(ov.querySelectorAll('button[data-f]'), function (b) {
+        b.onclick = function () {
+          confirmBox('“' + b.getAttribute('data-n') + '” ফাইলটি মুছে ফেলবেন?', 'মুছুন', async function () {
+            try { await delFile(u.uid, b.getAttribute('data-f')); await C().M.fs.addDoc(C().M.fs.collection(C().fdb, 'users', u.uid, 'logs'), { t: Date.now(), ev: 'admin_delete', d: 'ফাইল ' + b.getAttribute('data-n') + ' · ' + C().email, dev: 'admin' }); showUser(u); } catch (e) { fail(e); }
+          });
+        };
+      });
+      Array.prototype.forEach.call(ov.querySelectorAll('button[data-g]'), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute('data-g'), g = id === 'all' ? { id: 'all', label: 'সব ডেটা + ফাইল (লগ বাদে)', all: true } : GROUPS.filter(function (x) { return x.id === id; })[0];
+          confirmBox(u.email + ' — “' + g.label + '” স্থায়ীভাবে মুছে ফেলবেন? পাসওয়ার্ড মুছবে না।', 'মুছুন', function () { doDelete(u, g); });
+        };
+      });
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- মোছা ---------- */
+  async function delAll(coll) {            // কালেকশনের সব ডকুমেন্ট ৪০০টি করে ব্যাচে মোছা
+    var c = C(), fs = c.M.fs, snap = await fs.getDocs(coll), docs = [];
+    snap.forEach(function (d) { docs.push(d.ref); });
+    for (var i = 0; i < docs.length; i += 400) { var b = fs.writeBatch(c.fdb); docs.slice(i, i + 400).forEach(function (r) { b.delete(r); }); await b.commit(); }
+  }
+  async function delFile(uid, id) {         // ফাইলের মেটা + সব টুকরো
+    var c = C(), fs = c.M.fs, snap = await fs.getDocs(fs.collection(c.fdb, 'users', uid, 'files', id, 'parts')), b = fs.writeBatch(c.fdb);
+    b.delete(fs.doc(c.fdb, 'users', uid, 'files', id)); snap.forEach(function (d) { b.delete(d.ref); });
+    await b.commit();
+  }
+  async function delFilesAll(uid) {
+    var c = C(), snap = await c.M.fs.getDocs(c.M.fs.collection(c.fdb, 'users', uid, 'files')), ids = [];
+    snap.forEach(function (d) { ids.push(d.id); });
+    for (var i = 0; i < ids.length; i++) await delFile(uid, ids[i]);
+  }
+  async function doDelete(u, g) {
+    busy('মুছে ফেলা হচ্ছে…');
+    try {
+      var c = C(), fs = c.M.fs, now = Date.now();
+      if (g.logs) { await delAll(fs.collection(c.fdb, 'users', u.uid, 'logs')); }
+      else {
+        if (g.files || g.all) await delFilesAll(u.uid);
+        var want = {}; (g.keys || []).forEach(function (k) { want[k] = 1; });
+        var snap = await fs.getDocs(fs.collection(c.fdb, 'users', u.uid, 'data')), refs = [];
+        snap.forEach(function (d) { var x = d.data(); if (x && typeof x.k === 'string' && (g.all || want[x.k])) refs.push(d.ref); });
+        for (var i = 0; i < refs.length; i += 400) { var b = fs.writeBatch(c.fdb); refs.slice(i, i + 400).forEach(function (r) { b.delete(r); }); await b.commit(); }
+        await fs.setDoc(fs.doc(c.fdb, 'users', u.uid, 'admin', 'purge'), { t: now, all: !!g.all, keys: g.all ? [] : g.keys, files: !!(g.files || g.all), by: c.email });
+      }
+      await fs.addDoc(fs.collection(c.fdb, 'users', u.uid, 'logs'), { t: now + 1, ev: 'admin_delete', d: g.label + ' · ' + c.email, dev: 'admin' });
+      showUser(u);
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- বাটন ---------- */
+  function addBtn() {
+    var row = document.getElementById('acctRow'), ref = document.getElementById('acctSync'), b = document.getElementById('acctAdm');
+    if (!row || !ref) return;
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = ref.className; b.id = 'acctAdm'; b.textContent = '👑 ইউজার'; b.hidden = true; b.onclick = function () { if (!isAdm()) return; open(); showList(); }; ref.parentNode.insertBefore(b, ref); }
+    b.hidden = !isAdm();
+  }
+  window.addEventListener('itqa-auth', function () { addBtn(); if (!isAdm()) close(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+  setInterval(addBtn, 4000);
+
+})();
+</script>
+<script id="fileCloud">/* ======================================================================
+   রিপোর্ট ফাইল ক্লাউড সিঙ্ক (Firestore-এ base64 টুকরো করে; Spark প্ল্যানে চলে)
+   - ফাইল তৈরি হলে ক্লাউডে আপলোড; ডিলিট করলে লোকাল + ক্লাউড দুই জায়গা থেকেই মোছে
+   - নতুন ডিভাইসে লগইন করলে ক্লাউড থেকে নেমে আসে; অন্য ডিভাইস/অ্যাডমিন মুছলে এখানেও মোছে
+   - সীমা: প্রতি ইউজারে সর্বোচ্চ ১০টি ফাইল, ৩০ দিন পর অটো-মোছা, প্রতিটি সর্বোচ্চ ৩ MB
+   ====================================================================== */
+(function () {
+  'use strict';
+  if (!window.FS) return;
+  var FS = window.FS, add0 = FS.add, del0 = FS.del, clr0 = FS.clear;
+  var DAY = 864e5, KEEP_DAYS = 30, MAX_FILES = 10, MAX_BYTES = 3 * 1048576, PART = 700000;
+  var PK = 'fq_pending', SK = 'fq_seen';     // 'itqa' দিয়ে শুরু নয়, তাই এই দুটো কী নিজে সিঙ্ক হয় না
+  function C() { return window.ITQA_CLOUD; }
+  function ready() { var c = C(); return !!(c && c.ready); }
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function log(ev, d) { try { if (ready()) C().log(ev, d); } catch (e) {} }
+  var Q = Promise.resolve();
+  function enq(fn) { var p = Q.then(fn); Q = p.catch(function () {}); return p; }
+
+  function fcol() { var c = C(); return c.M.fs.collection(c.fdb, 'users', c.uid, 'files'); }
+  function pcol(id) { var c = C(); return c.M.fs.collection(c.fdb, 'users', c.uid, 'files', id, 'parts'); }
+  function fdoc(id) { var c = C(); return c.M.fs.doc(c.fdb, 'users', c.uid, 'files', id); }
+  function pdoc(id, i) { var c = C(); return c.M.fs.doc(c.fdb, 'users', c.uid, 'files', id, 'parts', String(i)); }
+  function fid(name) { return C().enc(name).slice(0, 150); }
+
+  function toB64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { var s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { rej(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function fromB64(b64, type) {
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n), i;
+    for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: type || 'application/octet-stream' });
+  }
+
+  /* ---------- ক্লাউড অপারেশন ---------- */
+  async function cdel(id) {                       // একটি ফাইলের মেটা + সব টুকরো একসাথে মোছা
+    var c = C(), fs = c.M.fs, snap = await fs.getDocs(pcol(id)), b = fs.writeBatch(c.fdb);
+    b.delete(fdoc(id)); snap.forEach(function (d) { b.delete(d.ref); });
+    await b.commit();
+  }
+  async function cdelAll() {
+    var snap = await C().M.fs.getDocs(fcol()), ids = [];
+    snap.forEach(function (d) { ids.push(d.id); });
+    for (var i = 0; i < ids.length; i++) await cdel(ids[i]);
+  }
+  async function upload(blob, name, type) {
+    var c = C(), fs = c.M.fs, id = fid(name), b64 = await toB64(blob), parts = [], i;
+    for (i = 0; i < b64.length; i += PART) parts.push(b64.slice(i, i + PART));
+    var old = await fs.getDocs(pcol(id)), extra = [];
+    old.forEach(function (d) { if (+d.id >= parts.length) extra.push(d.ref); });
+    for (i = 0; i < parts.length; i += 4) {
+      var b = fs.writeBatch(c.fdb);
+      parts.slice(i, i + 4).forEach(function (v, j) { b.set(pdoc(id, i + j), { i: i + j, v: v }); });
+      await b.commit();
+    }
+    var ts = Date.now(), b2 = fs.writeBatch(c.fdb);
+    b2.set(fdoc(id), { name: name, type: type || '', size: blob.size || 0, ts: ts, n: parts.length });
+    extra.forEach(function (r) { b2.delete(r); });
+    await b2.commit();
+    return ts;
+  }
+  async function download(R) {
+    var snap = await C().M.fs.getDocs(pcol(R.id)), a = [], s = '', i;
+    snap.forEach(function (d) { var x = d.data(); a[+x.i] = x.v; });
+    for (i = 0; i < (R.n || a.length); i++) { if (typeof a[i] !== 'string') throw new Error('part missing'); s += a[i]; }
+    return fromB64(s, R.type);
+  }
+  async function localTs(name) { var a = await FS.list(), i; for (i = 0; i < a.length; i++) if (a[i].name === name) return a[i].ts; return 0; }
+
+  /* ---------- অপেক্ষমাণ মোছা (অফলাইনে মুছলে পরে ক্লাউড থেকেও যাবে) ---------- */
+  function addPend(name) { var p = jget(PK, {}); p.names = p.names || []; if (name === true) p.all = true; else if (p.names.indexOf(name) < 0) p.names.push(name); jset(PK, p); }
+  function donePend(name) { var p = jget(PK, {}); if (name === true) delete p.all; else p.names = (p.names || []).filter(function (x) { return x !== name; }); if (p.all || (p.names && p.names.length)) jset(PK, p); else localStorage.removeItem(PK); }
+
+  /* ---------- সিঙ্ক ---------- */
+  async function syncRun() {
+    if (!ready()) return;
+    var c = C(), fs = c.M.fs, pend = jget(PK, {}), seen = jget(SK, {}), now = Date.now(), i, n;
+    if (pend.all) { await cdelAll(); donePend(true); }
+    for (i = 0; i < (pend.names || []).length; i++) { await cdel(fid(pend.names[i])); donePend(pend.names[i]); }
+    var snap = await fs.getDocs(fcol()), cloud = {};
+    snap.forEach(function (d) { var x = d.data(); if (x && typeof x.name === 'string') cloud[x.name] = { id: d.id, name: x.name, type: x.type, size: x.size, ts: +x.ts || 0, n: x.n }; });
+    var loc = {}; (await FS.list()).forEach(function (r) { loc[r.name] = r; });
+
+    // রিটেনশন: ৩০ দিন পার বা ১০টির বেশি হলে পুরনোগুলো দুই জায়গা থেকেই মোছা
+    var all = {}, k; for (k in loc) all[k] = 1; for (k in cloud) all[k] = 1;
+    var list = Object.keys(all).map(function (nm) { return { n: nm, ts: (loc[nm] ? loc[nm].ts : cloud[nm].ts) || 0 }; }).sort(function (a, b) { return b.ts - a.ts; });
+    for (i = 0; i < list.length; i++) {
+      n = list[i].n;
+      if (now - list[i].ts > KEEP_DAYS * DAY || i >= MAX_FILES) {
+        if (cloud[n]) { await cdel(cloud[n].id); delete cloud[n]; }
+        if (loc[n]) { await del0.call(FS, loc[n].id); delete loc[n]; }
+        delete seen[n];
+      }
+    }
+
+    var names = {}; for (k in loc) names[k] = 1; for (k in cloud) names[k] = 1;
+    var keys = Object.keys(names);
+    for (i = 0; i < keys.length; i++) {
+      n = keys[i]; var L = loc[n], R = cloud[n], rec = seen[n], act = '';
+      if (L && R) {
+        var lc = !rec || L.ts !== rec.l, cc = !rec || R.ts !== rec.c;
+        if (lc && !cc) act = 'up'; else if (cc && !lc) act = 'down'; else if (lc && cc) act = L.ts >= R.ts ? 'up' : 'down';
+      } else if (L && !R) {
+        if (rec && L.ts === rec.l) act = 'rm';     // অন্য ডিভাইস/অ্যাডমিন ক্লাউড থেকে মুছেছে → এখানেও মুছবে
+        else act = 'up';
+      } else act = 'down';
+      try {
+        if (act === 'up') {
+          if ((L.size || (L.blob && L.blob.size) || 0) > MAX_BYTES) continue;
+          var ts = await upload(L.blob, n, L.type); seen[n] = { c: ts, l: L.ts };
+        } else if (act === 'down') {
+          var blob = await download(R); await add0.call(FS, blob, n, R.type);
+          seen[n] = { c: R.ts, l: await localTs(n) };
+        } else if (act === 'rm') { await del0.call(FS, L.id); delete seen[n]; }
+      } catch (e) {}
+    }
+    jset(SK, seen);
+  }
+
+  /* ---------- FS-এ হুক ---------- */
+  FS.add = function (blob, name, type) {
+    var p = add0.apply(this, arguments); name = String(name || 'file');
+    if (!FS._mute && blob && (blob.size || 0) <= MAX_BYTES) {
+      Promise.resolve(p).then(function () {
+        if (!ready()) return;
+        return enq(async function () {
+          var ts = await upload(blob, name, type || blob.type || ''), seen = jget(SK, {});
+          seen[name] = { c: ts, l: await localTs(name) }; jset(SK, seen);
+          log('file_upload', name + ' (' + Math.round((blob.size || 0) / 1024) + ' KB)');
+        });
+      }).catch(function () {});
+    }
+    return p;
+  };
+  FS.del = function (id) {
+    var self = this;
+    return FS.list().then(function (a) { var r = a.filter(function (x) { return x.id === id; })[0]; return r && r.name; }, function () { return null; })
+      .then(function (nm) {
+        return del0.call(self, id).then(function (res) {
+          if (nm) {
+            var seen = jget(SK, {}); delete seen[nm]; jset(SK, seen);
+            addPend(nm); log('file_delete', nm);
+            if (ready()) enq(function () { return cdel(fid(nm)); }).then(function () { donePend(nm); }, function () {});
+          }
+          return res;
+        });
+      });
+  };
+  FS.clear = function () {
+    var self = this;
+    return FS.count().then(function (n) { return n || 0; }, function () { return 0; }).then(function (cnt) {
+      return clr0.call(self).then(function (res) {
+        jset(SK, {}); addPend(true); log('file_clear', cnt + ' ফাইল');
+        if (ready()) enq(cdelAll).then(function () { donePend(true); }, function () {});
+        return res;
+      });
+    });
+  };
+
+  /* ---------- লাইভ লিসেনার: অন্য ডিভাইস/অ্যাডমিনের পরিবর্তন সাথে সাথে ---------- */
+  var unsub = null, deb = null;
+  function watch() {
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    if (!ready()) return;
+    var first = true;
+    unsub = C().M.fs.onSnapshot(fcol(), function () {
+      if (first) { first = false; return; }
+      clearTimeout(deb); deb = setTimeout(function () { enq(syncRun).catch(function () {}); }, 1500);
+    }, function () {});
+  }
+  window.addEventListener('itqa-auth', function () { watch(); if (ready()) enq(syncRun).catch(function () {}); });
+  window.addEventListener('online', function () { enq(syncRun).catch(function () {}); });
+  window.FSsync = {
+    run: function () { return enq(syncRun); },
+    wipeLocal: async function () { var n = 0; try { n = await FS.count(); } catch (e) {} await clr0.call(FS); jset(SK, {}); localStorage.removeItem(PK); return n; }
+  };
 })();
 </script>
 </body></html>
