@@ -1319,7 +1319,9 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
 </style></head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
 <script id="retention">/* ======================================================================
    ডেটা রিটেনশন (লোকাল + ক্লাউড একই নিয়মে)
-   - স্টার / রিভিশন / দুর্বল / রিড / নেক্সট রিড / MCQ স্টার ও ফলাফল: প্রতিটি আইটেম শেষ পরিবর্তনের ৩০ দিন পর মুছে যায়
+   - স্টার / রিভিশন / দুর্বল / রিড / নেক্সট রিড / MCQ স্টার ও ফলাফল: প্রতিটি আইটেম শেষ পরিবর্তনের ৩০ দিন পর লোকাল থেকে মুছে যায়
+   - ক্লাউড (Firestore): নেক্সট রিড বাদে বাকি সব ডেটা সর্বোচ্চ ৭ দিন থাকে; ৭ দিন পর শুধু ক্লাউড থেকে সরে, লোকালে ৩০ দিন থাকে
+   - ৭ দিনের পরের ডেটা অন্য ডিভাইসে লাগলে "ডাটা মাইগ্রেশন" (authSync স্ক্রিপ্টে)
    - Reminisce: শুধু আজকের দিন; রাত ১২টায় Day by day-তে যায় (অ্যাপের নিজস্ব কোড), Day by day ৭ দিন
    - এক্সাম রিপোর্ট: সর্বোচ্চ ১০টি, নতুন হলে সবচেয়ে পুরনোটা বাদ
    - ইউজার CSV এক্সপোর্ট করতে পারে
@@ -1329,6 +1331,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
   var LS = window.localStorage, SP = Storage.prototype;
   var rawSet = SP.setItem, rawRem = SP.removeItem, rawGet = SP.getItem;
   var DAY = 864e5, TTL_DAYS = 30, TKEY = 'itqa_ttl', MKEY = 'itqa_sync_meta';
+  var CLOUD_DAYS = 7, NRK = { itqa_nr: 1, itqa_nr_on: 1, itqa_nr_sort: 1 };   // নেক্সট রিড ক্লাউডেও ৩০ দিন
   var FIELDS = ['read', 'star', 'rev', 'dis', 'rtag', 'time', 'lastRead'];
   var NAMES = FIELDS.map(function (f) { return 'itqa.' + f; }).concat(['itqa_nr', 'itqa_mcqstar', 'itqa_mcqdone']);
   function storeKey(n) { return n.indexOf('itqa.') === 0 ? 'itqa' : n; }
@@ -1450,7 +1453,102 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     b.onclick = exportCSV; ref.parentNode.insertBefore(b, ref.nextSibling);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
-  window.ITQA_RETAIN = { prune: prune, exportCSV: exportCSV, days: TTL_DAYS };
+
+  /* ---------------- ক্লাউড রিটেনশন (ক্লাউডে ৭ দিন, নেক্সট রিড ৩০ দিন; লোকালে ৩০ দিন) ---------------- */
+  function cdays(k) { return NRK[k] ? TTL_DAYS : CLOUD_DAYS; }
+  /* ক্লাউডে যে অংশটুকু থাকবে (JSON স্ট্রিং); পুরোটাই মেয়াদোত্তীর্ণ হলে null */
+  function cloudView(k, v, mod) {
+    var now = Date.now(), o;
+    if (typeof v !== 'string') return null;
+    if (k === TKEY) {
+      o = jparse(v); if (!o) return v;
+      Object.keys(o).forEach(function (n) { if (!isObj(o[n])) return; Object.keys(o[n]).forEach(function (id) { if (now - o[n][id] > cdays(n) * DAY) delete o[n][id]; }); });
+      return JSON.stringify(o);
+    }
+    if (tracked(k)) {
+      o = jparse(v); if (!o) return v;
+      namesOf(k).forEach(function (n) {
+        var t = TTL[n] || {}, m = n.indexOf('itqa.') === 0 ? o[n.slice(5)] : o;
+        if (!isObj(m)) return;
+        Object.keys(m).forEach(function (id) { if (+t[id] > 0 && now - t[id] > cdays(n) * DAY) delete m[id]; });
+      });
+      return JSON.stringify(o);
+    }
+    return (+mod > 0 && now - mod > cdays(k) * DAY) ? null : v;
+  }
+  /* ক্লাউডের মান লোকালে বসানোর সময় লোকালের ক্লাউড-মেয়াদোত্তীর্ণ আইটেমগুলো ফিরিয়ে দেওয়া (যাতে হারিয়ে না যায়) */
+  function mergeBack(k, l, rv) {
+    var now = Date.now(), r, lo;
+    if (k === TKEY) {
+      r = jparse(rv); lo = jparse(l); if (!r || !lo) return rv;
+      Object.keys(lo).forEach(function (n) {
+        if (!isObj(lo[n])) return;
+        Object.keys(lo[n]).forEach(function (id) {
+          if (now - lo[n][id] > cdays(n) * DAY) { if (!isObj(r[n])) r[n] = {}; if (!(id in r[n])) r[n][id] = lo[n][id]; }
+        });
+      });
+      return JSON.stringify(r);
+    }
+    if (tracked(k)) {
+      r = jparse(rv); lo = jparse(l); if (!r || !lo) return rv;
+      namesOf(k).forEach(function (n) {
+        var t = TTL[n] || {}, lm = bucketOf(n, lo), rm, f;
+        Object.keys(lm).forEach(function (id) {
+          if (!(+t[id] > 0 && now - t[id] > cdays(n) * DAY)) return;
+          if (n.indexOf('itqa.') === 0) { f = n.slice(5); if (!isObj(r[f])) r[f] = {}; rm = r[f]; } else rm = r;
+          if (!(id in rm)) rm[id] = lm[id];
+        });
+      });
+      return JSON.stringify(r);
+    }
+    return rv;
+  }
+  /* এই ডিভাইসে আছে কিন্তু ক্লাউডে আর নেই (৭ দিনের বেশি পুরনো) এমন আইটেমের আইডি */
+  function oldIds() {
+    var now = Date.now(), out = {};
+    NAMES.forEach(function (n) {
+      if (NRK[n]) return;
+      var t = TTL[n] || {}, m = bucketOf(n, jget(storeKey(n))), a = [];
+      Object.keys(m).forEach(function (id) { if (+t[id] > 0 && now - t[id] > CLOUD_DAYS * DAY) a.push(id); });
+      if (a.length) out[n] = a;
+    });
+    return out;
+  }
+  function missingIds(ids) {
+    var c = 0;
+    Object.keys(ids || {}).forEach(function (n) { var m = bucketOf(n, jget(storeKey(n))); (ids[n] || []).forEach(function (id) { if (!(id in m)) c++; }); });
+    return c;
+  }
+  function exportOld() {
+    var now = Date.now(), out = { items: {}, ttl: {} };
+    NAMES.forEach(function (n) {
+      if (NRK[n]) return;
+      var t = TTL[n] || {}, m = bucketOf(n, jget(storeKey(n)));
+      Object.keys(m).forEach(function (id) {
+        if (+t[id] > 0 && now - t[id] > CLOUD_DAYS * DAY) { (out.items[n] = out.items[n] || {})[id] = m[id]; (out.ttl[n] = out.ttl[n] || {})[id] = t[id]; }
+      });
+    });
+    return out;
+  }
+  /* মাইগ্রেট করা আইটেম যোগ করা: এই ডিভাইসে যা আছে সেটাই অগ্রাধিকার পায়; পুরনো সময় (TTL) অক্ষুণ্ণ থাকে */
+  function importOld(items, ttl) {
+    var whole = {}, added = {}, cnt = 0;
+    Object.keys(items || {}).forEach(function (n) {
+      var k = storeKey(n), w, m, f;
+      if (!whole[k]) whole[k] = jget(k) || {};
+      w = whole[k];
+      if (n.indexOf('itqa.') === 0) { f = n.slice(5); if (!isObj(w[f])) w[f] = {}; m = w[f]; } else m = w;
+      Object.keys(items[n] || {}).forEach(function (id) { if (id in m) return; m[id] = items[n][id]; (added[n] = added[n] || []).push(id); cnt++; });
+    });
+    Object.keys(whole).forEach(function (k) { LS.setItem(k, JSON.stringify(whole[k])); });
+    Object.keys(added).forEach(function (n) {
+      var t = TTL[n] = TTL[n] || {};
+      added[n].forEach(function (id) { var o = ttl && ttl[n] && +ttl[n][id]; if (o > 0) t[id] = o; });
+    });
+    writeTTL(true);
+    return cnt;
+  }
+  window.ITQA_RETAIN = { prune: prune, exportCSV: exportCSV, days: TTL_DAYS, cloudDays: CLOUD_DAYS, cloudView: cloudView, mergeBack: mergeBack, oldIds: oldIds, missingIds: missingIds, exportOld: exportOld, importOld: importOld, tracked: tracked, TKEY: TKEY };
 })();
 </script>
 <script id="authSync">/* ======================================================================
@@ -1470,7 +1568,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
   var rawSet = SP.setItem, rawRem = SP.removeItem, rawGet = SP.getItem;
   var META_KEY = 'itqa_sync_meta', LAST_KEY = 'itqa_auth_last', DEV_KEY = 'itqa_sync_dev';
   // এই কী-গুলো সিঙ্ক হয় না: অ্যাডমিনের বড় কনটেন্ট ডিবি, ক্যাশ ও সিঙ্ক নিজের মেটা
-  var DENY = { itqa_db: 1, itqa_db_backup: 1, itqa_sync_meta: 1, itqa_auth_last: 1, itqa_sync_dev: 1, turingFlashcards_cache_v1: 1 };
+  var DENY = { itqa_db: 1, itqa_db_backup: 1, itqa_sync_meta: 1, itqa_auth_last: 1, itqa_sync_dev: 1, itqa_daily: 1, turingFlashcards_cache_v1: 1 };
   function syncable(k) { return typeof k === 'string' && !DENY[k] && (k.indexOf('itqa') === 0 || k === 'turingFlashcards_v1'); }
   function lget(k) { try { return rawGet.call(LS, k); } catch (e) { return null; } }
   function lset(k, v) { rawSet.call(LS, k, v); }
@@ -1492,6 +1590,13 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
   var st = { armed: false, uid: null, email: '', status: 'idle', offline: false };
   var lastPushed = {};   // key -> শেষ পাঠানো মান
   var remoteN = {};      // key -> রিমোটে কয়টি chunk আছে
+  var lastRemote = {};   // key -> { v, t } (শেষ pull-এর ক্লাউড অবস্থা)
+  var DAYMS = 864e5;
+  var mig = { cands: [], busy: false, serving: false, recv: null, unsub: null };
+  function RT() { return window.ITQA_RETAIN; }
+  /* ক্লাউডে যাবে কেবল ৭ দিনের (নেক্সট রিড ৩০ দিনের) মধ্যের অংশ; পুরনো অংশ শুধু লোকালে থাকে */
+  function cview(k, v) { try { var r = RT(); if (r && r.cloudView) return r.cloudView(k, v, META.mod[k]); } catch (e) {} return v; }
+  function mback(k, l, rv) { try { var r = RT(); if (r && r.mergeBack) return r.mergeBack(k, l, rv); } catch (e) {} return rv; }
 
   SP.setItem = function (k, v) {
     var old = null, live = this === LS && st.armed && syncable(k);
@@ -1579,6 +1684,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     var p = Object.keys(META.dirty).length;
     var s = $('acctStat');
     if (s) s.textContent = (STAT_TXT[st.status] || '') + (p && st.status !== 'syncing' && st.status !== 'ok' ? ' (' + p + ' পেন্ডিং)' : '');
+    var mbt = $('acctMig'); if (mbt) mbt.hidden = !(mig.cands && mig.cands.length && st.uid && !st.offline);   // ডাটা মাইগ্রেশন শুধু দরকার হলেই দেখা যায়
   }
   function toast(msg) {
     var t = document.createElement('div');
@@ -1608,11 +1714,11 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     tmr = setTimeout(flush, fast ? 800 : Math.min(10000, Math.max(0, firstDirtyAt + 45000 - now)));   // ১০ সেকেন্ড থামলে বা সর্বোচ্চ ৪৫ সেকেন্ডে একবার
     renderAcct();
   }
-  async function putRemote(k, v) {
-    var parts = splitChunks(v), base = encKey(k), t = META.mod[k] || Date.now();
+  async function putRemote(k, v, tOver, devOver) {
+    var parts = splitChunks(v), base = encKey(k), t = tOver || META.mod[k] || Date.now();
     var b = M.fs.writeBatch(fdb), i;
     for (i = 0; i < parts.length; i++) {
-      b.set(M.fs.doc(fdb, 'users', st.uid, 'data', i ? base + '~' + i : base), { k: k, i: i, n: parts.length, v: parts[i], t: t, dev: DEV });
+      b.set(M.fs.doc(fdb, 'users', st.uid, 'data', i ? base + '~' + i : base), { k: k, i: i, n: parts.length, v: parts[i], t: t, dev: devOver || DEV });
     }
     for (i = parts.length; i < (remoteN[k] || 1); i++) b.delete(M.fs.doc(fdb, 'users', st.uid, 'data', base + '~' + i));
     await b.commit();
@@ -1633,9 +1739,10 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       try {
-        var v = lget(k);
+        var v = lget(k), cv = v === null ? null : cview(k, v);
         if (v === null) { await delRemote(k); delete lastPushed[k]; }
-        else if (lastPushed[k] !== v) { await putRemote(k, v); lastPushed[k] = v; }
+        else if (cv === null) { if (remoteN[k]) await delRemote(k); delete lastPushed[k]; }   // পুরোটাই ৭ দিনের পুরনো → ক্লাউডে রাখা হবে না
+        else if (lastPushed[k] !== cv) { await putRemote(k, cv); lastPushed[k] = cv; }
         if (lget(k) === v) delete META.dirty[k];          // পাঠানোর মাঝে মান বদলালে dirty থেকে যাবে
       } catch (e) { failed = true; break; }
     }
@@ -1685,6 +1792,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
       if (ok && syncable(k)) remote[k] = { v: s, t: p.t };
     });
 
+    lastRemote = remote;
     if (META.uid && META.uid !== st.uid) {         // অন্য অ্যাকাউন্টের ডেটা এই ডিভাইসে থাকলে মুছে ফেলা
       wipeLocal(); META = { uid: null, mod: {}, dirty: {}, del: {} }; lastPushed = {};
     }
@@ -1699,7 +1807,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
         if (META.del[k] && META.del[k] > r.t) { META.dirty[k] = 1; }          // অফলাইনে মোছা হয়েছিল → ক্লাউড থেকেও মুছবে
         else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; delete META.del[k]; changed = true; }
       } else if (r && l !== null) {
-        if (l === r.v) { lastPushed[k] = r.v; META.mod[k] = META.mod[k] || r.t; }
+        if (l === r.v || cview(k, l) === r.v) { lastPushed[k] = r.v; META.mod[k] = META.mod[k] || r.t; }
         else {
           var lm = META.mod[k] || 0;
           if (first && !lm) {
@@ -1708,10 +1816,14 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
             if (merged !== null) { if (merged !== l) { lset(k, merged); changed = true; } META.mod[k] = Date.now(); META.dirty[k] = 1; }
             else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; changed = true; }
           } else if (lm > r.t) { META.dirty[k] = 1; }                         // লোকাল নতুন → ক্লাউডে যাবে
-          else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; changed = true; }
+          else {                                                              // ক্লাউড নতুন → নেওয়া হবে, তবে লোকালের ৭ দিনের পুরনো আইটেম হারাবে না
+            var nv = mback(k, l, r.v);
+            if (nv !== l) { lset(k, nv); changed = true; }
+            lastPushed[k] = r.v; META.mod[k] = r.t;
+          }
         }
       } else if (!r && l !== null) {
-        META.dirty[k] = 1; META.mod[k] = META.mod[k] || Date.now();            // ক্লাউডে নেই → আপলোড
+        if (cview(k, l) !== null) { META.dirty[k] = 1; META.mod[k] = META.mod[k] || Date.now(); }   // ক্লাউডে নেই → আপলোড (৭ দিনের পুরনো হলে নয়)
       }
     });
     saveMeta();
@@ -1728,7 +1840,8 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
       var other = false;
       snap.docChanges().forEach(function (ch) {
         if (ch.doc.metadata.hasPendingWrites) return;
-        var x = ch.doc.data(); if (x && x.dev === DEV) return;
+        var x = ch.doc.data(); if (x && (x.dev === DEV || x.dev === 'sys')) return;
+        if (ch.type === 'removed' && x && Date.now() - (+x.t || 0) > 7 * DAYMS) return;   // মেয়াদ শেষে অটো-মোছা, ব্যানার নয়
         other = true;
       });
       if (other) banner();
@@ -1759,9 +1872,253 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
       if (changed && canReload()) { location.reload(); return; }
       clearReloadGuard();
       await flush(); setStatus('ok');
+      trimCloud().catch(function () {});
       if (!forceReload) toast('✓ সবকিছু আপ-টু-ডেট');
       var b = $('agBanner'); if (b) b.remove();
     } catch (e) { setStatus(navigator.onLine ? 'err' : 'off'); toast('সিঙ্ক করা যায়নি'); }
+  }
+
+
+  /* ======================================================================
+     ক্লাউড ছাঁটাই (৭ দিনের বেশি পুরনো অংশ ক্লাউড থেকে মোছা; লোকাল অক্ষুণ্ণ) + ডাটা মাইগ্রেশন
+     - ছাঁটাই: যেকোনো লগইন করা ডিভাইস সিঙ্কের সময় ক্লাউডের মেয়াদোত্তীর্ণ অংশ মুছে দেয়
+     - মাইগ্রেশন: নতুন ডিভাইসে ৭ দিনের পরের ডেটা না থাকলে ও অন্য ডিভাইসে থাকলে, ইউজারের সম্মতিতে
+       ওই ডিভাইস (অ্যাপ খোলা থাকলে) অস্থায়ী টুকরো করে ক্লাউডে রাখে, এই ডিভাইস নামিয়ে নিয়ে টুকরোগুলো মুছে দেয়
+     ====================================================================== */
+  var MIG_PREF = /^itqa_(lang|theme|font|fsize|style2|rem_order|nr_sort|nr_on|wpart|mpart|wsec)$/;   // শুধু সেটিংস: এগুলোর জন্য আলাদা করে মাইগ্রেশন প্রম্পট আসে না
+  function devLabel() {
+    var ua = navigator.userAgent || '';
+    var os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Device';
+    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    return os + ' · ' + br;
+  }
+  function blobB64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { var x = String(r.result); res(x.slice(x.indexOf(',') + 1)); };
+      r.onerror = function () { rej(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function b64Blob(b64, type) {
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n), i;
+    for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: type || 'application/octet-stream' });
+  }
+
+  /* ---- ক্লাউড ছাঁটাই ---- */
+  async function trimCloud() {
+    if (!M || !st.uid || st.offline || !RT() || !RT().cloudView) return;
+    var ks = Object.keys(lastRemote), i, k, r, ev;
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i]; r = lastRemote[k]; if (!r || !syncable(k)) continue;
+      ev = RT().cloudView(k, r.v, r.t);
+      if (ev === r.v) continue;
+      try {
+        if (ev === null) { await delRemote(k); delete lastPushed[k]; delete lastRemote[k]; }
+        else { await putRemote(k, ev, r.t, 'sys'); lastRemote[k] = { v: ev, t: r.t }; lastPushed[k] = ev; }
+      } catch (e) { break; }
+    }
+  }
+
+  /* ---- এই ডিভাইসে যা আছে অথচ ক্লাউডে নেই ---- */
+  function oldKeys() {
+    var out = [], r = RT();
+    if (!r) return out;
+    localKeys().forEach(function (k) {
+      if (r.tracked(k) || k === r.TKEY) return;
+      var v = lget(k); if (v !== null && cview(k, v) === null) out.push(k);
+    });
+    return out;
+  }
+  async function oldFiles() {
+    var out = [];
+    try { if (!window.FS) return out; var a = await window.FS.list(), now = Date.now(); a.forEach(function (f) { if (now - (f.ts || 0) > DAYMS * ((RT() && RT().cloudDays) || 7)) out.push(f); }); } catch (e) {}
+    return out;
+  }
+  function encIds(ids) { var o = {}; Object.keys(ids || {}).forEach(function (n) { o[n.replace(/\./g, '~')] = ids[n]; }); return o; }
+  function decIds(ids) { var o = {}; Object.keys(ids || {}).forEach(function (n) { o[n.replace(/~/g, '.')] = ids[n]; }); return o; }
+
+  async function publishInv() {
+    if (!M || !st.uid || st.offline || !RT() || !RT().oldIds) return;
+    try {
+      var ids = RT().oldIds(), keys = oldKeys(), files = await oldFiles(), n = 0, maxTs = 0;
+      Object.keys(ids).forEach(function (a) { n += ids[a].length; });
+      var mk = keys.filter(function (k) { return !MIG_PREF.test(k); });
+      files.forEach(function (f) { if ((f.ts || 0) > maxTs) maxTs = f.ts; });
+      var ref = M.fs.doc(fdb, 'users', st.uid, 'devices', DEV);
+      if (!n && !mk.length && !files.length) { await M.fs.deleteDoc(ref); return; }
+      var d = { label: devLabel(), t: Date.now(), sig: n + '-' + mk.length + '-' + files.length + '-' + maxTs,
+        cnt: { items: n, keys: mk.length, files: files.length }, keys: mk.slice(0, 100), files: files.map(function (f) { return f.name; }).slice(0, 200), ids: encIds(ids) };
+      if (JSON.stringify(d).length > 700000) { d.ids = {}; d.noids = true; }
+      await M.fs.setDoc(ref, d);
+    } catch (e) {}
+  }
+  async function missingOf(x) {
+    var c = 0, r = RT(); if (!r) return 0;
+    if (x.noids) c += (x.cnt && x.cnt.items) || 0; else c += r.missingIds(x.ids || {});
+    (x.keys || []).forEach(function (k) { if (lget(k) === null) c++; });
+    var have = {};
+    try { if (window.FS) (await window.FS.list()).forEach(function (f) { have[f.name] = 1; }); } catch (e) {}
+    (x.files || []).forEach(function (nm) { if (!have[nm]) c++; });
+    return c;
+  }
+
+  /* ---- ডাটা মাইগ্রেশন চালু হওয়ার শর্ত যাচাই ---- */
+  async function checkMig(manual) {
+    if (!M || !st.uid || st.offline || mig.busy) return;
+    try {
+      var snap = await M.fs.getDocs(M.fs.collection(fdb, 'users', st.uid, 'devices')), docs = [], list = [], i;
+      snap.forEach(function (d) { if (d.id !== DEV) docs.push({ id: d.id, x: d.data() || {} }); });
+      for (i = 0; i < docs.length; i++) {
+        var x = docs[i].x; x.ids = decIds(x.ids);
+        var m = await missingOf(x);
+        if (m > 0) list.push({ id: docs[i].id, x: x, miss: m });
+      }
+      list.sort(function (a, b) { return b.miss - a.miss; });
+      mig.cands = list; renderAcct();
+      if (!list.length) return;
+      var c = list[0], seen = META.migSeen || {};
+      if (manual || seen[c.id] !== c.x.sig) migPrompt(c);
+    } catch (e) {}
+  }
+  function postLogin() {
+    setTimeout(async function () { try { await trimCloud(); await publishInv(); await checkMig(false); } catch (e) {} }, 3500);
+  }
+  setInterval(function () {
+    if (st.uid && !st.offline && M && !mig.busy) trimCloud().then(publishInv).then(function () { return checkMig(false); }).catch(function () {});
+  }, 3 * 3600 * 1000);
+
+  /* ---- UI ---- */
+  var BTN = 'border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;';
+  var BTN_P = BTN + 'background:var(--grad,#4f46e5);color:#fff;';
+  var BTN_G = BTN + 'background:transparent;color:var(--mut,#666);border:1px solid var(--border,#ddd);';
+  function ovClose() { var o = $('agMig'); if (o) o.remove(); }
+  function ovOpen(html) {
+    ovClose();
+    var o = document.createElement('div'); o.id = 'agMig'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = '<div style="background:var(--card,#fff);color:var(--fg,#111);border:1px solid var(--border,#ddd);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:14px;line-height:1.6">' + html + '</div>';
+    document.body.appendChild(o); return o;
+  }
+  function migProgress(text, cancel) {
+    ovOpen('<h3 style="margin:0 0 8px">📦 ডাটা মাইগ্রেশন</h3><p style="margin:0 0 12px">' + esc(text) + '</p>' +
+      (cancel ? '<div style="display:flex;justify-content:flex-end"><button type="button" id="agMigCancel" style="' + BTN_G + '">বাতিল</button></div>' : ''));
+    var c = $('agMigCancel'); if (c) c.onclick = cancelMig;
+  }
+  function migPrompt(c) {
+    var x = c.x, cn = x.cnt || {}, parts = [];
+    if (cn.items) parts.push(cn.items + 'টি পড়া/মার্ক আইটেম');
+    if (cn.keys) parts.push(cn.keys + 'টি ডেটা সেট');
+    if (cn.files) parts.push(cn.files + 'টি ফাইল');
+    ovOpen('<h3 style="margin:0 0 8px">📦 ডাটা মাইগ্রেশন</h3>' +
+      '<p style="margin:0 0 12px">ক্লাউডে ডেটা সর্বোচ্চ ৭ দিন থাকে। আপনার অন্য ডিভাইসে (<b>' + esc(x.label || 'অন্য ডিভাইস') + '</b>) ৭ দিনের বেশি পুরনো ডেটা এখনো সংরক্ষিত আছে' + (parts.length ? ' — ' + esc(parts.join(', ')) : '') + '। সেগুলো এই ডিভাইসে আনতে চান?</p>' +
+      '<p style="margin:0 0 12px;font-size:12.5px;color:var(--mut,#666)">ওই ডিভাইসে অ্যাপ খোলা ও লগইন করা থাকলে ডেটা নিজে থেকেই চলে আসবে।</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" id="agMigNo" style="' + BTN_G + '">এখন না</button><button type="button" id="agMigYes" style="' + BTN_P + '">হ্যাঁ, মাইগ্রেট করুন</button></div>');
+    $('agMigNo').onclick = function () { META.migSeen = META.migSeen || {}; META.migSeen[c.id] = x.sig; saveMeta(); ovClose(); };
+    $('agMigYes').onclick = function () { startMig(c); };
+  }
+  function reqRef() { return M.fs.doc(fdb, 'users', st.uid, 'mig', 'req'); }
+  async function cancelMig() {
+    try { await M.fs.deleteDoc(reqRef()); } catch (e) {}
+    mig.busy = false; mig.recv = null; ovClose();
+  }
+
+  /* ---- গ্রহণকারী ডিভাইস (B) ---- */
+  async function startMig(c) {
+    if (mig.busy) return; mig.busy = true;
+    migProgress('অন্য ডিভাইসে অনুরোধ পাঠানো হচ্ছে…', true);
+    try {
+      await M.fs.setDoc(reqRef(), { rid: 'r' + Date.now().toString(36), from: c.id, to: DEV, state: 'pending', t: Date.now(), label: devLabel(), sig: c.x.sig || '' });
+      logEv('migrate_request', c.x.label || c.id);
+    } catch (e) { mig.busy = false; ovClose(); toast('মাইগ্রেশন শুরু করা যায়নি'); }
+  }
+  async function recvMig(q) {
+    if (q.state === 'pending' || q.state === 'sending') {
+      if (Date.now() - (+q.t || 0) > DAYMS) { try { await M.fs.deleteDoc(reqRef()); } catch (e) {} return; }
+      mig.busy = true;
+      migProgress(q.state === 'sending' ? 'ডেটা আসছে, একটু অপেক্ষা করুন…' : 'ওই ডিভাইসের অপেক্ষায়… সেখানে অ্যাপ খোলা ও লগইন থাকলে ডেটা নিজে থেকেই আসবে। এই পর্দা বন্ধ করলেও অনুরোধ জমা থাকবে।', true);
+      return;
+    }
+    if (q.state === 'error') { mig.busy = false; ovClose(); toast('মাইগ্রেশন সম্পন্ন হয়নি'); try { await M.fs.deleteDoc(reqRef()); } catch (e) {} return; }
+    if (q.state !== 'ready' || mig.recv === q.rid) return;
+    mig.recv = q.rid; mig.busy = true; migProgress('ডেটা নামানো হচ্ছে…', false);
+    try {
+      var snap = await M.fs.getDocs(M.fs.collection(fdb, 'users', st.uid, 'mig')), arr = [], refs = [], s = '', i;
+      snap.forEach(function (d) { var x = d.data(); if (x && x.rid === q.rid && typeof x.i === 'number') { arr[x.i] = x.v; refs.push(d.ref); } });
+      for (i = 0; i < (q.n || arr.length); i++) { if (typeof arr[i] !== 'string') throw new Error('part missing'); s += arr[i]; }
+      var got = await applyPack(JSON.parse(s));
+      for (i = 0; i < refs.length; i += 400) { var b = M.fs.writeBatch(fdb); refs.slice(i, i + 400).forEach(function (r) { b.delete(r); }); await b.commit(); }
+      try { await M.fs.deleteDoc(reqRef()); } catch (e) {}
+      META.migSeen = META.migSeen || {}; META.migSeen[q.from] = q.sig || ''; saveMeta();
+      logEv('migrate_done', got + ' আইটেম');
+      mig.busy = false; ovClose(); toast('✓ ডাটা মাইগ্রেশন সম্পন্ন (' + got + ')');
+      if (got > 0 && canReload()) { setTimeout(function () { location.reload(); }, 900); } else clearReloadGuard();
+    } catch (e) {
+      mig.busy = false; mig.recv = null; ovClose(); toast('ডেটা নামানো যায়নি, আবার চেষ্টা করুন');
+      try { await M.fs.deleteDoc(reqRef()); } catch (x) {}
+    }
+  }
+  async function applyPack(pack) {
+    var r = RT(), n = 0;
+    Object.keys(pack.kv || {}).forEach(function (k) {
+      if (!syncable(k) || (r && (r.tracked(k) || k === r.TKEY))) return;
+      var e = pack.kv[k], cur = lget(k);
+      if (!e || typeof e.v !== 'string') return;
+      if (cur === null) { lset(k, e.v); META.mod[k] = e.m || 1; n++; }          // সময় পুরনোই থাকে, তাই ক্লাউডে আবার উঠবে না
+      else { try { var a = JSON.parse(e.v), b = JSON.parse(cur); if (isObj(a) && isObj(b)) { var mg = JSON.stringify(mergeJSON(a, b)); if (mg !== cur) { lset(k, mg); n++; } } } catch (x) {} }
+    });
+    if (r && pack.items) n += r.importOld(pack.items, pack.ttl);
+    saveMeta();
+    var fl = pack.files || [];
+    if (fl.length && window.FS) {
+      var had = {}, i;
+      try { (await window.FS.list()).forEach(function (f) { had[f.name] = 1; }); } catch (e) {}
+      window.FS._mute = 1;                                                       // মাইগ্রেট করা পুরনো ফাইল আবার ক্লাউডে উঠবে না
+      try {
+        for (i = 0; i < fl.length; i++) {
+          if (had[fl[i].name]) continue;
+          await window.FS.add(b64Blob(fl[i].b64, fl[i].type), fl[i].name, fl[i].type, fl[i].ts); n++;
+        }
+      } finally { window.FS._mute = 0; }
+    }
+    return n;
+  }
+
+  /* ---- পাঠানোর ডিভাইস (A): অ্যাপ খোলা থাকলে অনুরোধ নিজে থেকেই পূরণ করে ---- */
+  async function serveMig(q) {
+    if (mig.serving || !st.uid || st.offline) return;
+    mig.serving = true;
+    try {
+      toast('📦 অন্য ডিভাইসে ডেটা পাঠানো হচ্ছে…');
+      await M.fs.setDoc(reqRef(), { state: 'sending' }, { merge: true });
+      var ex = RT().exportOld(), pack = { v: 1, items: ex.items, ttl: ex.ttl, kv: {}, files: [] }, total = 0, i;
+      oldKeys().forEach(function (k) { pack.kv[k] = { v: lget(k), m: META.mod[k] || 0 }; });
+      var fl = await oldFiles(); fl.sort(function (a, b) { return (a.size || 0) - (b.size || 0); });
+      for (i = 0; i < fl.length; i++) {
+        if (total + (fl[i].size || 0) > 15 * 1048576) continue;
+        pack.files.push({ name: fl[i].name, type: fl[i].type || '', ts: fl[i].ts || 0, b64: await blobB64(fl[i].blob) }); total += fl[i].size || 0;
+      }
+      var parts = splitChunks(JSON.stringify(pack));
+      for (i = 0; i < parts.length; i += 4) {
+        var b = M.fs.writeBatch(fdb), base = i;
+        parts.slice(i, i + 4).forEach(function (v, j) { b.set(M.fs.doc(fdb, 'users', st.uid, 'mig', q.rid + '~' + (base + j)), { rid: q.rid, i: base + j, v: v }); });
+        await b.commit();
+      }
+      await M.fs.setDoc(reqRef(), { state: 'ready', n: parts.length }, { merge: true });
+    } catch (e) {
+      try { await M.fs.setDoc(reqRef(), { state: 'error' }, { merge: true }); } catch (x) {}
+    }
+    mig.serving = false;
+  }
+  function listenMig() {
+    if (mig.unsub) { try { mig.unsub(); } catch (e) {} mig.unsub = null; }
+    mig.unsub = M.fs.onSnapshot(reqRef(), function (snap) {
+      if (!snap.exists()) { if (mig.busy && !mig.serving) { mig.busy = false; mig.recv = null; ovClose(); } return; }
+      var q = snap.data() || {};
+      if (q.from === DEV && q.state === 'pending') serveMig(q);
+      else if (q.to === DEV) recvMig(q);
+    }, function () {});
   }
 
   /* ---------------- gate UI ---------------- */
@@ -1923,7 +2280,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     st.armed = true;
     try { lset(LAST_KEY, JSON.stringify({ uid: u.uid, email: st.email })); } catch (e) {}
     showGate(false); renderAcct();
-    if (!st.offline) { listen(); flush(); logEv('login'); touchProfile(true); } else setStatus('off');
+    if (!st.offline) { listen(); listenMig(); flush(); logEv('login'); touchProfile(true); postLogin(); } else setStatus('off');
     try { window.dispatchEvent(new Event('itqa-auth')); } catch (e) {}
     if (st.offline) toast('অফলাইন মোড — ইন্টারনেট এলে সিঙ্ক হবে');
   }
@@ -1931,6 +2288,8 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     stopPoll(); st.armed = false; st.uid = null; st.offline = false; st.email = '';
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     if (unsubP) { try { unsubP(); } catch (e) {} unsubP = null; }
+    if (mig.unsub) { try { mig.unsub(); } catch (e) {} mig.unsub = null; }
+    mig.cands = []; mig.busy = false; ovClose();
     try { window.dispatchEvent(new Event('itqa-auth')); } catch (e) {}
     renderAcct(); viewLogin();
   }
@@ -1941,6 +2300,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     var left = Object.keys(META.dirty).length;
     var go = async function () {
       try { await logEv('logout'); } catch (e) {}
+      try { await M.fs.deleteDoc(M.fs.doc(fdb, 'users', st.uid, 'devices', DEV)); } catch (e) {}   // এই ডিভাইসের লোকাল ডেটা মুছে যাচ্ছে, তাই মাইগ্রেশন তালিকা থেকেও সরানো
       try { await M.auth.signOut(auth); } catch (e) {}
       wipeLocal(); lrem(META_KEY); lrem(LAST_KEY); try { sessionStorage.clear(); } catch (e) {}
       location.reload();
@@ -1955,6 +2315,11 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     if (logo && ag) ag.src = logo.src;
     var o = $('acctOut'); if (o) o.onclick = function () { if (M) logout(); };
     var s = $('acctSync'); if (s) s.onclick = function () { syncNow(false); };
+    if (s && !$('acctMig')) {
+      var mb = document.createElement('button'); mb.type = 'button'; mb.className = s.className; mb.id = 'acctMig'; mb.hidden = true; mb.textContent = '📦 ডাটা মাইগ্রেশন';
+      mb.onclick = function () { if (mig.cands[0]) migPrompt(mig.cands[0]); else checkMig(true); };
+      s.parentNode.insertBefore(mb, s.nextSibling);
+    }
     renderAcct();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDom); else bindDom();
@@ -1995,7 +2360,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
     get ready() { return !!(M && st.uid && !st.offline); },
     get M() { return M; }, get fdb() { return fdb; },
     get uid() { return st.uid; }, get email() { return st.email; },
-    log: logEv, enc: encKey
+    log: logEv, enc: encKey, migrate: function () { return checkMig(true); }
   };
   boot();
 })();
@@ -2817,6 +3182,7 @@ const HELP = {
   html: `
 <h3>✨ সব ফিচার এক নজরে</h3>
 <ol>
+<li><b>নতুন:</b> 🗓 দৈনিক পরীক্ষা ও পারফরম্যান্স ড্যাশবোর্ড, ⚡ Skim through, 📥 ডাউনলোডস, ♻️ রিসাইকেল বিন, 📦 ডাটা মাইগ্রেশন (বিস্তারিত গাইডের নিচের দিকে)</li>
 <li><b>✍️ Written</b> — Previous Year ও Custom Made (লিখিত প্রশ্ন–উত্তর)</li>
 <li><b>📝 MCQ</b> — Previous Year ও Custom Made</li>
 <li>মোড ও পার্ট বদল (স্লাইডার, সোয়াইপ, Previous Year / Custom Made ট্যাব)</li>
@@ -3875,8 +4241,8 @@ function openDb(){if(dbp)return dbp;
 function run(mode,fn){return openDb().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,mode),out=fn(tx.objectStore(ST));tx.oncomplete=function(){res(out&&out.result!==undefined?out.result:undefined)};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}
 var FS=window.FS={_mute:0,
  /* same file name replaces the older copy, so regenerating a report never grows storage */
- add:function(blob,name,type){if(!blob||!window.indexedDB)return Promise.resolve();name=String(name||'file');
-  return openDb().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,'readwrite'),s=tx.objectStore(ST),rec={name:name,type:type||blob.type||'',size:blob.size||0,ts:Date.now(),blob:blob},cr=s.index('name').openKeyCursor(IDBKeyRange.only(name));
+ add:function(blob,name,type,ts0){if(!blob||!window.indexedDB)return Promise.resolve();name=String(name||'file');
+  return openDb().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,'readwrite'),s=tx.objectStore(ST),rec={name:name,type:type||blob.type||'',size:blob.size||0,ts:(+ts0>0?+ts0:Date.now()),blob:blob},cr=s.index('name').openKeyCursor(IDBKeyRange.only(name));
    cr.onsuccess=function(){var c=cr.result;if(c){s.delete(c.primaryKey);c.continue()}else s.add(rec)};
    tx.oncomplete=function(){res()};tx.onerror=tx.onabort=function(){rej(tx.error)}})}).then(badge,function(){})},
  addPages:function(pages,base){try{if(!pages||!pages.length)return;if(pages.length===1)return FS.add(pages[0].png,base+'.png','image/png');pages.forEach(function(p,i){FS.add(p.png,base+'-p'+(i+1)+'.png','image/png')})}catch(e){}},
@@ -4149,7 +4515,7 @@ function topNormal(){
  $('saTopIn').innerHTML='<h2>🎯 Self Assessment</h2><button class="sa-b o sm" data-sa="guide">❓ গাইড</button><button class="sa-b o sm" data-sa="close">✕ বন্ধ করুন</button>';
  var nt=getTokens().filter(tokLive).length,nr=getReports().length;
  $('saTabs').style.display='';
- $('saTabs').innerHTML=[['new','📝 নতুন পরীক্ষা'],['tok','🛡 লাইফ টোকেন ('+nb(nt)+')'],['rep','📋 রিপোর্ট ('+nb(nr)+')']].map(function(t){return'<button class="sa-tab'+(V.view===t[0]?' on':'')+'" data-sa="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+ $('saTabs').innerHTML=[['day','🗓 দৈনিক পরীক্ষা'],['new','📝 নতুন পরীক্ষা'],['tok','🛡 লাইফ টোকেন ('+nb(nt)+')'],['rep','📋 রিপোর্ট ('+nb(nr)+')']].map(function(t){return'<button class="sa-tab'+(V.view===t[0]?' on':'')+'" data-sa="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
 function topExam(){
  $('saTabs').style.display='none';
  $('saTopIn').innerHTML='<div class="sa-tm" id="saTm">--:--</div><div class="sa-prog" id="saProg"></div><button class="sa-b" data-sa="fin">শেষ করুন</button>'}
@@ -4157,7 +4523,7 @@ function render(){
  if(!ready)return;
  var v=V.view;
  if(v==='exam'){topExam();viewExam()}
- else{topNormal();if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes()}
+ else{topNormal();if(v==='day')viewDay();else if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes()}
  $('saBody').scrollTop=0;root.scrollTop=0}
 
 /* ---------- setup view ---------- */
@@ -4213,7 +4579,7 @@ function onTick(){
 function viewExam(){
  $('saBody').innerHTML='<div id="saQ"></div><div class="sa-card"><h3 style="font-size:14px">প্রশ্ন তালিকা</h3><div class="sa-pal" id="saPal"></div></div>';
  renderQ()}
-function curTok(){var t=getTokens().filter(function(t){return tokUsable(t,ACT.id)}).sort(function(a,b){return a.exp-b.exp});return t[0]||null}
+function curTok(){if(ACT.daily)return null;var t=getTokens().filter(function(t){return tokUsable(t,ACT.id)}).sort(function(a,b){return a.exp-b.exp});return t[0]||null}
 function renderQ(){
  var it=ACT.items[ACT.cur],L=LV[it.d],answered=ACT.items.filter(function(x){return x.pick!=null}).length;
  var prog=$('saProg');if(prog)prog.textContent='উত্তর দেওয়া: '+nb(answered)+'/'+nb(ACT.n);
@@ -4244,9 +4610,11 @@ function finish(auto){
  var R={id:'r'+A.id.slice(1),ts:A.start,end:end,exp:now+REPORT_DAYS*DAY,lv:A.lv,n:A.n,chs:A.chs,sec:A.sec,allot:A.n*A.sec,used:Math.round((end-A.start)/1000),auto:!!auto&&end>=A.deadline,
   score:score,total:total,passMark:pass,passed:passed,pen:L.pen,right:right,wrong:wrong,answered:right+wrong,skipped:A.n-right-wrong,per:per,tr:A.tr||0,wk:A.items.filter(function(x){return x.wk}).length,tok:false,
   items:A.items.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,pick:x.pick,exp:x.exp,d:x.d,ch:x.ch,tags:x.tags||[],revs:x.revs,wk:x.wk||0}})};
+ if(A.daily){R.tok=false;dDone(A,R)}
+ else{
  if(passed){var ts=jget(KT,[]).filter(function(t){return t.exp>now});ts.push({id:'t'+now.toString(36)+Math.floor(Math.random()*1e3),t:now,exp:now+TOKEN_DAYS*DAY,rev:0,exams:[]});jset(KT,ts);R.tok=true}
  var rs=getReports();rs.push(R);rs.sort(function(a,b){return b.ts-a.ts});if(rs.length>10)rs=rs.slice(0,10);   /* সর্বোচ্চ ১০টি রিপোর্ট; নতুন এলে সবচেয়ে পুরনোটা বাদ */
- while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();
+ while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();}
  ACT=null;saveAct();
  V.rep=R;V.flt='all';V.fromHist=false;V.view='res';
  if(!root.hidden)render();else toast('একটি পরীক্ষা সময় শেষে স্বয়ংক্রিয়ভাবে জমা হয়েছে। রিপোর্ট দেখুন।')}
@@ -4455,6 +4823,9 @@ root.addEventListener('click',function(e){
  var b=e.target.closest('[data-sa]');if(!b||b.disabled)return;var a=b.dataset.sa;
  if(a==='close')close();
  else if(a==='guide')guideModal();
+ else if(a==='dstart')dStart(+b.dataset.i);
+ else if(a==='dlv'){DS.lv=+b.dataset.i;root.querySelectorAll('[data-sa="dlv"]').forEach(function(x){x.classList.toggle('on',x===b)});dDash()}
+ else if(a==='dreload'){dDash();dRefreshMine()}
  else if(a==='tab'){V.view=b.dataset.t;V.rep=V.rep;render()}
  else if(a==='nm'||a==='np'){cfg.n=Math.min(NMAX,Math.max(NMIN,cfg.n+(a==='np'?1:-1)));saveCfg();refreshSetup()}
  else if(a==='chall'){cfg.chs=chapters().map(function(c){return c.ch});saveCfg();document.querySelectorAll('#saChs input').forEach(function(i){i.checked=true});refreshSetup()}
@@ -4484,6 +4855,97 @@ function open(){
  else{if(V.view==='exam'||(V.view==='res'&&!V.rep))V.view='new';render()}}
 function close(){if(ACT)return;root.hidden=true;document.body.style.overflow='';clearInterval(tick)}
 
+/* ---------- দৈনিক পরীক্ষা (বাংলাদেশ সময় ১২:০০ AM – ১১:৫৯:৫৯ PM) ---------- */
+var KD='itqa_daily',KDN='itqa_daily_name',DQN=20,DLOC=7,DCLOUD=30,DCOL='dailyScores',DS={lv:0,day:null,busy:false};
+function dToday(){return Math.floor((Date.now()+216e5)/DAY)}
+function dEnd(d){return (d+1)*DAY-216e5}
+function dLabel(d){return new Date(d*DAY).toLocaleDateString('bn-BD',{timeZone:'UTC',day:'numeric',month:'long'})}
+function dCloud(){var C=window.ITQA_CLOUD;return C&&C.ready?C:null}
+function dUid(){var C=window.ITQA_CLOUD;if(C&&C.uid)return C.uid;try{return(JSON.parse(localStorage.getItem('itqa_auth_last'))||{}).uid||''}catch(e){return''}}
+function dAll(){var min=dToday()-DLOC+1;return jget(KD,[]).filter(function(r){return r&&r.day>=min})}
+function dMine(){var u=dUid();return dAll().filter(function(r){return r.uid===u})}
+function dKey(r){return r.uid+'_'+r.day+'_'+r.lv}
+function dPut(r){var a=dAll().filter(function(x){return dKey(x)!==dKey(r)});a.push(r);jset(KD,a)}
+function dHash(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
+/* তারিখ থেকে প্রশ্ন বাছাই: একই দিনে সবার একই সেট, কোথাও জমা রাখতে হয় না */
+function dSet(day,lv){
+ var used={},out=[],l;
+ for(l=0;l<=lv;l++){
+  var seed=day+'|'+l+'|',by=[[],[],[]];
+  DBQ().forEach(function(x){if(!used[x.id]&&x.d>=0&&x.d<=2&&x.opts&&x.opts.length>1)by[x.d].push(x)});
+  by.forEach(function(a){a.sort(function(p,q){return dHash(seed+p.id)-dHash(seed+q.id)})});
+  var want=split(DQN,LV[l].mix),short=0;
+  want.forEach(function(w,i){if(w>by[i].length){short+=w-by[i].length;want[i]=by[i].length}});
+  [0,1,2].sort(function(a,b){return Math.abs(a-l)-Math.abs(b-l)}).forEach(function(j){var g=Math.min(by[j].length-want[j],short);want[j]+=g;short-=g});
+  out=[];want.forEach(function(w,i){out=out.concat(by[i].slice(0,w))});
+  out.forEach(function(x){used[x.id]=1})}
+ var s=day+'|'+lv+'|o|';
+ return out.sort(function(p,q){return dHash(s+p.id)-dHash(s+q.id)}).map(function(x){
+  var ord=x.opts.map(function(_,k){return k}).sort(function(a,b){return dHash(s+x.id+a)-dHash(s+x.id+b)});
+  return{id:x.id,ch:x.ch,chapter:x.chapter,d:x.d,q:x.q,opts:ord.map(function(k){return x.opts[k]}),ans:ord.indexOf(x.ans),exp:x.exp||'',tags:x.tags||[],pick:null,revs:0,ban:[]}})}
+function dDoc(C,r){return C.M.fs.doc(C.fdb,DCOL,dKey(r))}
+function dData(C,r){return{uid:r.uid,name:r.name,day:r.day,lv:r.lv,status:r.status,score:r.score,right:r.right,wrong:r.wrong,skipped:r.skipped,used:r.used,passed:r.passed,
+ expireAt:C.M.fs.Timestamp.fromMillis(dEnd(r.day)+DCLOUD*DAY)}}
+function dFlush(){var C=dCloud();if(!C)return Promise.resolve();
+ return Promise.all(dMine().filter(function(r){return r.status==='done'&&!r.up}).map(function(r){
+  return C.M.fs.setDoc(dDoc(C,r),dData(C,r)).then(function(){r.up=1;dPut(r)}).catch(function(e){if(e&&e.code==='permission-denied'){r.up=1;dPut(r)}})}))}
+function dQuery(C,field,val){var F=C.M.fs;return F.getDocs(F.query(F.collection(C.fdb,DCOL),F.where(field,'==',val))).then(function(s){var a=[];s.forEach(function(d){a.push(d.data())});return a})}
+function dStart(lv){
+ var C=dCloud(),name=(($('saDName')||{}).value||'').trim().slice(0,30),day=dToday();
+ if(DS.busy||ACT)return;
+ if(!C){toast('দৈনিক পরীক্ষা শুরু করতে ইন্টারনেট ও লগইন লাগবে।');return}
+ if(name.length<2){toast('ড্যাশবোর্ডে দেখানোর জন্য আপনার নাম লিখুন।');return}
+ try{localStorage.setItem(KDN,name)}catch(e){}
+ var items=dSet(day,lv);if(items.length<DQN){toast('পর্যাপ্ত MCQ নেই।');return}
+ modal(LV[lv].name+' পরীক্ষা আজ একবারই দেওয়া যাবে। এখন শুরু করবেন?','শুরু করুন','এখন না',function(){
+  if(dToday()!==day){render();return}
+  var r={uid:C.uid,name:name,day:day,lv:lv,status:'started',score:0,right:0,wrong:0,skipped:DQN,used:0,passed:false};
+  DS.busy=true;toast('⏳ পরীক্ষা চালু হচ্ছে…');
+  C.M.fs.setDoc(dDoc(C,r),dData(C,r)).then(function(){
+   DS.busy=false;dPut(r);var now=Date.now();
+   ACT={id:'d'+day+'_'+lv,daily:{uid:r.uid,name:name,day:day},start:now,deadline:Math.min(now+DQN*LV[lv].sec*1000,dEnd(day)),lv:lv,n:DQN,sec:LV[lv].sec,chs:['দৈনিক পরীক্ষা'],items:items,cur:0};
+   saveAct();V.view='exam';render();startTick();
+  }).catch(function(e){DS.busy=false;toast(e&&e.code==='permission-denied'?'শুরু করা যায়নি। হয়তো আজ এই পরীক্ষা দিয়ে ফেলেছেন।':'শুরু করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');dRefreshMine()})})}
+function dDone(A,R){var d=A.daily;dPut({uid:d.uid,name:d.name,day:d.day,lv:A.lv,status:'done',score:R.score,right:R.right,wrong:R.wrong,skipped:R.skipped,used:R.used,passed:R.passed,up:0});dFlush()}
+function viewDay(){
+ var today=dToday(),mine=dMine(),name='';try{name=localStorage.getItem(KDN)||''}catch(e){}
+ if(DS.day==null||DS.day>today||DS.day<today-DCLOUD+1)DS.day=today;
+ DS.shown=today;
+ var left=Math.max(0,dEnd(today)-Date.now()),opts='',i;
+ for(i=0;i<DCLOUD;i++)opts+='<option value="'+(today-i)+'"'+(DS.day===today-i?' selected':'')+'>'+(i?dLabel(today-i):'আজ, '+dLabel(today))+'</option>';
+ $('saBody').innerHTML='<div class="sa-card"><h3>🗓 আজকের পরীক্ষা, '+dLabel(today)+'</h3><div class="sa-hint" style="margin-top:0">প্রতিটি ২০ মার্কের। রাত ১১:৫৯:৫৯-এ বন্ধ হবে (বাকি '+nb(Math.floor(left/36e5))+' ঘণ্টা '+nb(Math.floor(left%36e5/6e4))+' মিনিট)।</div>'+
+  '<label class="sa-hint">ড্যাশবোর্ডে আপনার নাম (সবাই দেখবে)<br><input id="saDName" type="text" maxlength="30" value="'+esc(name)+'" style="width:100%;margin-top:4px"></label>'+
+  LV.map(function(L,l){var r=mine.find(function(x){return x.day===today&&x.lv===l});
+   return'<div class="sa-li"><div class="m"><b style="color:'+L.c+'">'+L.name+'</b><div class="sa-hint">২০ প্রশ্ন · '+ft(DQN*L.sec)+' মিনিট · ভুলে −'+fn(L.pen)+' · পাস '+nb(L.pass)+'%</div></div>'+
+   (r?'<span>'+(r.status==='done'?'✅ '+fn(r.score)+'/২০':'অংশ নিয়েছেন')+'</span>':'<button class="sa-b sm" data-sa="dstart" data-i="'+l+'">▶ শুরু</button>')+'</div>'}).join('')+'</div>'+
+  '<div class="sa-card"><h3>📊 সবার পারফরম্যান্স</h3><div class="sa-row"><select id="saDDay">'+opts+'</select><button class="sa-b o sm" data-sa="dreload">↻ রিফ্রেশ</button></div>'+
+  '<div class="sa-flt">'+LV.map(function(L,l){return'<button class="sa-tab'+(DS.lv===l?' on':'')+'" data-sa="dlv" data-i="'+l+'">'+L.name+'</button>'}).join('')+'</div><div id="saDash"></div></div>'+
+  '<div class="sa-card"><h3>👤 আমার পারফরম্যান্স</h3><div id="saDMine"></div></div>';
+ dDrawMine(mine);dDash();dRefreshMine()}
+function dDrawMine(list){var el=$('saDMine');if(!el)return;
+ el.innerHTML=list.length?'<div class="sa-tw"><table class="sa-tbl"><thead><tr><th>তারিখ</th><th>স্তর</th><th>মার্ক</th><th>সঠিক</th><th>ভুল</th><th>সময়</th></tr></thead><tbody>'+
+  list.slice().sort(function(a,b){return b.day-a.day||a.lv-b.lv}).map(function(r){var done=r.status==='done';return'<tr><td>'+dLabel(+r.day)+'</td><td>'+LNAME[+r.lv]+'</td><td>'+(done?fn(+r.score):'অসম্পূর্ণ')+'</td><td>'+nb(+r.right)+'</td><td>'+nb(+r.wrong)+'</td><td>'+(done?ft(+r.used):'—')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="sa-hint">এখনো কোনো ফলাফল নেই। উপরের যেকোনো পরীক্ষা দিন।</div>'}
+/* ক্লাউডের ৩০ দিনের ইতিহাস; পুরনোগুলো মুছে দেয় */
+function dRefreshMine(){var C=dCloud();if(!C)return;var min=dToday()-DCLOUD+1;
+ dFlush().then(function(){return dQuery(C,'uid',C.uid)}).then(function(a){
+  var keep={};a.forEach(function(r){if(r.day<min){C.M.fs.deleteDoc(dDoc(C,r)).catch(function(){});return}keep[dKey(r)]=r;
+   if(r.day>dToday()-DLOC&&!dAll().some(function(x){return dKey(x)===dKey(r)&&x.status==='done'&&!x.up})){var c={};Object.keys(r).forEach(function(k){if(k!=='expireAt')c[k]=r[k]});c.up=1;dPut(c)}});
+  dMine().forEach(function(r){if(!keep[dKey(r)])keep[dKey(r)]=r});
+  dDrawMine(Object.keys(keep).map(function(k){return keep[k]}))}).catch(function(){})}
+function dDash(){var el=$('saDash'),C=dCloud(),day=DS.day,lv=DS.lv;if(!el)return;
+ if(!C){el.innerHTML='<div class="sa-hint">ড্যাশবোর্ড দেখতে ইন্টারনেট ও লগইন লাগবে। সংযোগ হলে ↻ রিফ্রেশ চাপুন।</div>';return}
+ el.innerHTML='<div class="sa-hint">⏳ লোড হচ্ছে…</div>';
+ dQuery(C,'day',day).then(function(a){if(day!==DS.day||lv!==DS.lv||$('saDash')!==el)return;
+  var all=a.filter(function(r){return r.lv===lv}),done=all.filter(function(r){return r.status==='done'}).sort(function(x,y){return y.score-x.score||x.used-y.used});
+  if(!all.length){el.innerHTML='<div class="sa-hint">এই পরীক্ষায় এখনো কেউ অংশ নেয়নি।</div>';return}
+  var sum=done.reduce(function(s,r){return s+(+r.score)},0);
+  el.innerHTML='<div class="sa-hint">অংশগ্রহণ '+nb(all.length)+' · জমা '+nb(done.length)+(done.length?' · গড় '+fn(sum/done.length)+' · সর্বোচ্চ '+fn(+done[0].score)+' · পাস '+nb(done.filter(function(r){return r.passed}).length):'')+'</div>'+
+  '<div class="sa-tw"><table class="sa-tbl"><thead><tr><th>ক্রম</th><th>নাম</th><th>মার্ক</th><th>সঠিক</th><th>ভুল</th><th>সময়</th></tr></thead><tbody>'+
+  done.map(function(r,i){return'<tr'+(r.uid===C.uid?' style="font-weight:700;background:rgba(31,106,165,.15)"':'')+'><td>'+nb(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fn(+r.score)+'</td><td>'+nb(+r.right)+'</td><td>'+nb(+r.wrong)+'</td><td>'+ft(+r.used)+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }).catch(function(e){el.innerHTML='<div class="sa-hint">লোড করা যায়নি ('+esc((e&&e.code)||'error')+')। ↻ রিফ্রেশ চাপুন।</div>'})}
+root.addEventListener('change',function(e){if(e.target.id==='saDDay'){DS.day=+e.target.value;dDash()}});
+setInterval(function(){if(!root.hidden&&V.view==='day'&&DS.shown!==dToday()){DS.day=null;render()}},5000);
+
 /* ---------- guide (অ্যাপ গাইড) integration ---------- */
 var GUIDES=window.GUIDE_FEATURES=window.GUIDE_FEATURES||[];
 window.addGuideFeature=function(f){if(f&&f.id&&!GUIDES.some(function(g){return g.id===f.id}))GUIDES.push(f)};
@@ -4512,6 +4974,9 @@ en:'<h3>🎯 Self Assessment (new)</h3><p>A timed MCQ test to check your prepara
 '<li><b>🛡 Life Token</b> — earned by passing. With a token you can reverse a wrong answer: max 2 reversals and 2 exams per token, valid 15 days. See the <b>Life Token</b> tab.</li>'+
 '<li><b>📄 Result sheet</b> — instant: mark distribution, time taken, correct/wrong, answered/unanswered, correct answers and explanations. Download or share the summary as PNG/PDF and the detailed answer sheet as PDF only, with a "Turing IT Job Solution" watermark.</li>'+
 '<li><b>📋 Reports</b> — kept on this device for up to 30 days; reopen them from the <b>Reports</b> tab.</li></ol>'};
+window.addGuideFeature({id:'newfeatures',
+bn:'<h3>🗓 দৈনিক পরীক্ষা (নতুন)</h3><ul><li>🎯 Self Assessment খুলে <b>🗓 দৈনিক পরীক্ষা</b> ট্যাবে যান। প্রতিদিন সহজ, মাঝারি ও কঠিন, এই তিনটি ২০ মার্কের পরীক্ষা নিজে থেকেই তৈরি হয়।</li><li>বাংলাদেশ সময় রাত ১২:০০ থেকে ১১:৫৯:৫৯ পর্যন্ত চালু। দিন শেষে আগের প্রশ্নপত্র আর থাকে না। রাত ১২টায় চলমান পরীক্ষা নিজে থেকে জমা হয়।</li><li>প্রতিটি পরীক্ষা দিনে একবার। শুরু করতে ইন্টারনেট ও লগইন লাগে। লাইফ টোকেন ব্যবহার বা অর্জন হয় না।</li><li>সময়, নেগেটিভ মার্ক ও পাস মার্ক: সহজ ১০ মিনিট, −০.২৫, ৫০% · মাঝারি ৮:২০, −০.৫, ৬০% · কঠিন ৫ মিনিট, −০.৭৫, ৭০%।</li><li><b>📊 সবার পারফরম্যান্স</b> ড্যাশবোর্ডে অংশগ্রহণকারীদের নাম, মার্ক, সঠিক/ভুল, সময় ও ক্রম দেখা যায় (৩০ দিন পর্যন্ত)।</li><li>আপনার ফলাফল এই ডিভাইসে ৭ দিন, ক্লাউডে ৩০ দিন থাকে। প্রশ্নপত্রের রিপোর্ট জমা থাকে না; লাগলে ফলাফলের পর্দা থেকেই ডাউনলোড করুন।</li></ul><h3>⚡ Skim through</h3><ul><li>অধ্যায় বেছে দ্রুত রিভিশন। লিখিত প্রশ্নে মূল পয়েন্ট ও পুরো উত্তর, MCQ-তে সঠিক উত্তর ও ব্যাখ্যা। <b>বুঝেছি</b> টিক দিলে অগ্রগতি গোনা হয়।</li></ul><h3>📥 ডাউনলোডস</h3><ul><li>তৈরি করা PDF ও ছবি রিপোর্ট এক জায়গায় থাকে। দেখা, সেভ, একটি বা সব মোছা যায়।</li></ul><h3>♻️ রিসাইকেল বিন</h3><ul><li>মোছা Reminisce লগ ও পড়ার সময় পরের দিন রাত ১১:৫৯ পর্যন্ত ফিরিয়ে আনা যায়, তারপর স্থায়ীভাবে মুছে যায়।</li></ul><h3>📦 ডাটা মাইগ্রেশন</h3><ul><li>অন্য ডিভাইসে থাকা ৭ দিনের বেশি পুরনো ডেটা এই ডিভাইসে আনা যায়। ওই ডিভাইসে অ্যাপ খোলা ও লগইন থাকতে হবে।</li></ul>',
+en:'<h3>🗓 Daily exam (new)</h3><ul><li>Open 🎯 Self Assessment, then the <b>🗓 দৈনিক পরীক্ষা</b> tab. Three 20-mark exams (easy, medium, hard) are generated every day.</li><li>Open 12:00 AM to 11:59:59 PM Bangladesh time. The old papers disappear when the day ends, and a running exam is submitted at midnight.</li><li>One attempt per level per day. Starting needs internet and login. Life Tokens are not used or earned.</li><li>Time, negative marking, pass mark: easy 10 min, −0.25, 50% · medium 8:20, −0.5, 60% · hard 5 min, −0.75, 70%.</li><li>The dashboard shows every participant’s name, marks, correct/wrong, time and rank for the last 30 days.</li><li>Your results stay 7 days on this device and 30 days in the cloud. Question reports are not saved; download from the result screen if needed.</li></ul><h3>⚡ Skim through</h3><ul><li>Fast chapter revision: key points and full answers for written questions, answer and explanation for MCQs. Tick <b>Got it</b> to track progress.</li></ul><h3>📥 Downloads</h3><ul><li>All generated PDF and image reports in one place; view, save or delete them.</li></ul><h3>♻️ Recycle Bin</h3><ul><li>Deleted Reminisce logs and reading times can be restored until 11:59 PM the next day.</li></ul><h3>📦 Data migration</h3><ul><li>Bring data older than 7 days from your other device; that device must have the app open and logged in.</li></ul>'});
 window.addGuideFeature(SA_GUIDE);
 function guideHTML(f){var en=false;try{en=(typeof LANG!=='undefined'&&LANG==='en')}catch(e){}return en?(f.en||f.bn):f.bn}
 if(typeof showHelp==='function'){var origHelp=showHelp;window.showHelp=function(on){origHelp(on);if(!on)return;var b=$('helpBody');if(!b)return;var d=document.createElement('div');d.id='guideExtra';d.innerHTML='<hr>'+GUIDES.map(guideHTML).join('<hr>');b.appendChild(d)}}
@@ -5559,13 +6024,14 @@ document.getElementById('skimBtn').onclick=open;
    রিপোর্ট ফাইল ক্লাউড সিঙ্ক (Firestore-এ base64 টুকরো করে; Spark প্ল্যানে চলে)
    - ফাইল তৈরি হলে ক্লাউডে আপলোড; ডিলিট করলে লোকাল + ক্লাউড দুই জায়গা থেকেই মোছে
    - নতুন ডিভাইসে লগইন করলে ক্লাউড থেকে নেমে আসে; অন্য ডিভাইস/অ্যাডমিন মুছলে এখানেও মোছে
-   - সীমা: প্রতি ইউজারে সর্বোচ্চ ১০টি ফাইল, ৩০ দিন পর অটো-মোছা, প্রতিটি সর্বোচ্চ ৩ MB
+   - সীমা: প্রতি ইউজারে সর্বোচ্চ ১০টি ফাইল, লোকালে ৩০ দিন ও ক্লাউডে ৭ দিন পর অটো-মোছা, প্রতিটি সর্বোচ্চ ৩ MB
+   - ৭ দিনের পুরনো ফাইল ক্লাউড থেকে সরে, লোকালে থাকে (অন্য ডিভাইসে লাগলে ডাটা মাইগ্রেশন)
    ====================================================================== */
 (function () {
   'use strict';
   if (!window.FS) return;
   var FS = window.FS, add0 = FS.add, del0 = FS.del, clr0 = FS.clear;
-  var DAY = 864e5, KEEP_DAYS = 30, MAX_FILES = 10, MAX_BYTES = 3 * 1048576, PART = 700000;
+  var DAY = 864e5, KEEP_DAYS = 30, CLOUD_DAYS = 7, MAX_FILES = 10, MAX_BYTES = 3 * 1048576, PART = 700000;
   var PK = 'fq_pending', SK = 'fq_seen';     // 'itqa' দিয়ে শুরু নয়, তাই এই দুটো কী নিজে সিঙ্ক হয় না
   function C() { return window.ITQA_CLOUD; }
   function ready() { var c = C(); return !!(c && c.ready); }
@@ -5664,19 +6130,22 @@ document.getElementById('skimBtn').onclick=open;
         var lc = !rec || L.ts !== rec.l, cc = !rec || R.ts !== rec.c;
         if (lc && !cc) act = 'up'; else if (cc && !lc) act = 'down'; else if (lc && cc) act = L.ts >= R.ts ? 'up' : 'down';
       } else if (L && !R) {
-        if (rec && L.ts === rec.l) act = 'rm';     // অন্য ডিভাইস/অ্যাডমিন ক্লাউড থেকে মুছেছে → এখানেও মুছবে
+        if (rec && L.ts === rec.l) act = (now - L.ts > CLOUD_DAYS * DAY) ? '' : 'rm';   // ৭ দিনের পুরনো হলে মেয়াদ-শেষ ধরে লোকালে রাখা; নইলে অন্য ডিভাইস/অ্যাডমিন মুছেছে → এখানেও মুছবে
         else act = 'up';
       } else act = 'down';
+      if (act === 'up' && L && now - (L.ts || 0) > CLOUD_DAYS * DAY) act = '';          // ৭ দিনের পুরনো ফাইল ক্লাউডে তোলা হয় না
       try {
         if (act === 'up') {
           if ((L.size || (L.blob && L.blob.size) || 0) > MAX_BYTES) continue;
           var ts = await upload(L.blob, n, L.type); seen[n] = { c: ts, l: L.ts };
         } else if (act === 'down') {
-          var blob = await download(R); await add0.call(FS, blob, n, R.type);
+          var blob = await download(R); await add0.call(FS, blob, n, R.type, R.ts);
           seen[n] = { c: R.ts, l: await localTs(n) };
         } else if (act === 'rm') { await del0.call(FS, L.id); delete seen[n]; }
       } catch (e) {}
     }
+    // ক্লাউডে ৭ দিনের বেশি পুরনো ফাইল মোছা (ওপরে নতুন ডিভাইস আগে নামিয়ে নিয়েছে; লোকাল ফাইল অক্ষুণ্ণ)
+    for (k in cloud) { if (now - (cloud[k].ts || 0) > CLOUD_DAYS * DAY) { try { await cdel(cloud[k].id); } catch (e) {} } }
     jset(SK, seen);
   }
 
