@@ -6218,6 +6218,7 @@ function av(i){var c=COL[i%6],h=['#3d2b1f','#111','#7a4a12','#c0392b','#222','#5
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function pic(p){return p&&p.photo?p.photo:av(p&&p.av!=null?p.av:0)}
 function ago(t){var m=Math.floor((Date.now()-t)/6e4);if(m<1)return'এইমাত্র';if(m<60)return m+' মিনিট আগে';var h=Math.floor(m/60);if(h<24)return h+' ঘণ্টা আগে';return Math.floor(h/24)+' দিন আগে'}
+function mask(e){e=String(e||'');var i=e.indexOf('@');if(i<1)return'';var u=e.slice(0,i),k=Math.ceil(u.length/2);return u.slice(0,k)+'*'.repeat(u.length-k)+e.slice(i)}
 function live(p){return p&&p.status==='active'}
 function online(p){return p&&Date.now()-(p.lastSeen||0)<ON}
 function R(){return F.doc(C.fdb,PC,C.uid)}
@@ -6231,8 +6232,8 @@ function beat(){if(me&&me.status!=='deleting')F.updateDoc(R(),{lastSeen:Date.now
 function start(){
  C=window.ITQA_CLOUD;F=C.M.fs;
  F.getDoc(R()).then(function(s){
-  if(!s.exists()){me={name:(C.email||'User').split('@')[0].slice(0,30),av:Math.floor(Math.random()*6),photo:'',status:'active',lastSeen:Date.now(),created:Date.now()};return F.setDoc(R(),me)}
-  me=s.data();if(me.status==='deleting'&&Date.now()>=me.deleteAt)return wipe();
+  if(!s.exists()){me={name:(C.email||'User').split('@')[0].slice(0,30),av:Math.floor(Math.random()*6),photo:'',status:'active',lastSeen:Date.now(),created:Date.now(),mail:mask(C.email)};return F.setDoc(R(),me)}
+  me=s.data();if(me.status==='deleting'&&Date.now()>=me.deleteAt)return wipe();if(C.email&&me.mail!==mask(C.email))return F.updateDoc(R(),{mail:mask(C.email)});
  }).then(function(){
   F.onSnapshot(F.collection(C.fdb,PC),function(q){all={};q.forEach(function(d){all[d.id]=d.data()});me=all[C.uid]||me;btn()});
   beat();clearInterval(hb);hb=setInterval(beat,60000);
@@ -6241,6 +6242,8 @@ function start(){
 }
 function btn(){var row=document.getElementById('acctRow');if(!row||!me)return;var b=document.getElementById('pfBtn');
  if(!b){b=document.createElement('button');b.id='pfBtn';b.type='button';b.className='o';b.onclick=open;row.insertBefore(b,row.firstChild)}
+ if(!document.getElementById('pfUsers')){var u=document.createElement('button');u.id='pfUsers';u.type='button';u.className='o';u.textContent='👥 ইউজার';u.onclick=users;b.after(u)}
+ if(window.pfList)pfList();
  b.innerHTML='<img src="'+esc(pic(me))+'" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;object-fit:cover"> '+esc(me.name)+(me.status==='deactivated'?' (নিষ্ক্রিয়)':me.status==='deleting'?' (মুছে যাচ্ছে)':'');}
 function save(o){Object.keys(o).forEach(function(k){me[k]=o[k]});btn();return F.updateDoc(R(),o)}
 var ov;
@@ -6251,19 +6254,48 @@ function open(){
  '<h3 style="margin:0 0 10px">👤 প্রোফাইল</h3><div style="text-align:center"><img id="pfImg" src="'+esc(pic(me))+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover"></div>'+
  '<label>নাম<input id="pfName" maxlength="30" value="'+esc(me.name)+'" style="width:100%"></label>'+
  '<div style="margin:8px 0">অবতার বেছে নিন:<div id="pfAv" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+[0,1,2,3,4,5].map(function(i){return'<img data-i="'+i+'" src="'+av(i)+'" style="width:44px;height:44px;cursor:pointer;border-radius:50%">'}).join('')+'</div></div>'+
- '<label class="o" style="display:inline-block;cursor:pointer">📷 নিজের ছবি<input id="pfFile" type="file" accept="image/*" hidden></label><div id="pfCrop"></div>'+
+ '<button type="button" class="o" id="pfPick">📷 নিজের ছবি</button><div id="pfCrop"></div>'+
  '<div style="display:flex;gap:6px;margin-top:10px"><button class="o" id="pfSave">সংরক্ষণ</button><button class="o" id="pfX">বন্ধ</button></div><hr>'+
  (del?'<p>⚠️ আইডিটি '+new Date(me.deleteAt).toLocaleString('bn-BD')+' এর পরে চিরতরে মুছে যাবে।</p><button class="o" id="pfUndo">ডিলিট বাতিল করুন</button>':
  '<button class="o" id="pfDeact">'+(st==='deactivated'?'✅ আবার সক্রিয় করুন':'⏸ আইডি নিষ্ক্রিয় করুন')+'</button> <button class="o dg" id="pfDel">🗑 আইডি ডিলিট</button>')+'</div>';
  document.body.appendChild(ov);var $=function(i){return ov.querySelector('#'+i)},tmp={};
  $('pfX').onclick=function(){ov.remove()};
  $('pfAv').onclick=function(e){var i=e.target.getAttribute('data-i');if(i!=null){tmp={av:+i,photo:''};$('pfImg').src=av(+i)}};
- $('pfFile').onchange=function(){var f=this.files[0];if(f)crop(f,$('pfCrop'),function(d){tmp={photo:d};$('pfImg').src=d})};
+ $('pfPick').onclick=function(){var old=document.getElementById('pfFileIn');if(old)old.remove();
+  var inp=document.createElement('input');inp.type='file';inp.id='pfFileIn';inp.accept='image/*';
+  inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;if(!/^image\//.test(f.type||'image/'))return alertBox('শুধু ছবি ফাইল দিন');
+   crop(f,$('pfCrop'),function(d){tmp={photo:d};$('pfImg').src=d})};
+  document.body.appendChild(inp);inp.click()};
  $('pfSave').onclick=function(){var n=$('pfName').value.trim().slice(0,30);if(!n)return alertBox('নাম খালি রাখা যাবে না');tmp.name=n;save(tmp).then(function(){ov.remove()})};
  if(del)$('pfUndo').onclick=function(){save({status:'active',deleteAt:0}).then(function(){ov.remove()})};
  else{$('pfDeact').onclick=function(){save({status:st==='deactivated'?'active':'deactivated'}).then(function(){ov.remove()})};
   $('pfDel').onclick=function(){if(this.dataset.c){save({status:'deleting',deleteAt:Date.now()+DAY}).then(function(){ov.remove()})}else{this.dataset.c=1;this.textContent='নিশ্চিত? ২৪ ঘণ্টা পরে চিরতরে মুছে যাবে — আবার চাপুন'}}}
 }
+function modal(h){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#0008;z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px';
+ o.innerHTML='<div style="background:var(--bg,#fff);color:inherit;border-radius:14px;padding:16px;max-width:400px;width:100%;max-height:85vh;overflow:auto">'+h+'</div>';
+ o.onclick=function(e){if(e.target===o||e.target.hasAttribute('data-x'))o.remove()};document.body.appendChild(o);return o}
+function users(){
+ var o=modal('<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">👥 ইউজার তালিকা</h3><button class="o" data-x>✕</button></div><input id="pfQ" placeholder="নাম খুঁজুন…" style="width:100%;margin:10px 0"><div id="pfL"></div>');
+ var q=o.querySelector('#pfQ'),L=o.querySelector('#pfL');
+ window.pfList=function(){if(!document.body.contains(L)){window.pfList=null;return}
+  var t=q.value.trim().toLowerCase(),ids=Object.keys(all).filter(function(id){var p=all[id];return p.status!=='deleting'&&(!t||String(p.name||'').toLowerCase().indexOf(t)>=0)});
+  ids.sort(function(a,b){var A=all[a],B=all[b];return(online(B)-online(A))||((B.lastSeen||0)-(A.lastSeen||0))});
+  var n=ids.filter(function(id){return online(all[id])}).length;
+  L.innerHTML='<div style="opacity:.7;margin-bottom:6px">মোট '+ids.length+' জন · 🟢 অনলাইন '+n+' জন</div>'+ids.map(function(id){var p=all[id];
+   return '<div data-u="'+esc(id)+'" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border-bottom:1px solid #8883">'+
+   '<span style="position:relative"><img src="'+esc(pic(p))+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><span style="position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg,#fff);background:'+(online(p)?'#2ecc71':'#999')+'"></span></span>'+
+   '<span style="flex:1;min-width:0"><b>'+esc(p.name)+(id===C.uid?' (আপনি)':'')+'</b><br><small style="opacity:.75">'+(p.status==='deactivated'?'⏸ নিষ্ক্রিয় আইডি':online(p)?'🟢 এখন অনলাইন':'⚪ শেষ সক্রিয় '+ago(p.lastSeen))+'</small></span></div>'}).join('')||'<p>কোনো ইউজার পাওয়া যায়নি</p>'};
+ q.oninput=pfList;pfList();
+ L.onclick=function(e){var r=e.target.closest('[data-u]');if(r)info(r.getAttribute('data-u'))};
+}
+function info(id){var p=all[id];if(!p)return;
+ function row(k,v){return'<tr><td style="opacity:.7;padding:4px 10px 4px 0;white-space:nowrap">'+k+'</td><td style="padding:4px 0;word-break:break-all">'+v+'</td></tr>'}
+ modal('<div style="text-align:center"><img src="'+esc(pic(p))+'" style="width:100px;height:100px;border-radius:50%;object-fit:cover"><h3 style="margin:8px 0 2px">'+esc(p.name)+'</h3><div>'+(p.status==='deactivated'?'⏸ নিষ্ক্রিয় আইডি':online(p)?'🟢 এখন অনলাইন':'⚪ শেষ সক্রিয় '+ago(p.lastSeen))+'</div></div><table style="margin:12px auto">'+
+  row('ইমেইল',esc(p.mail||'—'))+
+  row('শেষ সক্রিয়',p.lastSeen?esc(new Date(p.lastSeen).toLocaleString('bn-BD')):'—')+
+  row('যোগদান',p.created?esc(new Date(p.created).toLocaleDateString('bn-BD')):'—')+
+  '</table><div style="text-align:center"><button class="o" data-x>বন্ধ</button></div>')}
 function alertBox(m){var p=document.createElement('p');p.style.color='#c0392b';p.textContent=m;ov.firstChild.appendChild(p)}
 function crop(file,box,done){
  var img=new Image(),V=260,s=1,x=0,y=0,base;img.onload=function(){
@@ -6282,7 +6314,7 @@ function crop(file,box,done){
    do{u=out.toDataURL('image/jpeg',q);q-=.07}while(u.length*.75>40000&&q>.1);
    while(u.length*.75>40000&&S>80){S-=40;var c2=document.createElement('canvas');c2.width=c2.height=S;c2.getContext('2d').drawImage(out,0,0,S,S);u=c2.toDataURL('image/jpeg',.6)}
    box.innerHTML='';done(u)};
- };img.src=URL.createObjectURL(file);
+ };img.onerror=function(){box.innerHTML='<p style="color:#c0392b">ছবিটি খোলা যায়নি, অন্য ছবি (JPG/PNG) দিন।</p>'};img.src=URL.createObjectURL(file);
 }
 function wipe(){ // ২৪ ঘণ্টা পার: সব কিছু চিরতরে মুছে ফেলা
  var uid=C.uid,base=['users',uid];
