@@ -1273,8 +1273,529 @@ h1 #appName{min-width:0}
 .nr-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--rev);background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.35);border-radius:999px;padding:2px 10px;margin:0 0 8px}
 .mcq-actions button.nr-un{border-color:rgba(124,58,237,.45);color:var(--rev)}
 .nr-empty{padding:22px 8px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}
-</style></head><body>
+</style><script>
+/* ===== Firebase কনফিগ =====
+   Firebase Console → Project settings → Your apps → Web app (</>) থেকে কপি করে নিচের ঘরগুলো ভরুন।
+   apiKey খালি থাকলে লগইন সিস্টেম বন্ধ থাকে এবং অ্যাপ আগের মতোই চলে। */
+window.ITQA_FIREBASE={apiKey:"AIzaSyD30PwxL2vGU2eaEPCSh481OKvYdkXbGr0",authDomain:"titjobsolution.firebaseapp.com",projectId:"titjobsolution",storageBucket:"titjobsolution.firebasestorage.app",messagingSenderId:"698879588445",appId:"1:698879588445:web:230a3a2a1f315fb181f5b4"};
+</script>
+<style id="authCss">html.ag-lock,html.ag-lock body{overflow:hidden}
+#authGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);overflow:auto;box-sizing:border-box}
+#authGate .agcard{width:100%;max-width:400px;margin:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:26px 22px;box-sizing:border-box}
+#authGate .aglogo{display:block;width:56px;height:56px;margin:0 auto 12px;border-radius:14px}
+#authGate h2{margin:0 0 4px;font-size:21px;text-align:center}
+#authGate .agsub{margin:0 0 16px;color:var(--mut);font-size:13.5px;text-align:center;line-height:1.55}
+#authGate label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+#authGate input{margin:4px 0 12px}
+#authGate .agpw{position:relative;display:block}
+#authGate .agpw input{padding-right:46px}
+#authGate .ageye{position:absolute;right:6px;top:4px;width:36px;height:36px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;color:var(--mut);font-size:17px;cursor:pointer}
+#authGate .agotp{text-align:center;font-size:26px;letter-spacing:10px;font-weight:700}
+#authGate .agbtn{width:100%;padding:12px 14px;border:0;border-radius:var(--radius-sm);background:var(--grad);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:2px}
+#authGate .agbtn:disabled{opacity:.6;cursor:default}
+#authGate .agbtn.ghost{background:transparent;color:var(--fg);border:1px solid var(--border)}
+#authGate .agrow{display:flex;gap:8px;margin-top:14px}
+#authGate .aglinks{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+#authGate .aglink{background:none;border:0;box-shadow:none;padding:6px 2px;color:var(--acc);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#authGate .aglink:disabled{color:var(--mut);cursor:default}
+#authGate .agmsg{min-height:0;font-size:13px;line-height:1.5;margin:0 0 10px}
+#authGate .agmsg.bad{color:var(--bad)}
+#authGate .agmsg.ok{color:var(--ok)}
+#authGate .agsplash{text-align:center;padding:10px 0}
+#authGate .agsplash p{color:var(--mut);margin:12px 0 0;line-height:1.6}
+#authGate .agspin{width:34px;height:34px;margin:6px auto 0;border:3px solid var(--border);border-top-color:var(--acc);border-radius:50%;animation:agspin .8s linear infinite}
+@keyframes agspin{to{transform:rotate(360deg)}}
+.acctrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card)}
+.acctrow[hidden]{display:none}
+.acctrow .acctmail{flex:1 1 100%;font-size:12.5px;font-weight:600;word-break:break-all}
+.acctrow button{flex:none;padding:5px 10px;font-size:12px}
+.agtoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482000;background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .5s;max-width:90vw;text-align:center}
+.agtoast.out{opacity:0}
+.agbanner{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--fg);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow-lg);font-size:13px}
+.agbanner span{flex:1}
+.agbanner button{flex:none;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:var(--grad);color:#fff}
+.agbanner button[aria-label]{background:transparent;color:var(--mut);padding:7px 8px}
+</style></head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
+<script id="authSync">/* ======================================================================
+   Account + Cloud Sync (Firebase)
+   - ইমেইল + পাসওয়ার্ড রেজিস্ট্রেশন, Gmail-এ যাওয়া ভেরিফিকেশন লিংকে ক্লিক করে নিশ্চিত করা
+   - অ্যাপের সব localStorage ডেটা (itqa_*) Firestore-এ সিঙ্ক হয়
+   - লোকাল ডেটা মুছে গেলে লগইন করলেই অনলাইন থেকে ফিরে আসে
+   ====================================================================== */
+(function () {
+  'use strict';
+  var CFG = window.ITQA_FIREBASE || {};
+  var gate = document.getElementById('authGate');
+  if (!CFG.apiKey) { if (gate) gate.remove(); return; }   // কনফিগ না থাকলে অ্যাপ আগের মতোই চলবে
+
+  /* ---------------- localStorage wrapper ---------------- */
+  var LS = window.localStorage, SP = Storage.prototype;
+  var rawSet = SP.setItem, rawRem = SP.removeItem, rawGet = SP.getItem;
+  var META_KEY = 'itqa_sync_meta', LAST_KEY = 'itqa_auth_last', DEV_KEY = 'itqa_sync_dev';
+  // এই কী-গুলো সিঙ্ক হয় না: অ্যাডমিনের বড় কনটেন্ট ডিবি, ক্যাশ ও সিঙ্ক নিজের মেটা
+  var DENY = { itqa_db: 1, itqa_db_backup: 1, itqa_sync_meta: 1, itqa_auth_last: 1, itqa_sync_dev: 1, turingFlashcards_cache_v1: 1 };
+  function syncable(k) { return typeof k === 'string' && !DENY[k] && (k.indexOf('itqa') === 0 || k === 'turingFlashcards_v1'); }
+  function lget(k) { try { return rawGet.call(LS, k); } catch (e) { return null; } }
+  function lset(k, v) { rawSet.call(LS, k, v); }
+  function lrem(k) { rawRem.call(LS, k); }
+
+  function readMeta() {
+    try {
+      var m = JSON.parse(lget(META_KEY) || 'null');
+      if (m && typeof m === 'object') { m.mod = m.mod || {}; m.dirty = m.dirty || {}; m.del = m.del || {}; return m; }
+    } catch (e) {}
+    return { uid: null, mod: {}, dirty: {}, del: {} };
+  }
+  var META = readMeta();
+  function saveMeta() { try { lset(META_KEY, JSON.stringify(META)); } catch (e) {} }
+
+  var DEV = lget(DEV_KEY);
+  if (!DEV) { DEV = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { lset(DEV_KEY, DEV); } catch (e) {} }
+
+  var st = { armed: false, uid: null, email: '', status: 'idle', offline: false };
+  var lastPushed = {};   // key -> শেষ পাঠানো মান
+  var remoteN = {};      // key -> রিমোটে কয়টি chunk আছে
+
+  SP.setItem = function (k, v) {
+    rawSet.call(this, k, v);
+    if (this === LS && st.armed && syncable(k)) {
+      META.mod[k] = Date.now(); META.dirty[k] = 1; delete META.del[k]; saveMeta(); schedule();
+    }
+  };
+  SP.removeItem = function (k) {
+    rawRem.call(this, k);
+    if (this === LS && st.armed && syncable(k)) {
+      META.del[k] = Date.now(); META.dirty[k] = 1; saveMeta(); schedule();
+    }
+  };
+
+  function wipeLocal() {
+    var ks = [], i, k;
+    for (i = 0; i < LS.length; i++) { k = LS.key(i); if (syncable(k)) ks.push(k); }
+    ks.forEach(function (x) { lrem(x); });
+  }
+  function localKeys() {
+    var ks = [], i, k;
+    for (i = 0; i < LS.length; i++) { k = LS.key(i); if (syncable(k)) ks.push(k); }
+    return ks;
+  }
+
+  /* ---------------- helpers ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function mergeJSON(local, remote) {            // প্রথমবার লগইনে লোকাল + রিমোট ডেটা মেশানো (রিমোট অগ্রাধিকার)
+    if (isObj(local) && isObj(remote)) {
+      var o = {}, k;
+      for (k in local) o[k] = local[k];
+      for (k in remote) o[k] = (k in local) ? mergeJSON(local[k], remote[k]) : remote[k];
+      return o;
+    }
+    return remote;
+  }
+  function encKey(k) { return k.replace(/[^A-Za-z0-9_\-]/g, '_'); }
+  var CHUNK = 250000;
+  function splitChunks(v) {
+    var out = [], i = 0, e;
+    if (!v.length) return [''];
+    while (i < v.length) {
+      e = Math.min(v.length, i + CHUNK);
+      if (e < v.length) { var c = v.charCodeAt(e - 1); if (c >= 0xD800 && c <= 0xDBFF) e--; }   // surrogate pair ভাঙা যাবে না
+      out.push(v.slice(i, e)); i = e;
+    }
+    return out;
+  }
+  function canReload() { try { var n = +(sessionStorage.getItem('itqa_rl') || 0); if (n >= 2) return false; sessionStorage.setItem('itqa_rl', String(n + 1)); } catch (e) {} return true; }
+  function clearReloadGuard() { try { sessionStorage.removeItem('itqa_rl'); } catch (e) {} }
+
+  /* ---------------- Firebase handles (লোড হলে ভরে) ---------------- */
+  var M = null, auth = null, fdb = null;
+  function col() { return M.fs.collection(fdb, 'users', st.uid, 'data'); }
+
+  /* ---------------- UI: status / account row / banner / toast ---------------- */
+  var STAT_TXT = { idle: '☁️', ok: '☁️ সিঙ্ক হয়েছে', syncing: '☁️ সিঙ্ক হচ্ছে…', err: '⚠️ সিঙ্ক ব্যর্থ', off: '📴 অফলাইন' };
+  function setStatus(s) { st.status = s; renderAcct(); }
+  function renderAcct() {
+    var row = $('acctRow'); if (!row) return;
+    var show = !!(st.uid || st.offline);
+    row.hidden = !show; if (!show) return;
+    var mail = $('acctMail'); if (mail) mail.textContent = st.email || '';
+    var p = Object.keys(META.dirty).length;
+    var s = $('acctStat');
+    if (s) s.textContent = (STAT_TXT[st.status] || '') + (p && st.status !== 'syncing' && st.status !== 'ok' ? ' (' + p + ' পেন্ডিং)' : '');
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'agtoast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('out'); }, 2600);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+  function banner() {
+    if ($('agBanner')) return;
+    var b = document.createElement('div'); b.id = 'agBanner'; b.className = 'agbanner';
+    b.innerHTML = '<span>অন্য ডিভাইসে ডেটা আপডেট হয়েছে।</span><button type="button" id="agBannerGo">এখনই আপডেট</button><button type="button" id="agBannerX" aria-label="বন্ধ">✕</button>';
+    document.body.appendChild(b);
+    $('agBannerGo').onclick = function () { syncNow(true); };
+    $('agBannerX').onclick = function () { b.remove(); };
+  }
+  function confirmBox(msg, okText, fn) {
+    if (typeof window.appConfirm === 'function') { window.appConfirm(msg, okText, fn); return; }
+    if (window.confirm(msg)) fn();
+  }
+
+  /* ---------------- push (লোকাল → ক্লাউড) ---------------- */
+  var tmr = null, firstDirtyAt = 0, flushing = false, again = false;
+  function schedule() {
+    if (!st.uid || !M) { renderAcct(); return; }
+    var now = Date.now(); if (!firstDirtyAt) firstDirtyAt = now;
+    clearTimeout(tmr);
+    tmr = setTimeout(flush, Math.min(10000, Math.max(0, firstDirtyAt + 45000 - now)));   // ১০ সেকেন্ড থামলে বা সর্বোচ্চ ৪৫ সেকেন্ডে একবার
+    renderAcct();
+  }
+  async function putRemote(k, v) {
+    var parts = splitChunks(v), base = encKey(k), t = META.mod[k] || Date.now();
+    var b = M.fs.writeBatch(fdb), i;
+    for (i = 0; i < parts.length; i++) {
+      b.set(M.fs.doc(fdb, 'users', st.uid, 'data', i ? base + '~' + i : base), { k: k, i: i, n: parts.length, v: parts[i], t: t, dev: DEV });
+    }
+    for (i = parts.length; i < (remoteN[k] || 1); i++) b.delete(M.fs.doc(fdb, 'users', st.uid, 'data', base + '~' + i));
+    await b.commit();
+    remoteN[k] = parts.length;
+  }
+  async function delRemote(k) {
+    var base = encKey(k), b = M.fs.writeBatch(fdb), n = Math.max(remoteN[k] || 1, 1), i;
+    for (i = 0; i < n; i++) b.delete(M.fs.doc(fdb, 'users', st.uid, 'data', i ? base + '~' + i : base));
+    await b.commit();
+    delete remoteN[k];
+  }
+  async function flush() {
+    if (!st.uid || !M) return;
+    if (flushing) { again = true; return; }
+    var keys = Object.keys(META.dirty); if (!keys.length) { setStatus(st.offline ? 'off' : 'ok'); return; }
+    flushing = true; firstDirtyAt = 0; clearTimeout(tmr); setStatus('syncing');
+    var failed = false;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      try {
+        var v = lget(k);
+        if (v === null) { await delRemote(k); delete lastPushed[k]; }
+        else if (lastPushed[k] !== v) { await putRemote(k, v); lastPushed[k] = v; }
+        if (lget(k) === v) delete META.dirty[k];          // পাঠানোর মাঝে মান বদলালে dirty থেকে যাবে
+      } catch (e) { failed = true; break; }
+    }
+    saveMeta(); flushing = false;
+    if (failed) { setStatus('err'); clearTimeout(tmr); tmr = setTimeout(flush, 30000); return; }
+    setStatus('ok');
+    if (again || Object.keys(META.dirty).length) { again = false; schedule(); }
+  }
+
+  /* ---------------- pull (ক্লাউড → লোকাল) ---------------- */
+  async function pull() {
+    var snap = await M.fs.getDocs(col());
+    var parts = {};
+    snap.forEach(function (d) {
+      var x = d.data(); if (!x || typeof x.k !== 'string') return;
+      var p = parts[x.k] || (parts[x.k] = { n: x.n || 1, t: 0, c: {} });
+      p.c[x.i || 0] = x.v; p.n = x.n || 1; if ((x.t || 0) > p.t) p.t = x.t;
+    });
+    var remote = {}; remoteN = {};
+    Object.keys(parts).forEach(function (k) {
+      var p = parts[k], s = '', ok = true, i;
+      for (i = 0; i < p.n; i++) { if (typeof p.c[i] !== 'string') { ok = false; break; } s += p.c[i]; }
+      remoteN[k] = p.n;
+      if (ok && syncable(k)) remote[k] = { v: s, t: p.t };
+    });
+
+    if (META.uid && META.uid !== st.uid) {         // অন্য অ্যাকাউন্টের ডেটা এই ডিভাইসে থাকলে মুছে ফেলা
+      wipeLocal(); META = { uid: null, mod: {}, dirty: {}, del: {} }; lastPushed = {};
+    }
+    var first = !META.uid, changed = false;
+    META.uid = st.uid;
+
+    var all = {}; Object.keys(remote).forEach(function (k) { all[k] = 1; }); localKeys().forEach(function (k) { all[k] = 1; });
+    Object.keys(all).forEach(function (k) {
+      var r = remote[k], l = lget(k);
+      if (r && l === null) {
+        if (META.del[k] && META.del[k] > r.t) { META.dirty[k] = 1; }          // অফলাইনে মোছা হয়েছিল → ক্লাউড থেকেও মুছবে
+        else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; delete META.del[k]; changed = true; }
+      } else if (r && l !== null) {
+        if (l === r.v) { lastPushed[k] = r.v; META.mod[k] = META.mod[k] || r.t; }
+        else {
+          var lm = META.mod[k] || 0;
+          if (first && !lm) {
+            var merged = null;
+            try { var a = JSON.parse(l), b = JSON.parse(r.v); if (isObj(a) && isObj(b)) merged = JSON.stringify(mergeJSON(a, b)); } catch (e) {}
+            if (merged !== null) { if (merged !== l) { lset(k, merged); changed = true; } META.mod[k] = Date.now(); META.dirty[k] = 1; }
+            else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; changed = true; }
+          } else if (lm > r.t) { META.dirty[k] = 1; }                         // লোকাল নতুন → ক্লাউডে যাবে
+          else { lset(k, r.v); lastPushed[k] = r.v; META.mod[k] = r.t; changed = true; }
+        }
+      } else if (!r && l !== null) {
+        META.dirty[k] = 1; META.mod[k] = META.mod[k] || Date.now();            // ক্লাউডে নেই → আপলোড
+      }
+    });
+    saveMeta();
+    return changed;
+  }
+
+  /* ---------------- live listener (অন্য ডিভাইসের পরিবর্তন) ---------------- */
+  var unsub = null;
+  function listen() {
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    var firstSnap = true;
+    unsub = M.fs.onSnapshot(col(), function (snap) {
+      if (firstSnap) { firstSnap = false; return; }
+      var other = false;
+      snap.docChanges().forEach(function (ch) {
+        if (ch.doc.metadata.hasPendingWrites) return;
+        var x = ch.doc.data(); if (x && x.dev === DEV) return;
+        other = true;
+      });
+      if (other) banner();
+    }, function () {});
+  }
+
+  async function syncNow(forceReload) {
+    if (!st.uid || !M) return;
+    setStatus('syncing');
+    try {
+      await flush();
+      var changed = await pull();
+      if (changed && canReload()) { location.reload(); return; }
+      clearReloadGuard();
+      await flush(); setStatus('ok');
+      if (!forceReload) toast('✓ সবকিছু আপ-টু-ডেট');
+      var b = $('agBanner'); if (b) b.remove();
+    } catch (e) { setStatus(navigator.onLine ? 'err' : 'off'); toast('সিঙ্ক করা যায়নি'); }
+  }
+
+  /* ---------------- gate UI ---------------- */
+  var flow = { email: '', sent: undefined };
+  var resendLeft = 0, resendTimer = null;
+  function showGate(on) { if (!gate) return; gate.style.display = on ? 'flex' : 'none'; document.documentElement.classList.toggle('ag-lock', on); }
+  function body(html) { var b = $('agBody'); if (b) b.innerHTML = html; }
+  function splash(text, extra) {
+    showGate(true);
+    body('<div class="agsplash"><div class="agspin"></div><p>' + esc(text) + '</p>' + (extra || '') + '</div>');
+  }
+  function msg(t, ok) { var m = $('agMsg'); if (!m) return; m.className = 'agmsg' + (t ? (ok ? ' ok' : ' bad') : ''); m.textContent = t || ''; }
+  function setBusy(b, label) { var g = $('agGo'); if (!g) return; g.disabled = !!b; if (label) g.textContent = label; }
+  function authErr(e) {
+    if (!navigator.onLine) return 'ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।';
+    switch (String((e && e.code) || '')) {
+      case 'auth/invalid-credential': case 'auth/wrong-password': case 'auth/user-not-found': case 'auth/invalid-login-credentials':
+        return 'ইমেইল বা পাসওয়ার্ড ভুল।';
+      case 'auth/email-already-in-use': return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।';
+      case 'auth/weak-password': return 'পাসওয়ার্ড দুর্বল। কমপক্ষে ৮ অক্ষর দিন।';
+      case 'auth/invalid-email': return 'সঠিক ইমেইল ঠিকানা দিন।';
+      case 'auth/too-many-requests': return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+      case 'auth/user-disabled': return 'এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।';
+      case 'auth/network-request-failed': return 'ইন্টারনেট সংযোগ নেই।';
+      default: return 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।';
+    }
+  }
+  var EYE = '<button type="button" class="ageye" tabindex="-1" aria-label="পাসওয়ার্ড দেখান">👁</button>';
+  function bindEyes() {
+    var eyes = gate.querySelectorAll('.ageye');
+    for (var i = 0; i < eyes.length; i++) eyes[i].onclick = function () { var inp = this.parentNode.querySelector('input'); inp.type = inp.type === 'password' ? 'text' : 'password'; };
+  }
+  function bindLinks(map) { Object.keys(map).forEach(function (id) { var e = $(id); if (e) e.onclick = map[id]; }); }
+  function submitOf(fn) { var f = gate.querySelector('form'); if (f) f.onsubmit = function (ev) { ev.preventDefault(); fn(); }; }
+
+  function viewLogin(note) {
+    showGate(true); clearInterval(resendTimer);
+    body('<h2>🔐 লগইন</h2><p class="agsub">আপনার অ্যাকাউন্টে ঢুকুন</p>' +
+      '<form novalidate><label>ইমেইল<input id="agEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@gmail.com" value="' + esc(flow.email) + '"></label>' +
+      '<label>পাসওয়ার্ড<span class="agpw"><input id="agPw" type="password" autocomplete="current-password" placeholder="••••••••">' + EYE + '</span></label>' +
+      '<div id="agMsg" class="agmsg"></div><button id="agGo" class="agbtn" type="submit">লগইন</button></form>' +
+      '<div class="aglinks"><button type="button" class="aglink" id="agToReg">নতুন অ্যাকাউন্ট খুলুন</button><button type="button" class="aglink" id="agToForgot">পাসওয়ার্ড ভুলে গেছেন?</button></div>');
+    bindEyes();
+    bindLinks({ agToReg: function () { viewReg(); }, agToForgot: function () { viewForgot(); } });
+    submitOf(doLogin);
+    if (note) msg(note, true);
+  }
+  async function doLogin() {
+    var email = $('agEmail').value.trim().toLowerCase(), pw = $('agPw').value;
+    if (!email || !pw) { msg('ইমেইল ও পাসওয়ার্ড দিন।'); return; }
+    flow.email = email; msg(''); setBusy(true, 'অপেক্ষা করুন…');
+    try { await M.auth.signInWithEmailAndPassword(auth, email, pw); }   // সফল হলে onAuthStateChanged বাকি কাজ করবে
+    catch (e) { setBusy(false, 'লগইন'); msg(authErr(e)); }
+  }
+
+  function viewReg() {
+    clearInterval(resendTimer);
+    body('<h2>✉️ নতুন অ্যাকাউন্ট</h2><p class="agsub">ইমেইল ও পাসওয়ার্ড দিন। আপনার ইমেইলে একটি ভেরিফিকেশন লিংক যাবে</p>' +
+      '<form novalidate><label>ইমেইল (Gmail)<input id="agEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@gmail.com" value="' + esc(flow.email) + '"></label>' +
+      '<label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<span class="agpw"><input id="agPw" type="password" autocomplete="new-password" placeholder="••••••••">' + EYE + '</span></label>' +
+      '<label>পাসওয়ার্ড আবার<span class="agpw"><input id="agPw2" type="password" autocomplete="new-password" placeholder="••••••••">' + EYE + '</span></label>' +
+      '<div id="agMsg" class="agmsg"></div><button id="agGo" class="agbtn" type="submit">অ্যাকাউন্ট তৈরি করুন</button></form>' +
+      '<div class="aglinks"><button type="button" class="aglink" id="agBack">← লগইনে ফিরে যান</button></div>');
+    bindEyes(); bindLinks({ agBack: function () { viewLogin(); } }); submitOf(doRegister);
+  }
+  async function doRegister() {
+    var email = $('agEmail').value.trim().toLowerCase(), p1 = $('agPw').value, p2 = $('agPw2').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('সঠিক ইমেইল ঠিকানা দিন।'); return; }
+    if (p1.length < 8) { msg('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।'); return; }
+    if (p1 !== p2) { msg('দুটি পাসওয়ার্ড মিলছে না।'); return; }
+    flow.email = email; msg(''); setBusy(true, 'অপেক্ষা করুন…');
+    try {
+      var cred = await M.auth.createUserWithEmailAndPassword(auth, email, p1);
+      try { await M.auth.sendEmailVerification(cred.user); flow.sent = true; } catch (e) { flow.sent = false; }
+      if ($('agResend')) msg(flow.sent ? 'লিংক পাঠানো হয়েছে।' : 'লিংক পাঠানো যায়নি। "লিংক আবার পাঠান" চাপুন।', flow.sent);
+      // এরপর onAuthStateChanged ভেরিফিকেশন পর্দা দেখাবে
+    } catch (e) { setBusy(false, 'অ্যাকাউন্ট তৈরি করুন'); msg(authErr(e)); }
+  }
+
+  var pollTimer = null;
+  function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+  async function checkVerified(u, manual) {
+    try {
+      await u.reload();
+      if (u.emailVerified) {
+        stopPoll(); clearInterval(resendTimer);
+        try { await u.getIdToken(true); } catch (e) {}     // নতুন টোকেনে email_verified=true থাকবে
+        onUser(auth.currentUser || u); return true;
+      }
+      if (manual) msg('এখনো যাচাই হয়নি। ইমেইলের লিংকে ক্লিক করে আবার চাপুন।');
+    } catch (e) { if (manual) msg(authErr(e)); }
+    return false;
+  }
+  function viewVerify(u) {
+    showGate(true);
+    body('<h2>📩 ইমেইল যাচাই করুন</h2><p class="agsub"><b>' + esc(u.email || flow.email) + '</b> ঠিকানায় একটি ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করুন (স্প্যাম ফোল্ডারও দেখুন), তারপর নিচের বাটন চাপুন।</p>' +
+      '<div id="agMsg" class="agmsg"></div><button id="agGo" class="agbtn" type="button">আমি যাচাই করেছি</button>' +
+      '<div class="aglinks"><button type="button" class="aglink" id="agResend">লিংক আবার পাঠান</button><button type="button" class="aglink" id="agOut">অন্য ইমেইল / লগআউট</button></div>');
+    $('agGo').onclick = async function () { setBusy(true); await checkVerified(u, true); setBusy(false); };
+    bindLinks({
+      agResend: async function () {
+        if (resendLeft > 0) return;
+        try { await M.auth.sendEmailVerification(u); msg('নতুন লিংক পাঠানো হয়েছে।', true); startResendTimer(); }
+        catch (e) { msg(authErr(e)); }
+      },
+      agOut: function () { stopPoll(); M.auth.signOut(auth); }
+    });
+    startResendTimer();
+    if (flow.sent === false) msg('লিংক পাঠানো যায়নি। "লিংক আবার পাঠান" চাপুন।');
+    else if (flow.sent) msg('লিংক পাঠানো হয়েছে।', true);
+    flow.sent = undefined;
+    stopPoll(); pollTimer = setInterval(function () { checkVerified(u, false); }, 4000);   // যাচাই হলেই নিজে এগিয়ে যায়
+  }
+  function startResendTimer() {
+    clearInterval(resendTimer); resendLeft = 60;
+    function tick() {
+      var b = $('agResend'); if (!b) { clearInterval(resendTimer); return; }
+      if (resendLeft > 0) { b.textContent = 'লিংক আবার পাঠান (' + resendLeft + ')'; resendLeft--; }
+      else { b.textContent = 'লিংক আবার পাঠান'; clearInterval(resendTimer); }
+    }
+    tick(); resendTimer = setInterval(tick, 1000);
+  }
+
+  function viewForgot() {
+    body('<h2>🔑 পাসওয়ার্ড রিসেট</h2><p class="agsub">ইমেইল দিন, পাসওয়ার্ড বদলানোর লিংক পাঠানো হবে</p>' +
+      '<form novalidate><label>ইমেইল<input id="agEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@gmail.com" value="' + esc(flow.email) + '"></label>' +
+      '<div id="agMsg" class="agmsg"></div><button id="agGo" class="agbtn" type="submit">লিংক পাঠান</button></form>' +
+      '<div class="aglinks"><button type="button" class="aglink" id="agBack">← লগইনে ফিরে যান</button></div>');
+    bindLinks({ agBack: function () { viewLogin(); } }); submitOf(doForgot);
+  }
+  async function doForgot() {
+    var email = $('agEmail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('সঠিক ইমেইল ঠিকানা দিন।'); return; }
+    flow.email = email; msg(''); setBusy(true, 'পাঠানো হচ্ছে…');
+    try { await M.auth.sendPasswordResetEmail(auth, email); viewLogin('পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে (অ্যাকাউন্ট থাকলে)। লিংক থেকে নতুন পাসওয়ার্ড দিয়ে লগইন করুন।'); }
+    catch (e) { setBusy(false, 'লিংক পাঠান'); msg(authErr(e)); }
+  }
+
+  /* ---------------- auth state ---------------- */
+  var booted = false;
+  async function onUser(u) {
+    if (!u.emailVerified) { st.uid = null; st.armed = false; viewVerify(u); return; }
+    stopPoll(); st.uid = u.uid; st.email = u.email || ''; clearInterval(resendTimer);
+    splash('ডেটা সিঙ্ক হচ্ছে…');
+    var changed = false;
+    try { changed = await pull(); }
+    catch (e) {
+      if (META.uid === u.uid) { st.offline = true; }                         // এই ডিভাইসে আগে সিঙ্ক হয়েছে → অফলাইনেই চলবে
+      else {
+        splash('ডেটা আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+          '<div class="agrow"><button class="agbtn" id="agRetry" type="button">আবার চেষ্টা</button><button class="agbtn ghost" id="agOut" type="button">লগআউট</button></div>');
+        bindLinks({ agRetry: function () { onUser(u); }, agOut: function () { M.auth.signOut(auth).then(function () { location.reload(); }); } });
+        return;
+      }
+    }
+    if (changed && canReload()) { location.reload(); return; }
+    if (!changed) clearReloadGuard();
+    st.armed = true;
+    try { lset(LAST_KEY, JSON.stringify({ uid: u.uid, email: st.email })); } catch (e) {}
+    showGate(false); renderAcct();
+    if (!st.offline) { listen(); flush(); } else setStatus('off');
+    if (st.offline) toast('অফলাইন মোড — ইন্টারনেট এলে সিঙ্ক হবে');
+  }
+  function onNoUser() {
+    stopPoll(); st.armed = false; st.uid = null; st.offline = false; st.email = '';
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    renderAcct(); viewLogin();
+  }
+
+  /* ---------------- logout ---------------- */
+  async function logout() {
+    setStatus('syncing'); try { await flush(); } catch (e) {}
+    var left = Object.keys(META.dirty).length;
+    var go = async function () {
+      try { await M.auth.signOut(auth); } catch (e) {}
+      wipeLocal(); lrem(META_KEY); lrem(LAST_KEY); try { sessionStorage.clear(); } catch (e) {}
+      location.reload();
+    };
+    if (left) confirmBox(left + 'টি পরিবর্তন এখনো ক্লাউডে সিঙ্ক হয়নি। এখন লগআউট করলে সেগুলো হারিয়ে যাবে। তবুও লগআউট করবেন?', 'লগআউট', go);
+    else go();
+  }
+
+  /* ---------------- DOM bits ---------------- */
+  function bindDom() {
+    var logo = document.querySelector('.applogo'), ag = $('agLogo');
+    if (logo && ag) ag.src = logo.src;
+    var o = $('acctOut'); if (o) o.onclick = function () { if (M) logout(); };
+    var s = $('acctSync'); if (s) s.onclick = function () { syncNow(false); };
+    renderAcct();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDom); else bindDom();
+
+  window.addEventListener('online', function () { if (!M) boot(); else if (st.uid) { st.offline = false; flush(); } });
+  window.addEventListener('offline', function () { if (st.uid) setStatus('off'); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && st.uid) flush(); });
+  window.addEventListener('pagehide', function () { if (st.uid) flush(); });
+  setInterval(function () { if (st.uid && Object.keys(META.dirty).length && !flushing) flush(); }, 60000);
+
+  /* ---------------- boot ---------------- */
+  var importer = window.__itqaImport || function (u) { return import(u); };
+  async function boot() {
+    if (booted) return; 
+    var V = '10.14.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+    try {
+      var r = await Promise.all([importer(B + 'firebase-app.js'), importer(B + 'firebase-auth.js'), importer(B + 'firebase-firestore.js')]);
+      M = { app: r[0], auth: r[1], fs: r[2] };
+    } catch (e) {
+      // SDK লোড হয়নি (সম্ভবত অফলাইন)
+      var last = null; try { last = JSON.parse(lget(LAST_KEY) || 'null'); } catch (x) {}
+      if (last && last.uid && META.uid === last.uid) {
+        st.armed = true; st.offline = true; st.uid = null; st.email = last.email || '';
+        showGate(false); setStatus('off'); toast('অফলাইন মোড — ইন্টারনেট এলে সিঙ্ক হবে');
+      } else {
+        showGate(true);
+        body('<div class="agsplash"><p>📴 প্রথমবার লগইনের জন্য ইন্টারনেট সংযোগ দরকার।</p><div class="agrow"><button class="agbtn" id="agReload" type="button">আবার চেষ্টা</button></div></div>');
+        bindLinks({ agReload: function () { location.reload(); } });
+      }
+      return;
+    }
+    booted = true; st.offline = false;
+    var app = M.app.initializeApp(CFG);
+    auth = M.auth.getAuth(app); fdb = M.fs.getFirestore(app);
+    M.auth.onAuthStateChanged(auth, function (u) { if (u) onUser(u); else onNoUser(); });
+  }
+  boot();
+})();
+</script>
 <header><div class="top"><h1><img class="applogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFDElEQVR4nO2dW2gcVRjH/1G8gJjERN9URCloIrlWipqL18QU1Icq+GSCkkBSKAjNDWFXqA99EN8EQ0SxT2oM9EVEQaG5kMuDWvtkaytN1myyNbHBrBvQ3U/OchKnJ7PJnN3Z3W+Z7wcfLIHvXL7f7OycIXMGEARBEARBEARBEARBEARBEASTOwC8BuDpLHJrAbwO4F7LvJsBvKxDfbbhPt1nDex5Rs9VzZkltwD4EQDpCFnkPgfgH523CeBBi9wvHH1+ZpH3kO6LdN/PWuS+4+jzBz13djzmGKSKKxa5nxi5Jz3mqaMz6chLWhyxJ40+1Ri88puRexgMecoYZCzLo5z0EeiFe4w80n+zPcpJj8ErMSNXzZ0dIoQZIoQZIoQZIoQZR41BXgNwl8c4a+Se9ph3yEXIIY+5p428sxbjvWbkqrkXnUcAvKvXHnGXwgQt4roWpwA8XEgR6pTwMYB/GRSBmIaqzUcA7s63jEf1gq/YE6YSicu6ZnnhAZcfMwkcGH/o2zS+ciuAC2ZnlZWVNDo6SjMzMxSJRGhjY4Oi0Sitr6+nP9tGNBrNKi8Wi6WjkH2qOe7kqrlPT0/TyMgIVVRUuEk57/f9rhNmJ+3t7ekiCDeytrZGbW1tblKO+yXjJgArzsYbGxspHo8bQxF22Nraovr6elPI77qWOfOks+GysjJaXFzc7VxwZ35+3u1b8rgfQt52Ntrc3JxhCIKJOpMYQkb9EPKBs9GBgYE9HQvu9Pf3m0JULXPmc2ejoVCI9iORSNDY2Bh1d3dTb28vTUxMUDKZpCASCoVMIaqWOfOts9FwOJxxACsrK1RTU7Pn3NnR0ZEWFTTC4bBZi2/8EHLeq5DOzs6MC6TBwUEKGuG9Qn7yQ8glL0KWl5f3XbFWVVVRKpWigAu56IeQJS9CZmdnD7yNsLm5SQEXsuSHkGUvQtTtA7VGySSjurpaviFI17IwQhRdXV0ZhQwPD1PQCBdbiLrKqq2t3SND/djLVRYKL0Sxvb1N4+Pj1NPTQ319fTQ5ORm4UxUrIcL/iBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiJCACFmyeWBH2PeBHV/+2fpXZ6PySFtOj7SpWubMDRsGNDU1WQwp2DQ0NJhCfvZDyPfORtUjBwsLC8WeK3vm5uZMGSq+80PIhNmwMq8ejhfcUbWpq6tzE6JqmTNjLg1Ta2srra6uZhhScIlGo9TS0uImQ8WHfggxt8LbjfLy8vSDOFNTU7ubzwQxIpFIugZDQ0PpmmSql+Xm0hl5YZ8OJGAVz/u1NdN1BpOhEo8/dS194RSDCVGJh9edVj1RrrcXKvakqEQjAuBO+EwzgL8ZTI5KLBIAjiBPHHW84kECB4aqVRfyjHr5ySyDyRLzmNF7GxcM9UabLwFsMZg8MYm/dE1eQhFRl3L3600enYO7rt+c4yXOGblnPOYdcynKMY+5Z4y8cxbjNZcBx3UNfLus9QPZjJ8ZIoQZIoQZR4xBXrXINc/nQx7z1GIr5chLWSzAho0+P7UY71UjN2/rjFy4Xe+YtjPI9yyv2FKOhZTN5eLXjj6/snxvYsIh8kWL3Pcdff4C4DYwpVpfcbwCoCyLDZvfyuLaXR0IbwJ4Q3+2XVOpPp+wzFM7VL+q56rmLAiCIAiCIAiCIAiCIAgIGv8BvLPU4f4mI74AAAAASUVORK5CYII=" alt="Turing IT Job Solution logo" width="34" height="34"><span id="appName">Turing IT Job Solution</span></h1><span id="role" class="pill"></span><button id="adminBtn" class="o"></button><button id="closeMenu" class="o" aria-label="মেনু বন্ধ করুন">✕</button></div>
+<div id="acctRow" class="acctrow" hidden><span class="acctmail" id="acctMail"></span><span class="pill" id="acctStat"></span><button type="button" class="o" id="acctSync">⟳ সিঙ্ক</button><button type="button" class="o dg" id="acctOut">লগআউট</button></div>
 <div class="ctlrow">
 <label class="ctl" title="থিম / Theme"><span class="ic">🎨</span><select id="themeSel" aria-label="Theme">
 <option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="rose">Rose</option><option value="lilac">Lilac</option><option value="mocha">Mocha</option><option value="amoled">Amoled</option><option value="mint">Mint</option>
