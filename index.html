@@ -1569,7 +1569,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
   var rawSet = SP.setItem, rawRem = SP.removeItem, rawGet = SP.getItem;
   var META_KEY = 'itqa_sync_meta', LAST_KEY = 'itqa_auth_last', DEV_KEY = 'itqa_sync_dev';
   // এই কী-গুলো সিঙ্ক হয় না: অ্যাডমিনের বড় কনটেন্ট ডিবি, ক্যাশ ও সিঙ্ক নিজের মেটা
-  var DENY = { itqa_db: 1, itqa_db_backup: 1, itqa_sync_meta: 1, itqa_auth_last: 1, itqa_sync_dev: 1, turingFlashcards_cache_v1: 1 };
+  var DENY = { itqa_db: 1, itqa_db_backup: 1, itqa_sync_meta: 1, itqa_auth_last: 1, itqa_sync_dev: 1, itqa_daily: 1, turingFlashcards_cache_v1: 1 };
   function syncable(k) { return typeof k === 'string' && !DENY[k] && (k.indexOf('itqa') === 0 || k === 'turingFlashcards_v1'); }
   function lget(k) { try { return rawGet.call(LS, k); } catch (e) { return null; } }
   function lset(k, v) { rawSet.call(LS, k, v); }
@@ -3184,6 +3184,7 @@ const HELP = {
   html: `
 <h3>✨ সব ফিচার এক নজরে</h3>
 <ol>
+<li><b>নতুন:</b> 🗓 দৈনিক পরীক্ষা ও পারফরম্যান্স ড্যাশবোর্ড, ⚡ Skim through, 📥 ডাউনলোডস, ♻️ রিসাইকেল বিন, 📦 ডাটা মাইগ্রেশন (বিস্তারিত গাইডের নিচের দিকে)</li>
 <li><b>✍️ Written</b> — Previous Year ও Custom Made (লিখিত প্রশ্ন–উত্তর)</li>
 <li><b>📝 MCQ</b> — Previous Year ও Custom Made</li>
 <li>মোড ও পার্ট বদল (স্লাইডার, সোয়াইপ, Previous Year / Custom Made ট্যাব)</li>
@@ -4516,7 +4517,7 @@ function topNormal(){
  $('saTopIn').innerHTML='<h2>🎯 Self Assessment</h2><button class="sa-b o sm" data-sa="guide">❓ গাইড</button><button class="sa-b o sm" data-sa="close">✕ বন্ধ করুন</button>';
  var nt=getTokens().filter(tokLive).length,nr=getReports().length;
  $('saTabs').style.display='';
- $('saTabs').innerHTML=[['new','📝 নতুন পরীক্ষা'],['tok','🛡 লাইফ টোকেন ('+nb(nt)+')'],['rep','📋 রিপোর্ট ('+nb(nr)+')']].map(function(t){return'<button class="sa-tab'+(V.view===t[0]?' on':'')+'" data-sa="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+ $('saTabs').innerHTML=[['day','🗓 দৈনিক পরীক্ষা'],['new','📝 নতুন পরীক্ষা'],['tok','🛡 লাইফ টোকেন ('+nb(nt)+')'],['rep','📋 রিপোর্ট ('+nb(nr)+')']].map(function(t){return'<button class="sa-tab'+(V.view===t[0]?' on':'')+'" data-sa="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
 function topExam(){
  $('saTabs').style.display='none';
  $('saTopIn').innerHTML='<div class="sa-tm" id="saTm">--:--</div><div class="sa-prog" id="saProg"></div><button class="sa-b" data-sa="fin">শেষ করুন</button>'}
@@ -4524,7 +4525,7 @@ function render(){
  if(!ready)return;
  var v=V.view;
  if(v==='exam'){topExam();viewExam()}
- else{topNormal();if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes()}
+ else{topNormal();if(v==='day')viewDay();else if(v==='new')viewNew();else if(v==='tok')viewTok();else if(v==='rep')viewRep();else if(v==='res')viewRes()}
  $('saBody').scrollTop=0;root.scrollTop=0}
 
 /* ---------- setup view ---------- */
@@ -4580,7 +4581,7 @@ function onTick(){
 function viewExam(){
  $('saBody').innerHTML='<div id="saQ"></div><div class="sa-card"><h3 style="font-size:14px">প্রশ্ন তালিকা</h3><div class="sa-pal" id="saPal"></div></div>';
  renderQ()}
-function curTok(){var t=getTokens().filter(function(t){return tokUsable(t,ACT.id)}).sort(function(a,b){return a.exp-b.exp});return t[0]||null}
+function curTok(){if(ACT.daily)return null;var t=getTokens().filter(function(t){return tokUsable(t,ACT.id)}).sort(function(a,b){return a.exp-b.exp});return t[0]||null}
 function renderQ(){
  var it=ACT.items[ACT.cur],L=LV[it.d],answered=ACT.items.filter(function(x){return x.pick!=null}).length;
  var prog=$('saProg');if(prog)prog.textContent='উত্তর দেওয়া: '+nb(answered)+'/'+nb(ACT.n);
@@ -4611,9 +4612,11 @@ function finish(auto){
  var R={id:'r'+A.id.slice(1),ts:A.start,end:end,exp:now+REPORT_DAYS*DAY,lv:A.lv,n:A.n,chs:A.chs,sec:A.sec,allot:A.n*A.sec,used:Math.round((end-A.start)/1000),auto:!!auto&&end>=A.deadline,
   score:score,total:total,passMark:pass,passed:passed,pen:L.pen,right:right,wrong:wrong,answered:right+wrong,skipped:A.n-right-wrong,per:per,tr:A.tr||0,wk:A.items.filter(function(x){return x.wk}).length,tok:false,
   items:A.items.map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,pick:x.pick,exp:x.exp,d:x.d,ch:x.ch,tags:x.tags||[],revs:x.revs,wk:x.wk||0}})};
+ if(A.daily){R.tok=false;dDone(A,R)}
+ else{
  if(passed){var ts=jget(KT,[]).filter(function(t){return t.exp>now});ts.push({id:'t'+now.toString(36)+Math.floor(Math.random()*1e3),t:now,exp:now+TOKEN_DAYS*DAY,rev:0,exams:[]});jset(KT,ts);R.tok=true}
  var rs=getReports();rs.push(R);rs.sort(function(a,b){return b.ts-a.ts});if(rs.length>10)rs=rs.slice(0,10);   /* সর্বোচ্চ ১০টি রিপোর্ট; নতুন এলে সবচেয়ে পুরনোটা বাদ */
- while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();
+ while(rs.length&&!jset(KR,rs))rs.sort(function(a,b){return b.ts-a.ts}).pop();}
  ACT=null;saveAct();
  V.rep=R;V.flt='all';V.fromHist=false;V.view='res';
  if(!root.hidden)render();else toast('একটি পরীক্ষা সময় শেষে স্বয়ংক্রিয়ভাবে জমা হয়েছে। রিপোর্ট দেখুন।')}
@@ -4822,6 +4825,9 @@ root.addEventListener('click',function(e){
  var b=e.target.closest('[data-sa]');if(!b||b.disabled)return;var a=b.dataset.sa;
  if(a==='close')close();
  else if(a==='guide')guideModal();
+ else if(a==='dstart')dStart(+b.dataset.i);
+ else if(a==='dlv'){DS.lv=+b.dataset.i;root.querySelectorAll('[data-sa="dlv"]').forEach(function(x){x.classList.toggle('on',x===b)});dDash()}
+ else if(a==='dreload'){dDash();dRefreshMine()}
  else if(a==='tab'){V.view=b.dataset.t;V.rep=V.rep;render()}
  else if(a==='nm'||a==='np'){cfg.n=Math.min(NMAX,Math.max(NMIN,cfg.n+(a==='np'?1:-1)));saveCfg();refreshSetup()}
  else if(a==='chall'){cfg.chs=chapters().map(function(c){return c.ch});saveCfg();document.querySelectorAll('#saChs input').forEach(function(i){i.checked=true});refreshSetup()}
@@ -4851,6 +4857,97 @@ function open(){
  else{if(V.view==='exam'||(V.view==='res'&&!V.rep))V.view='new';render()}}
 function close(){if(ACT)return;root.hidden=true;document.body.style.overflow='';clearInterval(tick)}
 
+/* ---------- দৈনিক পরীক্ষা (বাংলাদেশ সময় ১২:০০ AM – ১১:৫৯:৫৯ PM) ---------- */
+var KD='itqa_daily',KDN='itqa_daily_name',DQN=20,DLOC=7,DCLOUD=30,DCOL='dailyScores',DS={lv:0,day:null,busy:false};
+function dToday(){return Math.floor((Date.now()+216e5)/DAY)}
+function dEnd(d){return (d+1)*DAY-216e5}
+function dLabel(d){return new Date(d*DAY).toLocaleDateString('bn-BD',{timeZone:'UTC',day:'numeric',month:'long'})}
+function dCloud(){var C=window.ITQA_CLOUD;return C&&C.ready?C:null}
+function dUid(){var C=window.ITQA_CLOUD;if(C&&C.uid)return C.uid;try{return(JSON.parse(localStorage.getItem('itqa_auth_last'))||{}).uid||''}catch(e){return''}}
+function dAll(){var min=dToday()-DLOC+1;return jget(KD,[]).filter(function(r){return r&&r.day>=min})}
+function dMine(){var u=dUid();return dAll().filter(function(r){return r.uid===u})}
+function dKey(r){return r.uid+'_'+r.day+'_'+r.lv}
+function dPut(r){var a=dAll().filter(function(x){return dKey(x)!==dKey(r)});a.push(r);jset(KD,a)}
+function dHash(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0}
+/* তারিখ থেকে প্রশ্ন বাছাই: একই দিনে সবার একই সেট, কোথাও জমা রাখতে হয় না */
+function dSet(day,lv){
+ var used={},out=[],l;
+ for(l=0;l<=lv;l++){
+  var seed=day+'|'+l+'|',by=[[],[],[]];
+  DBQ().forEach(function(x){if(!used[x.id]&&x.d>=0&&x.d<=2&&x.opts&&x.opts.length>1)by[x.d].push(x)});
+  by.forEach(function(a){a.sort(function(p,q){return dHash(seed+p.id)-dHash(seed+q.id)})});
+  var want=split(DQN,LV[l].mix),short=0;
+  want.forEach(function(w,i){if(w>by[i].length){short+=w-by[i].length;want[i]=by[i].length}});
+  [0,1,2].sort(function(a,b){return Math.abs(a-l)-Math.abs(b-l)}).forEach(function(j){var g=Math.min(by[j].length-want[j],short);want[j]+=g;short-=g});
+  out=[];want.forEach(function(w,i){out=out.concat(by[i].slice(0,w))});
+  out.forEach(function(x){used[x.id]=1})}
+ var s=day+'|'+lv+'|o|';
+ return out.sort(function(p,q){return dHash(s+p.id)-dHash(s+q.id)}).map(function(x){
+  var ord=x.opts.map(function(_,k){return k}).sort(function(a,b){return dHash(s+x.id+a)-dHash(s+x.id+b)});
+  return{id:x.id,ch:x.ch,chapter:x.chapter,d:x.d,q:x.q,opts:ord.map(function(k){return x.opts[k]}),ans:ord.indexOf(x.ans),exp:x.exp||'',tags:x.tags||[],pick:null,revs:0,ban:[]}})}
+function dDoc(C,r){return C.M.fs.doc(C.fdb,DCOL,dKey(r))}
+function dData(C,r){return{uid:r.uid,name:r.name,day:r.day,lv:r.lv,status:r.status,score:r.score,right:r.right,wrong:r.wrong,skipped:r.skipped,used:r.used,passed:r.passed,
+ expireAt:C.M.fs.Timestamp.fromMillis(dEnd(r.day)+DCLOUD*DAY)}}
+function dFlush(){var C=dCloud();if(!C)return Promise.resolve();
+ return Promise.all(dMine().filter(function(r){return r.status==='done'&&!r.up}).map(function(r){
+  return C.M.fs.setDoc(dDoc(C,r),dData(C,r)).then(function(){r.up=1;dPut(r)}).catch(function(e){if(e&&e.code==='permission-denied'){r.up=1;dPut(r)}})}))}
+function dQuery(C,field,val){var F=C.M.fs;return F.getDocs(F.query(F.collection(C.fdb,DCOL),F.where(field,'==',val))).then(function(s){var a=[];s.forEach(function(d){a.push(d.data())});return a})}
+function dStart(lv){
+ var C=dCloud(),name=(($('saDName')||{}).value||'').trim().slice(0,30),day=dToday();
+ if(DS.busy||ACT)return;
+ if(!C){toast('দৈনিক পরীক্ষা শুরু করতে ইন্টারনেট ও লগইন লাগবে।');return}
+ if(name.length<2){toast('ড্যাশবোর্ডে দেখানোর জন্য আপনার নাম লিখুন।');return}
+ try{localStorage.setItem(KDN,name)}catch(e){}
+ var items=dSet(day,lv);if(items.length<DQN){toast('পর্যাপ্ত MCQ নেই।');return}
+ modal(LV[lv].name+' পরীক্ষা আজ একবারই দেওয়া যাবে। এখন শুরু করবেন?','শুরু করুন','এখন না',function(){
+  if(dToday()!==day){render();return}
+  var r={uid:C.uid,name:name,day:day,lv:lv,status:'started',score:0,right:0,wrong:0,skipped:DQN,used:0,passed:false};
+  DS.busy=true;toast('⏳ পরীক্ষা চালু হচ্ছে…');
+  C.M.fs.setDoc(dDoc(C,r),dData(C,r)).then(function(){
+   DS.busy=false;dPut(r);var now=Date.now();
+   ACT={id:'d'+day+'_'+lv,daily:{uid:r.uid,name:name,day:day},start:now,deadline:Math.min(now+DQN*LV[lv].sec*1000,dEnd(day)),lv:lv,n:DQN,sec:LV[lv].sec,chs:['দৈনিক পরীক্ষা'],items:items,cur:0};
+   saveAct();V.view='exam';render();startTick();
+  }).catch(function(e){DS.busy=false;toast(e&&e.code==='permission-denied'?'শুরু করা যায়নি। হয়তো আজ এই পরীক্ষা দিয়ে ফেলেছেন।':'শুরু করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');dRefreshMine()})})}
+function dDone(A,R){var d=A.daily;dPut({uid:d.uid,name:d.name,day:d.day,lv:A.lv,status:'done',score:R.score,right:R.right,wrong:R.wrong,skipped:R.skipped,used:R.used,passed:R.passed,up:0});dFlush()}
+function viewDay(){
+ var today=dToday(),mine=dMine(),name='';try{name=localStorage.getItem(KDN)||''}catch(e){}
+ if(DS.day==null||DS.day>today||DS.day<today-DCLOUD+1)DS.day=today;
+ DS.shown=today;
+ var left=Math.max(0,dEnd(today)-Date.now()),opts='',i;
+ for(i=0;i<DCLOUD;i++)opts+='<option value="'+(today-i)+'"'+(DS.day===today-i?' selected':'')+'>'+(i?dLabel(today-i):'আজ, '+dLabel(today))+'</option>';
+ $('saBody').innerHTML='<div class="sa-card"><h3>🗓 আজকের পরীক্ষা, '+dLabel(today)+'</h3><div class="sa-hint" style="margin-top:0">প্রতিটি ২০ মার্কের। রাত ১১:৫৯:৫৯-এ বন্ধ হবে (বাকি '+nb(Math.floor(left/36e5))+' ঘণ্টা '+nb(Math.floor(left%36e5/6e4))+' মিনিট)।</div>'+
+  '<label class="sa-hint">ড্যাশবোর্ডে আপনার নাম (সবাই দেখবে)<br><input id="saDName" type="text" maxlength="30" value="'+esc(name)+'" style="width:100%;margin-top:4px"></label>'+
+  LV.map(function(L,l){var r=mine.find(function(x){return x.day===today&&x.lv===l});
+   return'<div class="sa-li"><div class="m"><b style="color:'+L.c+'">'+L.name+'</b><div class="sa-hint">২০ প্রশ্ন · '+ft(DQN*L.sec)+' মিনিট · ভুলে −'+fn(L.pen)+' · পাস '+nb(L.pass)+'%</div></div>'+
+   (r?'<span>'+(r.status==='done'?'✅ '+fn(r.score)+'/২০':'অংশ নিয়েছেন')+'</span>':'<button class="sa-b sm" data-sa="dstart" data-i="'+l+'">▶ শুরু</button>')+'</div>'}).join('')+'</div>'+
+  '<div class="sa-card"><h3>📊 সবার পারফরম্যান্স</h3><div class="sa-row"><select id="saDDay">'+opts+'</select><button class="sa-b o sm" data-sa="dreload">↻ রিফ্রেশ</button></div>'+
+  '<div class="sa-flt">'+LV.map(function(L,l){return'<button class="sa-tab'+(DS.lv===l?' on':'')+'" data-sa="dlv" data-i="'+l+'">'+L.name+'</button>'}).join('')+'</div><div id="saDash"></div></div>'+
+  '<div class="sa-card"><h3>👤 আমার পারফরম্যান্স</h3><div id="saDMine"></div></div>';
+ dDrawMine(mine);dDash();dRefreshMine()}
+function dDrawMine(list){var el=$('saDMine');if(!el)return;
+ el.innerHTML=list.length?'<div class="sa-tw"><table class="sa-tbl"><thead><tr><th>তারিখ</th><th>স্তর</th><th>মার্ক</th><th>সঠিক</th><th>ভুল</th><th>সময়</th></tr></thead><tbody>'+
+  list.slice().sort(function(a,b){return b.day-a.day||a.lv-b.lv}).map(function(r){var done=r.status==='done';return'<tr><td>'+dLabel(+r.day)+'</td><td>'+LNAME[+r.lv]+'</td><td>'+(done?fn(+r.score):'অসম্পূর্ণ')+'</td><td>'+nb(+r.right)+'</td><td>'+nb(+r.wrong)+'</td><td>'+(done?ft(+r.used):'—')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="sa-hint">এখনো কোনো ফলাফল নেই। উপরের যেকোনো পরীক্ষা দিন।</div>'}
+/* ক্লাউডের ৩০ দিনের ইতিহাস; পুরনোগুলো মুছে দেয় */
+function dRefreshMine(){var C=dCloud();if(!C)return;var min=dToday()-DCLOUD+1;
+ dFlush().then(function(){return dQuery(C,'uid',C.uid)}).then(function(a){
+  var keep={};a.forEach(function(r){if(r.day<min){C.M.fs.deleteDoc(dDoc(C,r)).catch(function(){});return}keep[dKey(r)]=r;
+   if(r.day>dToday()-DLOC&&!dAll().some(function(x){return dKey(x)===dKey(r)&&x.status==='done'&&!x.up})){var c={};Object.keys(r).forEach(function(k){if(k!=='expireAt')c[k]=r[k]});c.up=1;dPut(c)}});
+  dMine().forEach(function(r){if(!keep[dKey(r)])keep[dKey(r)]=r});
+  dDrawMine(Object.keys(keep).map(function(k){return keep[k]}))}).catch(function(){})}
+function dDash(){var el=$('saDash'),C=dCloud(),day=DS.day,lv=DS.lv;if(!el)return;
+ if(!C){el.innerHTML='<div class="sa-hint">ড্যাশবোর্ড দেখতে ইন্টারনেট ও লগইন লাগবে। সংযোগ হলে ↻ রিফ্রেশ চাপুন।</div>';return}
+ el.innerHTML='<div class="sa-hint">⏳ লোড হচ্ছে…</div>';
+ dQuery(C,'day',day).then(function(a){if(day!==DS.day||lv!==DS.lv||$('saDash')!==el)return;
+  var all=a.filter(function(r){return r.lv===lv}),done=all.filter(function(r){return r.status==='done'}).sort(function(x,y){return y.score-x.score||x.used-y.used});
+  if(!all.length){el.innerHTML='<div class="sa-hint">এই পরীক্ষায় এখনো কেউ অংশ নেয়নি।</div>';return}
+  var sum=done.reduce(function(s,r){return s+(+r.score)},0);
+  el.innerHTML='<div class="sa-hint">অংশগ্রহণ '+nb(all.length)+' · জমা '+nb(done.length)+(done.length?' · গড় '+fn(sum/done.length)+' · সর্বোচ্চ '+fn(+done[0].score)+' · পাস '+nb(done.filter(function(r){return r.passed}).length):'')+'</div>'+
+  '<div class="sa-tw"><table class="sa-tbl"><thead><tr><th>ক্রম</th><th>নাম</th><th>মার্ক</th><th>সঠিক</th><th>ভুল</th><th>সময়</th></tr></thead><tbody>'+
+  done.map(function(r,i){return'<tr'+(r.uid===C.uid?' style="font-weight:700;background:rgba(31,106,165,.15)"':'')+'><td>'+nb(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fn(+r.score)+'</td><td>'+nb(+r.right)+'</td><td>'+nb(+r.wrong)+'</td><td>'+ft(+r.used)+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }).catch(function(e){el.innerHTML='<div class="sa-hint">লোড করা যায়নি ('+esc((e&&e.code)||'error')+')। ↻ রিফ্রেশ চাপুন।</div>'})}
+root.addEventListener('change',function(e){if(e.target.id==='saDDay'){DS.day=+e.target.value;dDash()}});
+setInterval(function(){if(!root.hidden&&V.view==='day'&&DS.shown!==dToday()){DS.day=null;render()}},5000);
+
 /* ---------- guide (অ্যাপ গাইড) integration ---------- */
 var GUIDES=window.GUIDE_FEATURES=window.GUIDE_FEATURES||[];
 window.addGuideFeature=function(f){if(f&&f.id&&!GUIDES.some(function(g){return g.id===f.id}))GUIDES.push(f)};
@@ -4879,6 +4976,9 @@ en:'<h3>🎯 Self Assessment (new)</h3><p>A timed MCQ test to check your prepara
 '<li><b>🛡 Life Token</b> — earned by passing. With a token you can reverse a wrong answer: max 2 reversals and 2 exams per token, valid 15 days. See the <b>Life Token</b> tab.</li>'+
 '<li><b>📄 Result sheet</b> — instant: mark distribution, time taken, correct/wrong, answered/unanswered, correct answers and explanations. Download or share the summary as PNG/PDF and the detailed answer sheet as PDF only, with a "Turing IT Job Solution" watermark.</li>'+
 '<li><b>📋 Reports</b> — kept on this device for up to 30 days; reopen them from the <b>Reports</b> tab.</li></ol>'};
+window.addGuideFeature({id:'newfeatures',
+bn:'<h3>🗓 দৈনিক পরীক্ষা (নতুন)</h3><ul><li>🎯 Self Assessment খুলে <b>🗓 দৈনিক পরীক্ষা</b> ট্যাবে যান। প্রতিদিন সহজ, মাঝারি ও কঠিন, এই তিনটি ২০ মার্কের পরীক্ষা নিজে থেকেই তৈরি হয়।</li><li>বাংলাদেশ সময় রাত ১২:০০ থেকে ১১:৫৯:৫৯ পর্যন্ত চালু। দিন শেষে আগের প্রশ্নপত্র আর থাকে না। রাত ১২টায় চলমান পরীক্ষা নিজে থেকে জমা হয়।</li><li>প্রতিটি পরীক্ষা দিনে একবার। শুরু করতে ইন্টারনেট ও লগইন লাগে। লাইফ টোকেন ব্যবহার বা অর্জন হয় না।</li><li>সময়, নেগেটিভ মার্ক ও পাস মার্ক: সহজ ১০ মিনিট, −০.২৫, ৫০% · মাঝারি ৮:২০, −০.৫, ৬০% · কঠিন ৫ মিনিট, −০.৭৫, ৭০%।</li><li><b>📊 সবার পারফরম্যান্স</b> ড্যাশবোর্ডে অংশগ্রহণকারীদের নাম, মার্ক, সঠিক/ভুল, সময় ও ক্রম দেখা যায় (৩০ দিন পর্যন্ত)।</li><li>আপনার ফলাফল এই ডিভাইসে ৭ দিন, ক্লাউডে ৩০ দিন থাকে। প্রশ্নপত্রের রিপোর্ট জমা থাকে না; লাগলে ফলাফলের পর্দা থেকেই ডাউনলোড করুন।</li></ul><h3>⚡ Skim through</h3><ul><li>অধ্যায় বেছে দ্রুত রিভিশন। লিখিত প্রশ্নে মূল পয়েন্ট ও পুরো উত্তর, MCQ-তে সঠিক উত্তর ও ব্যাখ্যা। <b>বুঝেছি</b> টিক দিলে অগ্রগতি গোনা হয়।</li></ul><h3>📥 ডাউনলোডস</h3><ul><li>তৈরি করা PDF ও ছবি রিপোর্ট এক জায়গায় থাকে। দেখা, সেভ, একটি বা সব মোছা যায়।</li></ul><h3>♻️ রিসাইকেল বিন</h3><ul><li>মোছা Reminisce লগ ও পড়ার সময় পরের দিন রাত ১১:৫৯ পর্যন্ত ফিরিয়ে আনা যায়, তারপর স্থায়ীভাবে মুছে যায়।</li></ul><h3>📦 ডাটা মাইগ্রেশন</h3><ul><li>অন্য ডিভাইসে থাকা ৭ দিনের বেশি পুরনো ডেটা এই ডিভাইসে আনা যায়। ওই ডিভাইসে অ্যাপ খোলা ও লগইন থাকতে হবে।</li></ul>',
+en:'<h3>🗓 Daily exam (new)</h3><ul><li>Open 🎯 Self Assessment, then the <b>🗓 দৈনিক পরীক্ষা</b> tab. Three 20-mark exams (easy, medium, hard) are generated every day.</li><li>Open 12:00 AM to 11:59:59 PM Bangladesh time. The old papers disappear when the day ends, and a running exam is submitted at midnight.</li><li>One attempt per level per day. Starting needs internet and login. Life Tokens are not used or earned.</li><li>Time, negative marking, pass mark: easy 10 min, −0.25, 50% · medium 8:20, −0.5, 60% · hard 5 min, −0.75, 70%.</li><li>The dashboard shows every participant’s name, marks, correct/wrong, time and rank for the last 30 days.</li><li>Your results stay 7 days on this device and 30 days in the cloud. Question reports are not saved; download from the result screen if needed.</li></ul><h3>⚡ Skim through</h3><ul><li>Fast chapter revision: key points and full answers for written questions, answer and explanation for MCQs. Tick <b>Got it</b> to track progress.</li></ul><h3>📥 Downloads</h3><ul><li>All generated PDF and image reports in one place; view, save or delete them.</li></ul><h3>♻️ Recycle Bin</h3><ul><li>Deleted Reminisce logs and reading times can be restored until 11:59 PM the next day.</li></ul><h3>📦 Data migration</h3><ul><li>Bring data older than 7 days from your other device; that device must have the app open and logged in.</li></ul>'});
 window.addGuideFeature(SA_GUIDE);
 function guideHTML(f){var en=false;try{en=(typeof LANG!=='undefined'&&LANG==='en')}catch(e){}return en?(f.en||f.bn):f.bn}
 if(typeof showHelp==='function'){var origHelp=showHelp;window.showHelp=function(on){origHelp(on);if(!on)return;var b=$('helpBody');if(!b)return;var d=document.createElement('div');d.id='guideExtra';d.innerHTML='<hr>'+GUIDES.map(guideHTML).join('<hr>');b.appendChild(d)}}
