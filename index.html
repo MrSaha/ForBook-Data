@@ -983,6 +983,7 @@ header{border-radius:0 28px 28px 0;border-right:1.5px solid var(--border)}
 .qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px}
 .qmeta .cm{font-size:12px;color:var(--mut)}
 .qmeta .lv,.qmeta .tm{margin-left:0}
+.mcq-meta .exm{cursor:default}
 .lv,.tm,.pill{background:var(--badge);border-radius:10px}
 .qt{font-size:calc(var(--fs,16px)*1.2);font-weight:700;line-height:1.55;text-align:justify;margin:8px 0 12px}
 .q .chips,.q .bar,.q .a{clear:both}
@@ -2601,6 +2602,7 @@ function doLogin(){const i=$('lgp');if(H(i.value)===CFG.adminHash){admin=true;i.
 function savePw(){const i=$('npw'),p=i.value;if(!p){$('pwm').textContent='নতুন পাসকোড লিখুন';return}CFG.adminHash=H(p);saveDB();i.value='';blurK();$('pwb').hidden=true;$('pwm').textContent='পাসকোড বদলানো হয়েছে ✓'}
 function tags(v){return v.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)}
 function examList(x){var e=x&&x.exam;if(!e)return [];if(!Array.isArray(e))e=String(e).split(',');return e.map(function(s){return String(s).trim()}).filter(Boolean)}
+function mcqExamChips(x){var e=x&&x.exam;if(!e)return '';if(!Array.isArray(e))e=[e];return e.map(function(t){t=String(t).trim();return t?'<span class="exm" title="'+esc(t)+'">'+esc(t)+'</span>':''}).join('')}
 function examChips(x){return examList(x).map(function(e){return '<button type="button" class="exm" data-act="tag" data-id="'+esc(e)+'" title="'+esc(e)+'">'+esc(e)+'</button>'}).join('')}
 function addQ(){const q=$('nq').value.trim();if(!q){alert('প্রশ্ন লিখুন');return}const ch=+$('nch').value;if($('nsrc')&&$('nsrc').value==='pyex'&&!examList({exam:$('nexam').value}).length){alert('পরীক্ষার নাম লিখুন (যেমন: BUET, Bank)');return}
  const nums=DB.filter(x=>x.ch===ch).map(x=>+String(x.id).split('-')[1]||0),id=ch+'-'+(Math.max(0,...nums)+1);
@@ -2866,7 +2868,7 @@ function renderMcq(){
     return '<div class="mcq-card" data-mid="'+esc(x.id)+'">'+
       '<button type="button" class="mcq-star'+(mcqStar[x.id]?' on':'')+'" data-act="mcqstar" data-id="'+esc(x.id)+'" aria-label="star">'+MCQ_STAR_SVG+'</button>'+
       '<div class="mcq-qn">QUESTION '+(idx+1)+'</div>'+
-      '<div class="mcq-meta">'+(LANG==='en'?'Chapter ':'অধ্যায় ')+x.ch+' · '+LV[x.d]+'</div>'+
+      '<div class="mcq-meta qmeta">'+(LANG==='en'?'Chapter ':'অধ্যায় ')+x.ch+' · '+LV[x.d]+mcqExamChips(x)+'</div>'+
       '<div class="mcq-q">'+esc(x.q)+'</div>'+
       '<div class="mcq-opts">'+opts+'</div>'+
       '<div class="'+expCls+'" id="exp-'+esc(x.id)+'"><b>'+(LANG==='en'?'Answer: ':'উত্তর: ')+ansLetter+'</b><br>'+(x.exp?esc(x.exp):'<i>'+(LANG==='en'?'No explanation added yet.':'ব্যাখ্যা এখনো যোগ করা হয়নি।')+'</i>')+'</div>'+
