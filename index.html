@@ -2412,7 +2412,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
 <div class="bar" style="margin-top:2px"><button id="usave">সেভ করুন</button><button class="o" id="unext">সেভ করে পরের প্রশ্ন ▶</button></div>
 <div class="meta" id="umsg"></div></div></details>
 <details id="amdet" style="margin-top:8px"><summary><b>📝 MCQ — নতুন MCQ যোগ / পুরাতন MCQ আপডেট</b></summary><div style="margin-top:8px">
-<select id="amType"><option value="py">Previous Year</option><option value="cm">Custom Made</option></select>
+<select id="amType"><option value="py">Previous Year</option><option value="cm">Custom Made</option><option value="website">Website</option></select>
 <select id="amSel"></select><select id="amCh"></select>
 <textarea id="amQ" placeholder="প্রশ্ন"></textarea>
 <input id="amA" placeholder="অপশন A"><input id="amB" placeholder="অপশন B"><input id="amC" placeholder="অপশন C"><input id="amD" placeholder="অপশন D">
@@ -2420,7 +2420,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
 <textarea id="amExp" placeholder="ব্যাখ্যা (ঐচ্ছিক)"></textarea>
 <button id="amSave">সেভ করুন</button><div class="meta" id="amMsg"></div></div></details>
 <details id="mxdet" style="margin-top:8px"><summary><b>📝 MCQ — ব্যাখ্যা যোগ / আপডেট করুন</b></summary><div style="margin-top:8px">
-<select id="mxsrc"><option value="py">Previous Year</option><option value="cm">Custom Made</option></select><select id="mxch"></select>
+<select id="mxsrc"><option value="py">Previous Year</option><option value="cm">Custom Made</option><option value="website">Website</option></select><select id="mxch"></select>
 <label style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:14px"><input type="checkbox" id="mxemp" style="width:auto;margin:0"> শুধু ব্যাখ্যা নেই এমন MCQ দেখান</label>
 <select id="mxq"></select><div class="meta" id="mxcount"></div>
 <div id="mxqt" style="margin:6px 0"></div>
@@ -2435,7 +2435,7 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
 <main>
 <button type="button" class="o" id="skimBtn">⚡ Skim through</button>
 <div class="modebar"><div class="modesw" id="modeSw" role="tablist" aria-label="Mode"><span class="thumb"></span><button type="button" id="swBook" class="on" role="tab" aria-selected="true">✍️ Written</button><button type="button" id="swMcq" role="tab" aria-selected="false">📝 MCQ</button></div></div>
-<div class="subtabs" id="subTabs"><button type="button" id="subPy" class="on">Previous Year</button><button type="button" id="subCm" class="o">Custom Made</button></div>
+<div class="subtabs" id="subTabs"><button type="button" id="subPy" class="on">Previous Year</button><button type="button" id="subCm" class="o">Custom Made</button><button type="button" id="subWebsite" class="o" hidden>Website</button></div>
 <div class="subtabs sec" id="secTabs" hidden><button type="button" id="secEx" class="o">Exam Wise</button><button type="button" id="secCh" class="on">Chapter Wise</button></div>
 <div class="book-toolbar" id="bookToolbar"><select id="ch"></select><select id="df"><option value="-1">সব লেভেল</option><option value="0">সহজ</option><option value="1">মাঝারি</option><option value="2">কঠিন</option></select><select id="st"><option value="all">সব স্ট্যাটাস</option><option value="unread">না পড়া</option><option value="read">পড়া হয়েছে</option><option value="rev">🔁 রিভিশন দিতে হবে</option><option value="slow">⏱ বেশি সময় (দুর্বল)</option><option value="star">স্টার দেওয়া (সব) ⭐</option><option value="s3">★★★ খুব গুরুত্বপূর্ণ</option><option value="s2">★★☆ মাঝারি গুরুত্বপূর্ণ</option><option value="s1">★☆☆ কম গুরুত্বপূর্ণ</option><option value="rt_deep">🧠 Deep Concept</option><option value="rt_mem">🔁 High Memory</option><option value="rt_conf">🔀 Confusing Terms</option><option value="rt_solve">✍️ Solve Needed</option></select></div>
 <div id="helpPanel" class="help-panel" hidden>
@@ -3598,9 +3598,9 @@ $('resetStudyTime')&&($('resetStudyTime').onclick=()=>{if(!confirm(LANG==='en'?'
 $('resetRemLogs')&&($('resetRemLogs').onclick=()=>{if(!confirm(LANG==='en'?'Clear today’s Reminisce logs?':'আজকের Reminisce লগ মুছে ফেলবেন?'))return;REM={date:localDayKey(),entries:[]};saveRem();renderRem();});
 /* ===== Extension: Written/MCQ parts, per-part filters, Day-to-day, in-app confirm, MCQ admin ===== */
 var WPART=(function(){try{return localStorage.getItem('itqa_wpart')==='cm'?'cm':'py'}catch(e){return 'py'}})();
-var MPART=(function(){try{return localStorage.getItem('itqa_mpart')==='py'?'py':'cm'}catch(e){return 'cm'}})();
+var MPART=(function(){try{var p=localStorage.getItem('itqa_mpart');return p==='py'||p==='website'?p:'cm'}catch(e){return 'cm'}})();
 function partW(x){return x&&x.src==='cm'?'cm':'py'}
-function partM(x){return x&&(x.src==='py'||x.prev===true)?'py':'cm'}
+function partM(x){return x&&x.src==='website'?'website':(x&&(x.src==='py'||x.prev===true)?'py':'cm')}
 var WSEC=(function(){try{return localStorage.getItem('itqa_wsec')==='ex'?'ex':'ch'}catch(e){return 'ch'}})();
 function secW(x){return x&&x.sec==='ex'?'ex':'ch'}
 function keyW(x){return partW(x)==='cm'?'cm':(secW(x)==='ex'?'pyex':'py')}
@@ -3619,9 +3619,10 @@ function loadPF(k){var v=pfAll()[pfKey(k)];PFK[k].forEach(function(i,n){var e=$(
 function curKind(){return mcqMode?'m':'w'}
 function nexamVis(){var e=$('nexam'),s=$('nsrc');if(e&&s)e.style.display=s.value==='pyex'?'':'none'}
 function syncSub(){var k=curKind(),cur=k==='w'?WPART:MPART,pf=k==='w'?partW:partM,src=k==='w'?DB:MCQ_DB;
- var a=$('subPy'),b=$('subCm');if(!a||!b)return;var n={py:0,cm:0},ne=0,nc=0;src.forEach(function(x){n[pf(x)]++;if(k==='w'&&pf(x)==='py'){if(secW(x)==='ex')ne++;else nc++}});
+ var a=$('subPy'),b=$('subCm'),w=$('subWebsite');if(!a||!b)return;var n={py:0,cm:0,website:0},ne=0,nc=0;src.forEach(function(x){n[pf(x)]++;if(k==='w'&&pf(x)==='py'){if(secW(x)==='ex')ne++;else nc++}});
  a.textContent='Previous Year · '+n.py;b.textContent='Custom Made · '+n.cm;
  a.className=cur==='py'?'on':'o';b.className=cur==='cm'?'on':'o';
+ if(w){w.hidden=k!=='m';w.textContent='Website · '+n.website;w.className=cur==='website'?'on':'o'}
  var st=$('secTabs');if(st){st.hidden=!(k==='w'&&WPART==='py');var e1=$('secEx'),e2=$('secCh');if(e1){e1.textContent='Exam Wise · '+ne;e1.className=WSEC==='ex'?'on':'o'}if(e2){e2.textContent='Chapter Wise · '+nc;e2.className=WSEC==='ch'?'on':'o'}}
  if($('nsrc'))$('nsrc').value=curKeyW();nexamVis();if($('usrc')&&$('usrc').value!==curKeyW()&&!$('udet').open)$('usrc').value=curKeyW()}
 function setPart(p){var k=curKind();savePF(k);if(k==='w')WPART=p;else MPART=p;try{localStorage.setItem(k==='w'?'itqa_wpart':'itqa_mpart',p)}catch(e){}
@@ -3694,7 +3695,7 @@ function amSave(){var q=$('amQ').value.trim(),o=['amA','amB','amC','amD'].map(fu
  var item={id:cur?cur.id:'mx'+Date.now().toString(36),ch:ch,chapter:nm,d:+$('amLv').value,q:q,opts:o,ans:+$('amAns').value,exp:$('amExp').value.trim(),src:cur?partM(cur):$('amType').value};
  putMcq(item);MCQL[item.id]=item;saveMcqLocal();fillMcqCh();amList();
  if(cur){$('amSel').value=item.id;amLoad()}else{$('amSel').value='';amLoad()}
- $('amMsg').textContent=cur?'আপডেট হয়েছে ✓':'যোগ হয়েছে ✓ ('+(item.src==='py'?'Previous Year':'Custom Made')+')';syncSub();if(mcqMode)renderMcq()}
+ $('amMsg').textContent=cur?'আপডেট হয়েছে ✓':'যোগ হয়েছে ✓ ('+({py:'Previous Year',cm:'Custom Made',website:'Website'}[item.src]||item.src)+')';syncSub();if(mcqMode)renderMcq()}
 
 
 /* ===== Share answer as image / PDF ===== */
@@ -4003,7 +4004,7 @@ $('mxdet')&&($('mxdet').ontoggle=function(){if($('mxdet').open){mxChFill();if(ty
 ['mcqCh','mcqDiff','mcqSt'].forEach(function(i){var e=$(i);if(e)e.addEventListener('change',function(){savePF('m')})});
 $('mcqSt')&&($('mcqSt').onchange=function(){mcqLimit=20;renderMcq()});
 $('secEx')&&($('secEx').onclick=function(){setSec('ex')});$('secCh')&&($('secCh').onclick=function(){setSec('ch')});$('nsrc')&&($('nsrc').onchange=nexamVis);
-$('subPy')&&($('subPy').onclick=function(){setPart('py')});$('subCm')&&($('subCm').onclick=function(){setPart('cm')});
+$('subPy')&&($('subPy').onclick=function(){setPart('py')});$('subCm')&&($('subCm').onclick=function(){setPart('cm')});$('subWebsite')&&($('subWebsite').onclick=function(){setPart('website')});
 $('usrc')&&($('usrc').onchange=function(){uList()});
 $('amType')&&($('amType').onchange=amList);$('amSel')&&($('amSel').onchange=amLoad);$('amSave')&&($('amSave').onclick=amSave);
 $('amdet')&&($('amdet').ontoggle=function(){if($('amdet').open){amChFill();amList()}});
