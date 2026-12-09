@@ -1327,7 +1327,26 @@ window.ITQA_ADMINS=['ssaha917@gmail.com'];   /* অ্যাডমিন প্�
 #sideStudyTools .meta{margin:0}
 header{overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:700px){header{width:min(88vw,360px);max-width:88vw}}
-</style></head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
+</style>
+<style id="glossySidebarStyle">
+header{width:min(92vw,420px);max-width:92vw;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(155deg,rgba(19,69,112,.97) 0%,rgba(20,33,67,.97) 36%,rgba(13,17,29,.985) 74%,rgba(5,8,15,.99) 100%);border-right:1px solid rgba(180,220,255,.32);box-shadow:18px 0 55px rgba(0,0,0,.55),inset -1px 0 rgba(255,255,255,.13);}
+header:before{content:"";position:absolute;inset:0 0 auto;height:230px;pointer-events:none;background:linear-gradient(125deg,rgba(0,229,255,.22),transparent 58%);}
+header>*{position:relative;z-index:1}
+#glossyNav{margin:12px 0 16px;padding:12px;border:1px solid rgba(210,235,255,.25);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045));box-shadow:inset 0 1px rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.24);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.gn-brand{display:flex;align-items:center;gap:10px;padding:2px 3px 12px;border-bottom:1px solid rgba(220,240,255,.23)}
+.gn-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#20d6e9,#4776f5 58%,#8b5cf6);color:#fff;font-size:22px;font-weight:900;box-shadow:0 5px 18px rgba(28,151,255,.35)}
+.gn-brandtext{display:flex;flex-direction:column;flex:1;color:#fff;letter-spacing:.7px}.gn-brandtext b{font-size:13px}.gn-brandtext small,.gn-profile small{font-size:11px;color:rgba(231,242,255,.72);letter-spacing:0}
+#gnCompact{width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-size:19px}
+.gn-profile{display:flex;align-items:center;gap:11px;padding:12px 5px;border-bottom:1px solid rgba(220,240,255,.2);color:#fff}.gn-profile>span:nth-child(2){display:flex;flex-direction:column;flex:1}.gn-profile b{font-size:14px}.gn-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#0dd6c8,#3979ed);color:#fff;font-size:20px}.gn-online{width:8px;height:8px;border-radius:50%;background:#43e6a3;box-shadow:0 0 10px #43e6a3}
+.gn-caption{padding:12px 7px 5px;color:rgba(222,239,255,.65);font-size:11px;letter-spacing:1.5px;font-weight:800}
+.gn-item{width:100%;display:flex;align-items:center;gap:13px;margin:3px 0;padding:10px 11px;border:1px solid transparent;border-radius:13px;background:transparent;color:#f3f7ff;text-align:left;font:inherit;font-size:14px;cursor:pointer;transition:background .2s,border .2s,transform .2s;box-shadow:none}
+.gn-item:hover,.gn-item:focus-visible,.gn-item.active{background:linear-gradient(100deg,rgba(24,207,223,.22),rgba(91,105,255,.2));border-color:rgba(151,220,255,.27);box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 15px rgba(0,0,0,.15);outline:none}.gn-item:active{transform:scale(.985)}
+.gn-ico{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(226,243,255,.13);color:#d9f5ff;font-size:22px;line-height:1}.gn-label{flex:1}.gn-arrow{font-size:22px;color:rgba(232,245,255,.5)}.gn-separator{height:1px;margin:9px 3px;background:linear-gradient(90deg,transparent,rgba(222,240,255,.36),transparent)}
+#glossyNav.compact .gn-brandtext,#glossyNav.compact .gn-profile>span:nth-child(2),#glossyNav.compact .gn-profile .gn-online,#glossyNav.compact .gn-caption,#glossyNav.compact .gn-label,#glossyNav.compact .gn-arrow{display:none}#glossyNav.compact{padding:10px 7px}#glossyNav.compact .gn-brand{justify-content:center}#glossyNav.compact .gn-profile{justify-content:center;padding:10px 0}#glossyNav.compact .gn-item{justify-content:center;padding:9px 5px}#glossyNav.compact .gn-ico{width:36px;height:36px;font-size:24px}
+@media(min-width:701px){header{width:min(390px,90vw)}}
+@media(max-width:420px){header{width:94vw;max-width:94vw;padding-left:13px;padding-right:13px}#glossyNav{padding:10px}}
+</style>
+</head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
 <script id="retention">/* ======================================================================
    ডেটা রিটেনশন (লোকাল + ক্লাউড একই নিয়মে)
    - স্টার / রিভিশন / দুর্বল / রিড / নেক্সট রিড / MCQ স্টার ও ফলাফল: প্রতিটি আইটেম শেষ পরিবর্তনের ৩০ দিন পর লোকাল থেকে মুছে যায়
@@ -2377,6 +2396,22 @@ header{overflow-y:auto;-webkit-overflow-scrolling:touch}
 })();
 </script>
 <header><div class="top"><h1><img class="applogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFDElEQVR4nO2dW2gcVRjH/1G8gJjERN9URCloIrlWipqL18QU1Icq+GSCkkBSKAjNDWFXqA99EN8EQ0SxT2oM9EVEQaG5kMuDWvtkaytN1myyNbHBrBvQ3U/OchKnJ7PJnN3Z3W+Z7wcfLIHvXL7f7OycIXMGEARBEARBEARBEARBEARBEASTOwC8BuDpLHJrAbwO4F7LvJsBvKxDfbbhPt1nDex5Rs9VzZkltwD4EQDpCFnkPgfgH523CeBBi9wvHH1+ZpH3kO6LdN/PWuS+4+jzBz13djzmGKSKKxa5nxi5Jz3mqaMz6chLWhyxJ40+1Ri88puRexgMecoYZCzLo5z0EeiFe4w80n+zPcpJj8ErMSNXzZ0dIoQZIoQZIoQZIoQZR41BXgNwl8c4a+Se9ph3yEXIIY+5p428sxbjvWbkqrkXnUcAvKvXHnGXwgQt4roWpwA8XEgR6pTwMYB/GRSBmIaqzUcA7s63jEf1gq/YE6YSicu6ZnnhAZcfMwkcGH/o2zS+ciuAC2ZnlZWVNDo6SjMzMxSJRGhjY4Oi0Sitr6+nP9tGNBrNKi8Wi6WjkH2qOe7kqrlPT0/TyMgIVVRUuEk57/f9rhNmJ+3t7ekiCDeytrZGbW1tblKO+yXjJgArzsYbGxspHo8bQxF22Nraovr6elPI77qWOfOks+GysjJaXFzc7VxwZ35+3u1b8rgfQt52Ntrc3JxhCIKJOpMYQkb9EPKBs9GBgYE9HQvu9Pf3m0JULXPmc2ejoVCI9iORSNDY2Bh1d3dTb28vTUxMUDKZpCASCoVMIaqWOfOts9FwOJxxACsrK1RTU7Pn3NnR0ZEWFTTC4bBZi2/8EHLeq5DOzs6MC6TBwUEKGuG9Qn7yQ8glL0KWl5f3XbFWVVVRKpWigAu56IeQJS9CZmdnD7yNsLm5SQEXsuSHkGUvQtTtA7VGySSjurpaviFI17IwQhRdXV0ZhQwPD1PQCBdbiLrKqq2t3SND/djLVRYKL0Sxvb1N4+Pj1NPTQ319fTQ5ORm4UxUrIcL/iBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiBBmiJCACFmyeWBH2PeBHV/+2fpXZ6PySFtOj7SpWubMDRsGNDU1WQwp2DQ0NJhCfvZDyPfORtUjBwsLC8WeK3vm5uZMGSq+80PIhNmwMq8ejhfcUbWpq6tzE6JqmTNjLg1Ta2srra6uZhhScIlGo9TS0uImQ8WHfggxt8LbjfLy8vSDOFNTU7ubzwQxIpFIugZDQ0PpmmSql+Xm0hl5YZ8OJGAVz/u1NdN1BpOhEo8/dS194RSDCVGJh9edVj1RrrcXKvakqEQjAuBO+EwzgL8ZTI5KLBIAjiBPHHW84kECB4aqVRfyjHr5ySyDyRLzmNF7GxcM9UabLwFsMZg8MYm/dE1eQhFRl3L3600enYO7rt+c4yXOGblnPOYdcynKMY+5Z4y8cxbjNZcBx3UNfLus9QPZjJ8ZIoQZIoQZR4xBXrXINc/nQx7z1GIr5chLWSzAho0+P7UY71UjN2/rjFy4Xe+YtjPI9yyv2FKOhZTN5eLXjj6/snxvYsIh8kWL3Pcdff4C4DYwpVpfcbwCoCyLDZvfyuLaXR0IbwJ4Q3+2XVOpPp+wzFM7VL+q56rmLAiCIAiCIAiCIAiCIAgIGv8BvLPU4f4mI74AAAAASUVORK5CYII=" alt="Turing IT Job Solution logo" width="34" height="34"><span id="appName">Turing IT Job Solution</span></h1><span id="role" class="pill"></span><button id="adminBtn" class="o"></button><button id="closeMenu" class="o" aria-label="মেনু বন্ধ করুন">✕</button></div>
+<nav id="glossyNav" aria-label="স্টাডি মেনু">
+  <div class="gn-brand"><span class="gn-mark">T</span><span class="gn-brandtext"><b>STUDY SPACE</b><small>আপনার প্রস্তুতি, এক জায়গায়</small></span><button type="button" id="gnCompact" title="সাইডবার ছোট / বড় করুন" aria-label="সাইডবার ছোট / বড় করুন">⇔</button></div>
+  <div class="gn-profile"><span class="gn-avatar">✦</span><span><b>My Study</b><small>Learning dashboard</small></span><span class="gn-online"></span></div>
+  <div class="gn-caption">MENU</div>
+  <button class="gn-item" type="button" data-go="search"><span class="gn-ico">⌕</span><span class="gn-label">সার্চ ও ট্যাগ</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="filters"><span class="gn-ico">☷</span><span class="gn-label">ফিল্টার ও অধ্যায়</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="mcq"><span class="gn-ico">▤</span><span class="gn-label">MCQ প্র্যাকটিস</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="progress"><span class="gn-ico">◔</span><span class="gn-label">প্রগ্রেস ট্র্যাকিং</span><span class="gn-arrow">›</span></button>
+  <div class="gn-separator"></div>
+  <button class="gn-item" type="button" data-go="wrong"><span class="gn-ico">◎</span><span class="gn-label">Wrong Tracking / Next Read</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="reminisce"><span class="gn-ico">◷</span><span class="gn-label">Reminisce</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="daily"><span class="gn-ico">▦</span><span class="gn-label">Day to day progress</span><span class="gn-arrow">›</span></button>
+  <div class="gn-separator"></div>
+  <button class="gn-item" type="button" data-go="settings"><span class="gn-ico">⚙</span><span class="gn-label">থিম, ভাষা ও ফন্ট</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="admin"><span class="gn-ico">▣</span><span class="gn-label">অ্যাডমিন প্যানেল</span><span class="gn-arrow">›</span></button>
+</nav>
 <div id="acctRow" class="acctrow" hidden><span class="acctmail" id="acctMail"></span><span class="pill" id="acctStat"></span><button type="button" class="o" id="acctSync">⟳ সিঙ্ক</button><button type="button" class="o dg" id="acctOut">লগআউট</button></div>
 <div class="ctlrow">
 <label class="ctl" title="থিম / Theme"><span class="ic">🎨</span><select id="themeSel" aria-label="Theme">
@@ -6234,6 +6269,26 @@ document.getElementById('skimBtn').onclick=open;
     run: function () { return enq(syncRun); },
     wipeLocal: async function () { var n = 0; try { n = await FS.count(); } catch (e) {} await clr0.call(FS); jset(SK, {}); localStorage.removeItem(PK); return n; }
   };
+})();
+</script>
+
+<script id="glossySidebarActions">
+(function(){
+  var nav=document.getElementById('glossyNav'); if(!nav)return;
+  var map={search:'#s',filters:'#sideStudyTools',mcq:'#mcqBtn',progress:'#progressWrap',wrong:'#nrBar',reminisce:'#reminisce',daily:'#dtd',settings:'#themeSel',admin:'#admin'};
+  nav.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-go]'); if(!b)return;
+    var key=b.getAttribute('data-go'),sel=map[key],target=sel&&document.querySelector(sel);
+    if(!target && key==='wrong')target=document.getElementById('sideStudyTools');
+    if(!target)return;
+    nav.querySelectorAll('.gn-item').forEach(function(x){x.classList.toggle('active',x===b)});
+    if(key==='admin'){var det=document.getElementById('admin');if(det)det.hidden=false;}
+    if(key==='mcq'){var m=document.getElementById('mcqBtn');if(m)m.click();}
+    if(key==='settings')target=target.closest('.ctlrow')||target;
+    if(key==='wrong' && target.id==='sideStudyTools'){var nr=document.getElementById('nrBar');if(nr)target=nr;}
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  var compact=document.getElementById('gnCompact'); if(compact)compact.addEventListener('click',function(){nav.classList.toggle('compact');compact.textContent=nav.classList.contains('compact')?'⇔':'⇤';});
 })();
 </script>
 </body></html>
