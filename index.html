@@ -6339,39 +6339,56 @@ main{padding-left:calc(18px + var(--rail-w) + 18px)!important}
 @media(max-width:700px){:root{--rail-w:52px}#appRail{left:6px;top:8px;bottom:8px;width:52px;padding:8px 4px}#appRail button{width:40px;height:40px}header{left:64px!important;width:min(320px,calc(100vw - 74px))!important;max-width:calc(100vw - 74px)!important;top:8px!important;bottom:8px!important;padding:11px 9px calc(12px + env(safe-area-inset-bottom,0px))!important}main{padding-left:calc(64px + 10px)!important;padding-right:10px!important}.q{padding:13px!important}}
 @media(max-width:380px){:root{--rail-w:48px}#appRail{width:48px}#appRail button{width:38px;height:38px}header{left:60px!important;width:calc(100vw - 68px)!important;max-width:calc(100vw - 68px)!important}main{padding-left:66px!important}}
 </style>
+
+<style id="sidebarSharpToggleFix">
+/* Sharp content: never blur the study page when the drawer opens. */
+#scrim, body.menu #scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;background:rgba(0,0,0,.30)!important}
+header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+#glossyNav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+/* Keep the rail crisp and make its top control a real show/hide toggle. */
+#appRail{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;z-index:60!important}
+#appRail .rail-brand{cursor:pointer;position:relative}
+body.menu #appRail .rail-brand{background:#34383e!important;border:1px solid rgba(255,255,255,.22)!important}
+#appRail button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+@media(max-width:700px){#scrim,body.menu #scrim{background:rgba(0,0,0,.24)!important}}
+</style>
 <script id="workspaceSidebarActionsV2">
 (function(){
+ 'use strict';
  var nav=document.getElementById('glossyNav'),rail=document.getElementById('appRail');if(!nav||!rail)return;
- var body=document.body;
- function closeDrawer(){body.classList.remove('menu')}
- function openDrawer(){body.classList.add('menu')}
+ var body=document.body,brand=rail.querySelector('.rail-brand');
+ function setDrawer(open){body.classList.toggle('menu',!!open);if(brand){brand.textContent=open?'×':'T';brand.setAttribute('aria-label',open?'সাইডবার লুকান':'সাইডবার দেখান');brand.title=open?'সাইডবার লুকান':'সাইডবার দেখান';}}
+ function closeDrawer(){setDrawer(false)} function openDrawer(){setDrawer(true)}
  function click(id){var e=document.getElementById(id);if(e)e.click();return e}
+ function scrollToTarget(target){if(target){target.scrollIntoView({behavior:'smooth',block:'start'});return true}return false}
  function go(key,btn){
   if(btn){nav.querySelectorAll('.gn-item,.gn-child').forEach(function(x){x.classList.toggle('active',x===btn)});rail.querySelectorAll('[data-go]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-go')===key)})}
-  var target=null;
+  var target=null,keepOpen=false;
   if(key==='home'){closeDrawer();window.scrollTo({top:0,behavior:'smooth'});return}
-  if(key==='search'){target=document.getElementById('s');if(target){target.focus();target.scrollIntoView({behavior:'smooth',block:'center'})}}
-  else if(key==='written'||key==='written-py'||key==='written-cm'){click('swBook');if(key==='written-py')window.setPart&&setPart('py');if(key==='written-cm')window.setPart&&setPart('cm');target=document.getElementById('list')}
-  else if(key==='mcq'||key==='mcq-py'||key==='mcq-cm'||key==='mcq-website'){click('swMcq');if(key==='mcq-py')setTimeout(function(){setPart('py')},0);if(key==='mcq-cm')setTimeout(function(){setPart('cm')},0);if(key==='mcq-website')setTimeout(function(){setPart('website')},0);target=document.getElementById('mcqPanel')}
-  else if(key==='filters'){target=document.getElementById('sideStudyTools')}
-  else if(key==='progress'){target=document.getElementById(mcqMode?'mcqProgress':'progressWrap')||document.getElementById('sideStudyTools')}
-  else if(key==='wrong'){target=document.getElementById('nrBar')||document.getElementById('sideStudyTools');if(!mcqMode)click('swMcq')}
-  else if(key==='reminisce'){target=document.getElementById('reminisce')||document.getElementById('remPanel')}
+  if(key==='search'){closeDrawer();target=document.getElementById('s');if(target){target.focus({preventScroll:true});scrollToTarget(target)}return}
+  if(key==='written'||key==='written-py'||key==='written-cm'){click('swBook');if(key==='written-py'&&typeof window.setPart==='function')window.setPart('py');if(key==='written-cm'&&typeof window.setPart==='function')window.setPart('cm');target=document.getElementById('list')}
+  else if(key==='mcq'||key==='mcq-py'||key==='mcq-cm'||key==='mcq-website'){click('swMcq');if(key!=='mcq')setTimeout(function(){if(typeof window.setPart==='function')window.setPart(key==='mcq-py'?'py':key==='mcq-cm'?'cm':'website')},80);target=document.getElementById('mcqPanel')||document.getElementById('mcqList')}
+  else if(key==='filters'){target=document.getElementById('sideStudyTools');keepOpen=true}
+  else if(key==='progress'){target=document.getElementById('progressWrap');if(document.getElementById('mcqProgress')&&!document.getElementById('mcqProgress').hidden)target=document.getElementById('mcqProgress')}
+  else if(key==='wrong'){if(!document.getElementById('nrBar'))return;if(!document.getElementById('mcqPanel')||document.getElementById('mcqPanel').hidden)click('swMcq');target=document.getElementById('nrBar')}
+  else if(key==='reminisce'){target=document.getElementById('reminisce')}
   else if(key==='daily'){target=document.getElementById('dtd')}
-  else if(key==='settings'){target=document.getElementById('themeSel');if(target)target=target.closest('.ctlrow')||target}
-  else if(key==='admin'){var d=document.getElementById('admin');if(d){d.hidden=false;d.open=true;target=d}}
+  else if(key==='settings'){target=document.getElementById('themeSel');keepOpen=true}
+  else if(key==='admin'){target=document.getElementById('admin');if(target){target.hidden=false;target.open=true}keepOpen=true}
   else if(key==='help'){click('helpBtn');target=document.getElementById('helpPanel')}
-  else if(key==='account'){target=document.getElementById('acctRow');if(target)target.hidden=false}
-  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
-  closeDrawer();
+  else if(key==='account'){target=document.getElementById('acctRow');if(target)target.hidden=false;keepOpen=true}
+  if(target)scrollToTarget(target);
+  if(!keepOpen)closeDrawer();
  }
+ // The rail's brand button toggles the drawer; it remains above the drawer so it can always hide it.
+ rail.addEventListener('click',function(e){var b=e.target.closest('[data-open-menu]');if(b){setDrawer(!body.classList.contains('menu'));return}b=e.target.closest('[data-go]');if(b){go(b.getAttribute('data-go'),null)}});
  nav.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.getAttribute('data-go'),b)}});
- rail.addEventListener('click',function(e){var b=e.target.closest('[data-open-menu]');if(b){openDrawer();return}b=e.target.closest('[data-go]');if(b){openDrawer();setTimeout(function(){go(b.getAttribute('data-go'),null)},30)}});
  var compact=document.getElementById('gnCompact');if(compact)compact.addEventListener('click',function(){nav.classList.toggle('compact');compact.textContent=nav.classList.contains('compact')?'⇥':'⇤'});
- var oldTab=document.getElementById('tab');if(oldTab)oldTab.onclick=openDrawer;
+ var oldTab=document.getElementById('tab');if(oldTab)oldTab.onclick=function(){setDrawer(!body.classList.contains('menu'))};
  var scrim=document.getElementById('scrim');if(scrim)scrim.addEventListener('click',closeDrawer);
  var close=document.getElementById('closeMenu');if(close)close.addEventListener('click',closeDrawer);
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer()});
+ setDrawer(false);
 })();
 </script>
 
