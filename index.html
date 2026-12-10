@@ -6578,6 +6578,35 @@ body.rail-on header,body.rail-on header#studyDrawer{
   return !!(p && !p.hidden);
  }
 
+ /* Next Read (wrong): শুধু MCQ মোডে সক্রিয়; অন্য সময় ফ্রিজ + ক্লিকে টোস্ট */
+ var wrongToast=null,wrongToastT=null;
+ function toastMsg(m){
+  try{
+   if(!wrongToast){wrongToast=document.createElement('div');wrongToast.setAttribute('role','status');
+    wrongToast.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,20,25,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:2147483000;max-width:88vw;text-align:center;pointer-events:none;transition:opacity .25s';
+    document.body.appendChild(wrongToast)}
+   wrongToast.textContent=m;wrongToast.style.opacity='1';clearTimeout(wrongToastT);
+   wrongToastT=setTimeout(function(){wrongToast.style.opacity='0'},2400);
+  }catch(e){}
+ }
+ function syncWrongState(){
+  var on=isMcqMode();
+  document.querySelectorAll('[data-go="wrong"]').forEach(function(b){
+   b.classList.toggle('is-frozen',!on);
+   b.setAttribute('aria-disabled',on?'false':'true');
+  });
+ }
+ (function(){
+  var st=document.createElement('style');
+  st.textContent='[data-go="wrong"].is-frozen{opacity:.4;filter:grayscale(.8);cursor:not-allowed}';
+  document.head.appendChild(st);
+  var p=document.getElementById('mcqPanel');
+  if(p&&window.MutationObserver)new MutationObserver(syncWrongState).observe(p,{attributes:true,attributeFilter:['hidden','class','style']});
+  document.addEventListener('click',function(){setTimeout(syncWrongState,60)},true);
+  syncWrongState();
+  window.addEventListener('load',syncWrongState);
+ })();
+
  /* Show only Written OR MCQ filter/progress buckets */
  function syncModeBuckets(){
   var mcq=isMcqMode();
@@ -6683,7 +6712,11 @@ body.rail-on header,body.rail-on header#studyDrawer{
    return;
   }
   if(key==='wrong'){
-   if(!isMcqMode())click('swMcq');
+   if(!isMcqMode()){
+    syncWrongState();
+    toastMsg(LANG==='en'?'Next Read works only in MCQ mode. Switch to MCQ on the homepage.':'Next Read শুধু MCQ মোডে কাজ করে। হোমপেজে MCQ চালু করুন।');
+    return;
+   }
    setRail(true);openDrawer();showPanel('wrong');
    setTimeout(function(){scrollToTarget(document.getElementById('nrBar')||document.getElementById('sideWrong'))},80);
    return;
