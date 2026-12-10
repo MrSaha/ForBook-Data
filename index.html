@@ -2554,7 +2554,7 @@ header>*{position:relative;z-index:1}
 <div class="bar" style="margin-top:2px"><button id="mxsave">সেভ করুন</button><button class="o" id="mxnext">সেভ করে পরের MCQ ▶</button></div>
 <div class="meta" id="mxmsg"></div></div></details>
 <div class="bar"><button class="o" id="exp">JSON এক্সপোর্ট</button><button class="o" id="imp">JSON ইমপোর্ট</button><button class="o" id="pw">পাসকোড বদলান</button><button class="o dg" id="rst">লোকাল পরিবর্তন মুছুন</button></div>
-<div id="pwb" class="row" hidden><input id="npw" type="password" autocomplete="off" placeholder="নতুন পাসকোড" style="margin:0"><button id="pws" style="flex:none">সেভ</button></div><div class="meta" id="pwm"></div>
+<div id="pwb" class="row" hidden style="flex-wrap:wrap"><input id="opw" type="password" autocomplete="current-password" placeholder="বর্তমান পাসকোড" style="margin:0;flex:1 1 100%"><input id="npw" type="password" autocomplete="new-password" placeholder="নতুন পাসকোড (কমপক্ষে ১০ অক্ষর, অক্ষর + সংখ্যা)" style="margin:0;flex:1 1 60%"><button id="pws" style="flex:none">সেভ</button></div><div class="meta" id="pwm"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <div class="meta">পরিবর্তনগুলো এই ব্রাউজারে সেভ হয়। সবার জন্য প্রকাশ করতে “JSON এক্সপোর্ট” করে questions-py.json, questions-cm.json ও mcqs.json ফাইল তিনটি রিপ্লেস করুন।</div></div></div><div class="sp" id="sp-wrong" data-sp="wrong" hidden>
   <div class="sp-title">◎ Wrong / Next Read</div>
@@ -2688,6 +2688,70 @@ header>*{position:relative;z-index:1}
 const $=id=>document.getElementById(id),LV=()=>{const t=(typeof I18N!=='undefined'&&I18N[LANG])||{easy:'সহজ',mid:'মাঝারি',hard:'কঠিন',roleA:'অ্যাডমিন',roleU:'ইউজার',adminLogout:'লগআউট',adminLogin:'অ্যাডমিন লগইন',found:n=>n+'টি',readN:n=>n+'টি পড়া',starN:n=>n+'টি স্টার',revN:n=>n+'টি রিভিশন',localOn:'',showA:'উত্তর দেখান / লুকান',markRead:'পড়া হয়েছে মার্ক করুন',markedRead:'✓ পড়া হয়েছে',markRev:'🔁 রিভিশন মার্ক',markedRev:'🔁 রিভিশন দিতে হবে',starEmpty:'☆☆☆ স্টার',allCh:'সব অধ্যায়',allLv:'সব লেভেল',allSt:'সব স্ট্যাটাস',unread:'না পড়া',read:'পড়া হয়েছে',rev:'🔁 রিভিশন দিতে হবে',starAll:'স্টার',s3:'★★★',s2:'★★☆',s1:'★☆☆',search:'সার্চ',reset:'↺ রিসেট',more:'আরও',passPh:'পাসকোড',loginBtn:'লগইন',wrongPass:'ভুল',closeMenu:'বন্ধ',sugTitle:'দুর্বল টপিক',slow:'⏱ বেশি সময় (দুর্বল)',sugEmpty:'',sugHint:''};return[t.easy,t.mid,t.hard]};
 let DB=[],CFG={adminHash:''},admin=false,S={read:{},star:{},time:{},rev:{},dis:{},rtag:{}},edit=null,limit=100,local=false,openTimers={},openAnswers=new Set();
 function H(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)}
+
+/* ===== অ্যাডমিন পাসকোড সুরক্ষা =====
+   - PBKDF2-SHA256 (৬ লক্ষ ইটারেশন) + প্রতি পাসকোডে আলাদা র‍্যান্ডম salt; পুরনো সংখ্যার হ্যাশ (djb2) লগইনের সময় নিজে আপগ্রেড হয়
+   - ভুল চেষ্টায় ক্রমবর্ধমান লকআউট (৩ বারের পর ৩০সে → ৬০সে → … সর্বোচ্চ ১৫ মিনিট), ব্রাউজারে সংরক্ষিত
+   - ডিফল্ট পাসকোড (admin123) দিয়ে ঢুকলে আগে নতুন শক্তিশালী পাসকোড সেট করতে হয়
+   - পাসকোড বদলাতে বর্তমান পাসকোড লাগে; নিষ্ক্রিয় ১৫ মিনিট পর অ্যাডমিন সেশন নিজে বন্ধ */
+const PW_ITER=600000,PW_MIN=10,ADM_IDLE_MS=15*60*1000,ADM_LOCK_KEY='itqa_adm_lock';
+const HAS_SUBTLE=!!(typeof crypto!=='undefined'&&crypto.subtle&&crypto.getRandomValues);
+function b64e(u){let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function b64d(s){const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+function ctEq(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];return d===0}
+async function pbk(pw,salt,it,len){
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:it},k,len*8));
+}
+async function mkHash(pw){
+ if(!HAS_SUBTLE)return H(pw);                         /* HTTPS ছাড়া WebCrypto নেই — বাধ্য হয়ে পুরনো হ্যাশ */
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ return 'pbkdf2$sha256$'+PW_ITER+'$'+b64e(salt)+'$'+b64e(await pbk(pw,salt,PW_ITER,32));
+}
+/* {ok, legacy, nosubtle} */
+async function verifyAdmin(pw){
+ const h=String(CFG.adminHash||'');
+ if(h.indexOf('pbkdf2$')===0){
+  if(!HAS_SUBTLE)return{ok:false,nosubtle:true};
+  const p=h.split('$');if(p.length!==5)return{ok:false};
+  let it=+p[2],want,salt;try{want=b64d(p[4]);salt=b64d(p[3])}catch(e){return{ok:false}}
+  if(!(it>0&&it<=5e6)||!want.length)return{ok:false};      /* ভাঙা/অতিবড় ইটারেশনের রেকর্ড বাতিল */
+  return{ok:ctEq(await pbk(pw,salt,it,want.length),want),legacy:false};
+ }
+ return{ok:H(pw)===h,legacy:true};
+}
+function pwPolicy(p,en){
+ const bad=['admin123','admin1234','password','password1','12345678','123456789','1234567890','qwertyuiop','itqa1234'],l=p.toLowerCase();
+ if(p.length<PW_MIN)return en?'Use at least '+PW_MIN+' characters.':'কমপক্ষে '+PW_MIN+' অক্ষরের পাসকোড দিন।';
+ if(!/\p{L}/u.test(p)||!/\p{Nd}/u.test(p))return en?'Include at least one letter and one digit.':'অন্তত একটি অক্ষর ও একটি সংখ্যা রাখুন।';
+ if(bad.some(w=>l.indexOf(w)>=0))return en?'That password is too common.':'এই পাসকোড খুব সাধারণ — অন্যটি দিন।';
+ return '';
+}
+function admLockGet(){try{return JSON.parse(localStorage.getItem(ADM_LOCK_KEY)||'{}')||{}}catch(e){return{}}}
+function admLockLeft(){return Math.max(0,Math.ceil(((+admLockGet().until||0)-Date.now())/1000))}
+function admFail(){
+ const n=(+admLockGet().n||0)+1,sec=n>=3?Math.min(900,30*Math.pow(2,n-3)):0;
+ try{localStorage.setItem(ADM_LOCK_KEY,JSON.stringify({n:n,until:sec?Date.now()+sec*1000:0}))}catch(e){}
+ return{n:n,sec:sec};
+}
+function admOk(){try{localStorage.removeItem(ADM_LOCK_KEY)}catch(e){}}
+function admLockMsg(s,en){const t=s>=60?Math.ceil(s/60)+(en?' min':' মিনিট'):s+(en?' s':' সেকেন্ড');
+ return en?'Too many wrong attempts. Try again in '+t+'.':'অনেকবার ভুল হয়েছে। '+t+' পরে আবার চেষ্টা করুন।'}
+function admNote(msg){
+ try{let b=document.getElementById('admNote');
+  if(!b){b=document.createElement('div');b.id='admNote';b.setAttribute('role','status');
+   b.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,20,25,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:2147483000;max-width:88vw;text-align:center;pointer-events:none';
+   document.body.appendChild(b)}
+  b.textContent=msg;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display='none'},4000)}catch(e){}
+}
+let _admT=null;
+function admIdleArm(){
+ clearTimeout(_admT);if(!admin)return;
+ _admT=setTimeout(()=>{if(!admin)return;admin=false;edit=null;try{mcqEdit=null}catch(e){}
+  try{render();if(mcqMode)renderMcq()}catch(e){}
+  admNote(LANG==='en'?'Admin session ended (inactive).':'নিষ্ক্রিয় থাকায় অ্যাডমিন সেশন বন্ধ হয়েছে।')},ADM_IDLE_MS);
+}
+['click','keydown','touchstart','input'].forEach(ev=>document.addEventListener(ev,admIdleArm,true));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const strip=h=>String(h).replace(/<[^>]+>/g,' ');
 function clean(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)}});return d.body.innerHTML}
@@ -2900,9 +2964,10 @@ function init(){const o=chapters().map(([n,t])=>'<option value="'+n+'">'+n+'. '+
   if(!se._dbn){se._dbn=1;['search','change'].forEach(ev=>se.addEventListener(ev,()=>{if(window._sDeb){clearTimeout(window._sDeb);window._sDeb=null;limit=100;render()}}))}}
  $('more').onclick=()=>{limit+=100;render()};
  $('adminBtn').onclick=()=>{if(admin){admin=false;edit=null;mcqEdit=null;blurK();render();if(mcqMode)renderMcq()}else{const g=$('lg');g.hidden=!g.hidden;$('lgm').textContent='';if(g.hidden)blurK();else $('lgp').focus()}};
+ if(!window._lgMO){window._lgMO=1;try{new MutationObserver(function(){if($('lg').hidden&&_lgSetup){lgReset();$('lgp').value='';$('lgm').textContent=''}}).observe($('lg'),{attributes:true,attributeFilter:['hidden']})}catch(e){}}
  $('lgb').onclick=doLogin;$('lgp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
  $('addBtn').onclick=addQ;$('exp').onclick=expJ;$('imp').onclick=()=>$('file').click();$('file').onchange=impJ;
- $('pw').onclick=()=>{const b=$('pwb');b.hidden=!b.hidden;$('pwm').textContent='';if(b.hidden)blurK();else $('npw').focus()};
+ $('pw').onclick=()=>{const b=$('pwb');b.hidden=!b.hidden;$('pwm').textContent='';if(b.hidden)blurK();else $('opw').focus()};
  $('pws').onclick=savePw;$('npw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();savePw()}};
  $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন ও সেভ করা JSON ক্যাশ মুছে ফেলবেন? (আপনার পড়ার অগ্রগতি মুছবে না)','মুছুন',async()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup')}catch(e){}await jcClear();location.reload()});
  $('list').onclick=onAct;applyTheme();applyLang();applyFont();render()}
@@ -2921,8 +2986,60 @@ function uSave(next){const sel=$('uq'),x=DB.find(i=>i.id===sel.value);if(!x)retu
 function uInit(){$('uch').onchange=uList;$('uemp').onchange=uList;$('uq').onchange=uLoad;
  $('usave').onclick=()=>uSave(false);$('unext').onclick=()=>uSave(true);$('udet').ontoggle=()=>{if($('udet').open)uList()}}
 function blurK(){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
-function doLogin(){const i=$('lgp');if(H(i.value)===CFG.adminHash){admin=true;i.value='';blurK();$('lg').hidden=true;$('lgm').textContent='';render();if(mcqMode)renderMcq()}else{$('lgm').textContent=(I18N[LANG]||I18N.bn).wrongPass;i.select()}}
-function savePw(){const i=$('npw'),p=i.value;if(!p){$('pwm').textContent='নতুন পাসকোড লিখুন';return}CFG.adminHash=H(p);saveDB();i.value='';blurK();$('pwb').hidden=true;$('pwm').textContent='পাসকোড বদলানো হয়েছে ✓'}
+let _lgBusy=false,_lgSetup=false;
+function lgReset(){_lgSetup=false;const i=$('lgp'),b=$('lgb');if(i&&i._ph!=null)i.placeholder=i._ph;if(b&&b._tx!=null)b.textContent=b._tx}
+function lgGrant(){const i=$('lgp');admin=true;i.value='';blurK();$('lg').hidden=true;$('lgm').textContent='';lgReset();admOk();admIdleArm();render();if(mcqMode)renderMcq()}
+async function doLogin(){
+ if(_lgBusy)return;
+ const i=$('lgp'),m=$('lgm'),b=$('lgb'),en=LANG==='en',pw=i.value;
+ m.style.color='var(--bad)';
+ if(_lgSetup){                                   /* ডিফল্ট পাসকোডের পর: নতুন শক্তিশালী পাসকোড সেট */
+  const why=pwPolicy(pw,en);if(why){m.textContent=why;return}
+  _lgBusy=true;b.disabled=true;
+  try{CFG.adminHash=await mkHash(pw);saveDB();lgGrant();admNote(en?'New admin password set ✓':'নতুন অ্যাডমিন পাসকোড সেট হয়েছে ✓')}
+  catch(e){m.textContent=en?'Could not set the password.':'পাসকোড সেট করা যায়নি।'}
+  finally{_lgBusy=false;b.disabled=false}
+  return;
+ }
+ const w=admLockLeft();if(w>0){m.textContent=admLockMsg(w,en);return}
+ if(!pw){return}
+ _lgBusy=true;b.disabled=true;m.textContent=en?'Checking…':'যাচাই হচ্ছে…';
+ try{
+  const r=await verifyAdmin(pw);
+  if(r.nosubtle){m.textContent=en?'Open this page over HTTPS to log in.':'লগইন করতে পেজটি HTTPS-এ খুলুন।';return}
+  if(!r.ok){
+   const f=admFail();
+   m.textContent=f.sec?admLockMsg(f.sec,en):((I18N[LANG]||I18N.bn).wrongPass+(en?' ('+(3-f.n)+' tries left)':' (আর '+(3-f.n)+' বার চেষ্টা করা যাবে)'));
+   i.select();return;
+  }
+  if(r.legacy&&String(CFG.adminHash)===H('admin123')){   /* ডিফল্ট পাসকোড (বা একই হ্যাশের যেকোনো স্ট্রিং): আগে বদলাতে হবে */
+   i._ph=i._ph!=null?i._ph:i.placeholder;b._tx=b._tx!=null?b._tx:b.textContent;
+   _lgSetup=true;i.value='';i.placeholder=en?'New password (min '+PW_MIN+' chars)':'নতুন পাসকোড (কমপক্ষে '+PW_MIN+' অক্ষর)';
+   b.textContent=en?'Set':'সেট করুন';m.style.color='var(--mut)';
+   m.textContent=en?'The default password can’t be used. Choose a strong new one (letters + digits).':'ডিফল্ট পাসকোড চলবে না। অক্ষর ও সংখ্যা মিলিয়ে নতুন শক্তিশালী পাসকোড দিন।';
+   i.focus();return;
+  }
+  if(r.legacy&&HAS_SUBTLE){CFG.adminHash=await mkHash(pw);saveDB()}   /* পুরনো হ্যাশ → PBKDF2 আপগ্রেড */
+  lgGrant();
+ }catch(e){m.textContent=en?'Login failed.':'লগইন ব্যর্থ হয়েছে।'}
+ finally{_lgBusy=false;b.disabled=false}
+}
+async function savePw(){
+ const o=$('opw'),i=$('npw'),m=$('pwm'),en=LANG==='en',p=i.value,b=$('pws');
+ if(_lgBusy)return;
+ const w=admLockLeft();if(w>0){m.textContent=admLockMsg(w,en);return}
+ if(!o.value){m.textContent=en?'Enter the current password':'বর্তমান পাসকোড লিখুন';o.focus();return}
+ if(!p){m.textContent=en?'Enter a new password':'নতুন পাসকোড লিখুন';return}
+ const why=pwPolicy(p,en);if(why){m.textContent=why;return}
+ _lgBusy=true;b.disabled=true;m.textContent=en?'Checking…':'যাচাই হচ্ছে…';
+ try{
+  const r=await verifyAdmin(o.value);
+  if(!r.ok){const f=admFail();m.textContent=f.sec?admLockMsg(f.sec,en):(en?'Current password is wrong':'বর্তমান পাসকোড ভুল');o.select();return}
+  admOk();CFG.adminHash=await mkHash(p);saveDB();
+  o.value='';i.value='';blurK();$('pwb').hidden=true;m.textContent=en?'Password changed ✓':'পাসকোড বদলানো হয়েছে ✓';
+ }catch(e){m.textContent=en?'Could not change the password.':'পাসকোড বদলানো যায়নি।'}
+ finally{_lgBusy=false;b.disabled=false}
+}
 function tags(v){return v.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)}
 function examList(x){var e=x&&x.exam;if(!e)return [];if(!Array.isArray(e))e=String(e).split(',');return e.map(function(s){return String(s).trim()}).filter(Boolean)}
 function mcqExamChips(x){var e=x&&x.exam;if(!e)return '';if(!Array.isArray(e))e=[e];return e.map(function(t){t=String(t).trim();return t?'<span class="exm" title="'+esc(t)+'">'+esc(t)+'</span>':''}).join('')}
