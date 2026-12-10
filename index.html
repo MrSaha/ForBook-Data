@@ -2420,6 +2420,7 @@ header>*{position:relative;z-index:1}
   <button class="gn-item" type="button" data-go="self"><span class="gn-ico gi" style="--ic:#ec4899"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2"/><path d="M9.5 2.5h5M12 2.5V6"/></svg></span><span class="gn-label">Self Assessment</span><span class="gn-arrow">›</span></button>
   <button class="gn-item" type="button" data-go="syllabus"><span class="gn-ico gi" style="--ic:#6366f1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5H8a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 4.5H16a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h6.5z"/></svg></span><span class="gn-label">সিলেবাস</span><span class="gn-arrow">›</span></button>
   <button class="gn-item" type="button" data-go="flashcards"><span class="gn-ico gi" style="--ic:#0ea5e9"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="14.5" rx="2"/><path d="M7.5 7V4.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4"/><path d="M6 12h6M6 15.5h4"/></svg></span><span class="gn-label">ফ্ল্যাশকার্ড</span><span class="gn-arrow">›</span></button>
+  <button class="gn-item" type="button" data-go="skim"><span class="gn-ico gi" style="--ic:#f59e0b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg></span><span class="gn-label">Skim through</span><span class="gn-arrow">›</span></button>
   <button class="gn-item" type="button" data-go="reminisce"><span class="gn-ico gi" style="--ic:#8b5cf6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8.2"/><path d="M3 3.5v4.7h4.7"/><path d="M12 7.5V12l3.5 2"/></svg></span><span class="gn-label">Reminisce</span><span class="gn-arrow">›</span></button>
   <button class="gn-item" type="button" data-go="daily"><span class="gn-ico gi" style="--ic:#eab308"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></span><span class="gn-label">Day to day progress</span><span class="gn-arrow">›</span></button>
   <div class="gn-caption">MANAGE</div>
@@ -2520,6 +2521,7 @@ header>*{position:relative;z-index:1}
   <button type="button" data-go="self" title="Self Assessment" class="ri ri-self"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2"/><path d="M9.5 2.5h5M12 2.5V6"/></svg></button>
   <button type="button" data-go="syllabus" title="সিলেবাস" class="ri ri-syl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5H8a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 4.5H16a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h6.5z"/></svg></button>
   <button type="button" data-go="flashcards" title="ফ্ল্যাশকার্ড" class="ri ri-fc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="14.5" rx="2"/><path d="M7.5 7V4.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4"/><path d="M6 12h6M6 15.5h4"/></svg></button>
+  <button type="button" data-go="skim" title="Skim through" class="ri ri-skim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/></svg></button>
   <div class="rail-line"></div>
   <button type="button" data-go="filters" title="ফিল্টার ও প্রগ্রেস" class="ri ri-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   <button type="button" data-go="wrong" title="Wrong Tracking / Next Read" class="ri ri-wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></button>
@@ -2533,10 +2535,10 @@ header>*{position:relative;z-index:1}
   <button type="button" data-open-menu title="সব অপশন" class="ri ri-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <button type="button" id="railHide" class="ri ri-hide" title="আইকন লুকান" aria-label="আইকন লুকান"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
 </div>
+<style id="railSkimCss">#appRail .ri-skim{color:#fcd34d}#appRail .ri-skim:hover,#appRail .ri-skim.active{color:#fde68a;background:rgba(245,158,11,.16)}#appRail button.ri.ri-skim{--ic:#f59e0b}</style>
 <style id="railFcCss">#appRail .ri-fc{color:#7dd3fc}#appRail .ri-fc:hover,#appRail .ri-fc.active{color:#bae6fd;background:rgba(14,165,233,.16)}#fcBtn{display:none!important}</style>
 <div id="scrim"></div><button id="tab" aria-label="ফিল্টার ও সার্চ মেনু খুলুন">☰</button>
 <main>
-<button type="button" class="o" id="skimBtn">⚡ Skim through</button>
 <div class="modebar"><div class="modesw" id="modeSw" role="tablist" aria-label="Mode"><span class="thumb"></span><button type="button" id="swBook" class="on" role="tab" aria-selected="true">✍️ Written</button><button type="button" id="swMcq" role="tab" aria-selected="false">📝 MCQ</button></div></div>
 <div class="subtabs" id="subTabs"><button type="button" id="subPy" class="on">Previous Year</button><button type="button" id="subCm" class="o">Custom Made</button><button type="button" id="subWebsite" class="o" hidden>Website</button></div>
 <div class="subtabs sec" id="secTabs" hidden><button type="button" id="secEx" class="o">Exam Wise</button><button type="button" id="secCh" class="on">Chapter Wise</button></div>
@@ -5926,7 +5928,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style>
-#skimBtn{width:100%;margin:0 0 10px}
 .skim-md{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--fg);overflow:auto;padding:0 12px 40px}
 .skim-in{max-width:720px;margin:auto}
 .skim-top{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:1}
@@ -5993,7 +5994,7 @@ function open(){
  fill();
  var cur=$(type==='m'?'mcqCh':'ch');if(cur&&+cur.value>0){C.value=cur.value;if(!C.value)C.selectedIndex=0;draw()}
 }
-document.getElementById('skimBtn').onclick=open;
+window.SkimThrough={open:open};
 })();
 </script>
 <script id="adminCloud">/* ======================================================================
@@ -6667,6 +6668,11 @@ body.rail-on header,body.rail-on header#studyDrawer{
   }
   if(key==='progress'){
    markNavActive('filters',null);setRail(true);openDrawer();showPanel('filters');return;
+  }
+  if(key==='skim'){
+   closeDrawer();setRail(false);
+   try{if(window.SkimThrough&&typeof window.SkimThrough.open==='function')window.SkimThrough.open()}catch(e){}
+   return;
   }
   if(key==='flashcards'){
    closeDrawer();setRail(false);
