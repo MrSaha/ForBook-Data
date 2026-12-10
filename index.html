@@ -1346,7 +1346,67 @@ header>*{position:relative;z-index:1}
 @media(min-width:701px){header{width:min(390px,90vw)}}
 @media(max-width:420px){header{width:94vw;max-width:94vw;padding-left:13px;padding-right:13px}#glossyNav{padding:10px}}
 </style>
+<style id="jsonStatusCss">
+.jstat{margin:0 0 10px;padding:9px 12px;border-radius:12px;border:1px solid transparent;font-size:13.5px;line-height:1.5}
+.jstat[hidden]{display:none}
+.jstat .jrow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.jstat .jmsg{flex:1 1 200px;min-width:0}
+.jstat .jact{display:flex;gap:6px;align-items:center}
+.jstat .jact button{font:inherit;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:.85}
+.jstat .jdet{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.4)}
+.jstat .jdet[hidden]{display:none}
+.jstat .jfile{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:12.5px}
+.jstat .jfile code{font-family:ui-monospace,monospace;opacity:.85}
+.jstat.load{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.4)}
+.jstat.ok{background:rgba(16,185,129,.13);border-color:rgba(16,185,129,.45)}
+.jstat.warn{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.55)}
+.jspin{display:inline-block;width:12px;height:12px;margin-right:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:jspin .8s linear infinite}
+@keyframes jspin{to{transform:rotate(360deg)}}
+</style>
 </head><body><div id="authGate" role="dialog" aria-modal="true" aria-label="লগইন"><div class="agcard"><img id="agLogo" class="aglogo" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div id="agBody"><div class="agsplash"><div class="agspin"></div><p>লোড হচ্ছে…</p></div></div></div></div>
+<script id="lsFailWarn">
+(function(){
+ 'use strict';
+ var SP=window.Storage&&window.Storage.prototype;
+ if(!SP||!SP.setItem)return;
+ var orig=SP.setItem,last=0,box=null,hideT=null;
+ function en(){try{return window.localStorage.getItem('itqa_lang')==='en'}catch(e){return false}}
+ function build(){
+  if(box)return box;
+  box=document.createElement('div');
+  box.id='lsFailBanner';box.setAttribute('role','alert');
+  box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));max-width:min(92vw,520px);background:#b45309;color:#fff;padding:10px 38px 10px 14px;border-radius:12px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:2147483000;display:none';
+  var msg=document.createElement('span');msg.id='lsFailMsg';box.appendChild(msg);
+  var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','close');x.textContent='×';
+  x.style.cssText='position:absolute;right:6px;top:4px;background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:4px 8px;cursor:pointer';
+  x.onclick=function(){box.style.display='none'};
+  box.appendChild(x);document.body.appendChild(box);return box;
+ }
+ function paint(){
+  var b=build();
+  b.firstChild.textContent=en()
+   ?'⚠️ Couldn’t save to browser storage (full or disabled). Your progress may not be saved — free up space or turn off private mode.'
+   :'⚠️ ব্রাউজার স্টোরেজে সেভ করা যায়নি (জায়গা শেষ বা স্টোরেজ বন্ধ)। আপনার অগ্রগতি সংরক্ষিত নাও হতে পারে — জায়গা খালি করুন বা প্রাইভেট মোড বন্ধ করে দেখুন।';
+  b.style.display='block';
+  clearTimeout(hideT);hideT=setTimeout(function(){b.style.display='none'},10000);
+ }
+ function warn(){
+  var n=Date.now();if(n-last<15000)return;last=n;
+  if(document.body)paint();else document.addEventListener('DOMContentLoaded',paint,{once:true});
+ }
+ SP.setItem=function(k,v){
+  try{return orig.call(this,k,v)}
+  catch(e){
+   var ls=false;try{ls=(this===window.localStorage)}catch(e2){}
+   if(ls)warn();
+   throw e;
+  }
+ };
+ /* শুরুতেই একবার পরীক্ষা: স্টোরেজ বন্ধ/ভরা থাকলে আগেই জানিয়ে দেয় */
+ try{var p='__itqa_probe';orig.call(window.localStorage,p,'1');window.localStorage.removeItem(p)}catch(e){warn()}
+ window.__itqaStorageWarn=warn;
+})();
+</script>
 <script id="retention">/* ======================================================================
    ডেটা রিটেনশন (লোকাল + ক্লাউড একই নিয়মে)
    - স্টার / রিভিশন / দুর্বল / রিড / নেক্সট রিড / MCQ স্টার ও ফলাফল: প্রতিটি আইটেম শেষ পরিবর্তনের ৩০ দিন পর লোকাল থেকে মুছে যায়
@@ -2535,6 +2595,7 @@ header>*{position:relative;z-index:1}
 <style id="railFcCss">#appRail .ri-fc{color:#7dd3fc}#appRail .ri-fc:hover,#appRail .ri-fc.active{color:#bae6fd;background:rgba(14,165,233,.16)}#fcBtn{display:none!important}</style>
 <div id="scrim"></div><button id="tab" aria-label="ফিল্টার ও সার্চ মেনু খুলুন">☰</button>
 <main>
+<div id="jsonStatus" class="jstat load" role="status" aria-live="polite" hidden></div>
 <div class="modebar"><div class="modesw" id="modeSw" role="tablist" aria-label="Mode"><span class="thumb"></span><button type="button" id="swBook" class="on" role="tab" aria-selected="true">✍️ Written</button><button type="button" id="swMcq" role="tab" aria-selected="false">📝 MCQ</button></div></div>
 <div class="subtabs" id="subTabs"><button type="button" id="subPy" class="on">Previous Year</button><button type="button" id="subCm" class="o">Custom Made</button><button type="button" id="subWebsite" class="o" hidden>Website</button></div>
 <div class="subtabs sec" id="secTabs" hidden><button type="button" id="secEx" class="o">Exam Wise</button><button type="button" id="secCh" class="on">Chapter Wise</button></div>
@@ -2665,6 +2726,131 @@ setInterval(function(){ensureRemDay();Object.keys(openTimers).forEach(function(i
 
 var REMOTE_FP=null;
 /* questions.json (লিখিত) ও mcqs.json (MCQ) আলাদা ফাইল; দুটো একসাথে (parallel) লোড হয় */
+/* ===== JSON লোডিং ও fallback স্ট্যাটাস ===== */
+var JST={files:{},src:{q:'seed',m:'builtin'},phase:'idle',open:false,dismissed:false};
+var JST_NAMES=['questions-py.json','questions-cm.json','mcqs.json'];
+function jstEn(){try{return LANG==='en'}catch(e){return false}}
+function jstSet(n,st,info){JST.files[n]={st:st,info:info==null?'':info};try{jstRender()}catch(e){}}
+function jstNum(x){try{return (+x).toLocaleString(jstEn()?'en':'bn-BD')}catch(e){return String(x)}}
+/* ---- JSON ক্যাশ: সার্ভার ঠিক থাকলে সবসময় সর্বশেষ কপি; ব্যর্থ হলে শেষবার সফলভাবে আনা কপি (Cache Storage) ---- */
+var JC_NAME='itqa-json-v1',JC_TO=9000;
+function jcUrl(n){return new URL('__itqa_json/'+n,location.href).href}
+async function jcGet(n){
+ try{if(!window.caches)return null;const c=await caches.open(JC_NAME),r=await c.match(jcUrl(n));
+  if(!r)return null;return{text:await r.text(),ts:+r.headers.get('x-itqa-ts')||0}}catch(e){return null}
+}
+async function jcPut(n,text){
+ try{if(!window.caches)return;const c=await caches.open(JC_NAME);
+  await c.put(jcUrl(n),new Response(text,{headers:{'Content-Type':'application/json','x-itqa-ts':String(Date.now())}}))}catch(e){}
+}
+function jcRace(p,ms){
+ return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},ms);
+  p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})});
+}
+async function jcLoad(n){
+ var err=null,text=null;
+ for(var a=0;a<2&&text==null&&err!=='http';a++){           /* নেটওয়ার্ক/টাইমআউটে একবার রিট্রাই; ৪০৪-এ নয় */
+  try{text=await jcRace(fetchRemote(n),JC_TO);if(text==null)err='http'}
+  catch(e){err='net';if(a===0)await new Promise(function(r){setTimeout(r,700)})}
+ }
+ if(text!=null){
+  var ok=true;try{JSON.parse(text)}catch(e){ok=false}
+  if(ok){jcPut(n,text);return{text:text,from:'net'}}         /* শুধু বৈধ JSON ক্যাশ হয় */
+  var c0=await jcGet(n);                                      /* ভাঙা/HTML রেসপন্স হলে ক্যাশ কপি */
+  return c0?{text:c0.text,from:'cache',ts:c0.ts,err:'invalid'}:{text:text,from:'net',err:'invalid'};
+ }
+ var c=await jcGet(n);
+ return c?{text:c.text,from:'cache',ts:c.ts,err:err}:{text:null,from:'none',err:err};
+}
+async function jstFetch(n){
+ var r=await jcLoad(n);
+ if(r.from==='cache'){JST.files[n]={st:'cache',info:{ts:r.ts,why:r.err}};try{jstRender()}catch(e){}}
+ else if(r.text==null)jstSet(n,'fail',r.err==='net'?'net':'http');
+ return r.text;
+}
+async function jcClear(){try{if(window.caches)await caches.delete(JC_NAME)}catch(e){}}
+function jstDate(ts){
+ try{return ts?new Date(ts).toLocaleString(jstEn()?'en':'bn-BD',{dateStyle:'medium',timeStyle:'short'}):''}catch(e){return ''}
+}
+function jstCheck(n,t,kind){
+ if(t==null)return null;
+ try{const j=JSON.parse(t);
+  const c=kind==='m'?(Array.isArray(j)?j.length:(j&&Array.isArray(j.mcqs)?j.mcqs.length:0)):(j&&Array.isArray(j.questions)?j.questions.length:0);
+  var pv=JST.files[n];
+  if(pv&&pv.st==='cache'){JST.files[n]={st:'cache',info:pv.info,count:c};try{jstRender()}catch(e){}}
+  else jstSet(n,'ok',c);
+  return j}
+ catch(e){jstSet(n,'invalid');return null}
+}
+function jstRender(){
+ var el=document.getElementById('jsonStatus');if(!el)return;
+ if(JST.dismissed&&JST.phase==='done'){el.hidden=true;return}
+ var en=jstEn(),fs=JST.files,names=Object.keys(fs);
+ var T=function(b,e){return en?e:b};
+ var bad=names.filter(function(n){return fs[n].st==='fail'||fs[n].st==='invalid'});
+ var pending=names.filter(function(n){return fs[n].st==='loading'}).length;
+ var cached=names.filter(function(n){return fs[n].st==='cache'});
+ var cls,msg,retry=false;
+ if(JST.phase!=='done'){
+  cls='load';var d=names.length-pending;
+  msg='<span class="jspin"></span>'+T('JSON ডেটা লোড হচ্ছে… ('+d+'/'+names.length+')','Loading JSON data… ('+d+'/'+names.length+')');
+ }else if(!bad.length&&JST.src.q!=='seed'&&cached.length){
+  cls='warn';retry=true;
+  var ts=Math.min.apply(null,cached.map(function(n){return fs[n].info.ts||Date.now()}));
+  var off2=(typeof navigator!=='undefined'&&navigator.onLine===false),dt=jstDate(ts);
+  msg=T('💾 '+(off2?'ইন্টারনেট নেই':'সার্ভার পাওয়া যায়নি')+' — শেষবার সফলভাবে লোড করা কপি ব্যবহার হচ্ছে'+(dt?' ('+dt+')':''),
+        '💾 '+(off2?'Offline':'Server unreachable')+' — using the last successfully loaded copy'+(dt?' ('+dt+')':''));
+ }else if(bad.length||JST.src.q==='seed'){
+  cls='warn';retry=true;
+  var off=(typeof navigator!=='undefined'&&navigator.onLine===false);
+  var qs=JST.src.q==='local'?T('এই ডিভাইসের সেভ করা কপি','this device’s saved copy'):JST.src.q==='server'?T('সার্ভার','server'):T('অ্যাপের built-in সেট','built-in set');
+  var ms=JST.src.m==='server'?T('সার্ভার','server'):T('built-in সেট','built-in set');
+  msg=T('⚠️ সার্ভার থেকে সব JSON লোড হয়নি'+(off?' (ইন্টারনেট নেই)':'')+' — প্রশ্ন: '+qs+' · MCQ: '+ms,
+        '⚠️ Not all JSON loaded from the server'+(off?' (offline)':'')+' — Questions: '+qs+' · MCQ: '+ms);
+ }else{
+  cls='ok';
+  msg='✓ '+T('সার্ভার থেকে সর্বশেষ ডেটা লোড হয়েছে','Latest data loaded from the server')+(JST.src.q==='local'?T(' · এই ডিভাইসের অ্যাডমিন কপি ব্যবহার হচ্ছে',' · using this device’s admin copy'):'');
+ }
+ var rows=names.map(function(n){
+  var f=fs[n],unit=n==='mcqs.json'?'MCQ':T('প্রশ্ন','questions'),s;
+  if(f.st==='loading')s='⏳ '+T('লোড হচ্ছে','loading');
+  else if(f.st==='ok')s='✓ '+jstNum(f.info)+' '+unit;
+  else if(f.st==='cache')s='💾 '+(f.count!=null?jstNum(f.count)+' '+unit+' · ':'')+T('সেভ করা কপি','cached copy')+(f.info&&f.info.ts?' ('+jstDate(f.info.ts)+')':'');
+  else if(f.st==='legacy')s='↪ '+T('পুরনো questions.json থেকে','from legacy questions.json');
+  else if(f.st==='invalid')s='⚠ '+T('JSON অবৈধ','invalid JSON');
+  else s='✗ '+(f.info==='net'?T('নেটওয়ার্ক ত্রুটি','network error'):T('ফাইল পাওয়া যায়নি','file not found'));
+  return '<div class="jfile"><code>'+n+'</code><span>'+s+'</span></div>';
+ }).join('');
+ el.className='jstat '+cls;el.hidden=false;
+ el.innerHTML='<div class="jrow"><span class="jmsg">'+msg+'</span><span class="jact">'
+  +(retry?'<button type="button" data-ja="retry">↻ '+T('আবার চেষ্টা','Retry')+'</button>':'')
+  +'<button type="button" data-ja="det" aria-expanded="'+(JST.open?'true':'false')+'" title="'+T('বিস্তারিত','Details')+'">ⓘ</button>'
+  +(JST.phase==='done'?'<button type="button" data-ja="x" aria-label="close">×</button>':'')
+  +'</span></div><div class="jdet"'+(JST.open?'':' hidden')+'>'+rows+'</div>';
+}
+(function(){
+ var el=document.getElementById('jsonStatus');if(!el)return;
+ el.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-ja]');if(!b)return;
+  var a=b.getAttribute('data-ja');
+  if(a==='retry')location.reload();
+  else if(a==='det'){JST.open=!JST.open;jstRender()}
+  else if(a==='x'){JST.dismissed=true;el.hidden=true}
+ });
+})();
+function jstDone(){
+ Object.keys(JST.files).forEach(function(n){if(JST.files[n].st==='loading')JST.files[n]={st:'fail',info:'net'}});
+ JST.phase='done';jstRender();
+ var el=document.getElementById('jsonStatus');
+ if(el&&el.classList.contains('ok')){
+  var tries=0;(function w(){
+   var g=document.getElementById('authGate'),cs=g?getComputedStyle(g):null;
+   var gone=!g||g.hidden||cs.display==='none'||cs.visibility==='hidden';
+   if(gone||++tries>50)setTimeout(function(){if(!JST.open&&el.classList.contains('ok'))el.hidden=true},6000);
+   else setTimeout(w,300);
+  })();
+ }
+}
 async function fetchRemote(name){let r=null;
  try{if(/\.github\.io$/.test(location.hostname)){const repo=location.pathname.split('/')[1];if(repo){const rr=await fetch('https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+repo+'/main/'+name+'?t='+Date.now(),{cache:'no-store'});if(rr.ok)r=rr}}}catch(e){}
  if(!r)r=await fetch(name,{cache:'no-store'});
@@ -2672,21 +2858,23 @@ async function fetchRemote(name){let r=null;
 function mergeMcqs(a){if(!Array.isArray(a))return;const ix=new Map();MCQ_DB.forEach(function(x,i){ix.set(x.id,i)});a.forEach(function(x){if(!x||!x.id)return;if(ix.has(x.id))MCQ_DB[ix.get(x.id)]=x;else{ix.set(x.id,MCQ_DB.length);MCQ_DB.push(x)}})}
 async function load(){
  let data=JSON.parse($('seed').textContent);
+ JST.phase='loading';JST.files={};JST_NAMES.forEach(function(n){jstSet(n,'loading')});
  try{
   const nul=function(){return null};
-  const rs=await Promise.all([fetchRemote('questions-py.json').catch(nul),fetchRemote('questions-cm.json').catch(nul),fetchRemote('mcqs.json').catch(nul)]);
+  const rs=await Promise.all([jstFetch('questions-py.json'),jstFetch('questions-cm.json'),jstFetch('mcqs.json')]);
   let tq=rs[0];const tc=rs[1],tm=rs[2];
+  jstCheck('questions-py.json',tq,'q');jstCheck('questions-cm.json',tc,'q');jstCheck('mcqs.json',tm,'m');
   if(tq){const j=JSON.parse(tq);let fp=tq,qs=Array.isArray(j.questions)?j.questions:null;
    if(tc){try{const c=JSON.parse(tc);if(qs&&Array.isArray(c.questions)){qs=qs.concat(c.questions);fp=tq+tc}else qs=null}catch(e){qs=null}}else if(!j.__legacy)fp=null;
    if(fp)REMOTE_FP=fp.length+':'+H(fp);
-   if(qs){j.questions=qs;data=j}
+   if(qs){j.questions=qs;data=j;JST.src.q='server'}
    if(Array.isArray(j.examWise))window.EXT_EXAM=j.examWise;if(j&&j.syllabus&&typeof j.syllabus==='object')window.EXT_SYL=j.syllabus;if(Array.isArray(j.mcqs))mergeMcqs(j.mcqs)}
-  else{const t0=await fetchRemote('questions.json').catch(nul);if(t0){const j=JSON.parse(t0);REMOTE_FP=t0.length+':'+H(t0);if(Array.isArray(j.questions))data=j;if(Array.isArray(j.examWise))window.EXT_EXAM=j.examWise;if(j.syllabus&&typeof j.syllabus==='object')window.EXT_SYL=j.syllabus;if(Array.isArray(j.mcqs))mergeMcqs(j.mcqs)}}
-  if(tm){try{const m=JSON.parse(tm);mergeMcqs(Array.isArray(m)?m:m&&m.mcqs)}catch(e){}}
+  else{const t0=((await jcLoad('questions.json').catch(nul))||{}).text;if(t0){const j=JSON.parse(t0);REMOTE_FP=t0.length+':'+H(t0);if(Array.isArray(j.questions)){data=j;JST.src.q='server';jstSet('questions-py.json','legacy');if(!JST.files['questions-cm.json']||JST.files['questions-cm.json'].st!=='ok')jstSet('questions-cm.json','legacy')}if(Array.isArray(j.examWise))window.EXT_EXAM=j.examWise;if(j.syllabus&&typeof j.syllabus==='object')window.EXT_SYL=j.syllabus;if(Array.isArray(j.mcqs))mergeMcqs(j.mcqs)}}
+  if(tm){try{const m=JSON.parse(tm);mergeMcqs(Array.isArray(m)?m:m&&m.mcqs);JST.src.m='server'}catch(e){}}
  }catch(e){}
  try{const l=localStorage.getItem('itqa_db');if(l){const j=JSON.parse(l);if(j&&Array.isArray(j.questions)){
   if(REMOTE_FP&&j.base!==REMOTE_FP){try{localStorage.setItem('itqa_db_backup',l);localStorage.removeItem('itqa_db')}catch(e){}}
-  else{data=j;local=true}}}}catch(e){}
+  else{data=j;local=true;JST.src.q='local'}}}}catch(e){}
  try{const m=localStorage.getItem('itqa');if(m)S=JSON.parse(m)}catch(e){}
  S.read=S.read||{};S.star=S.star||{};S.rev=S.rev||{};S.dis=S.dis||{};S.rtag=(S.rtag&&typeof S.rtag==='object'&&!Array.isArray(S.rtag))?S.rtag:{};S.time=(S.time&&typeof S.time==='object'&&!Array.isArray(S.time))?S.time:{};S.lastRead=(S.lastRead&&typeof S.lastRead==='object'&&!Array.isArray(S.lastRead))?S.lastRead:{};
  if(!S.v2){ // one-time: old versions saved auto-flagged slow questions permanently in S.rev; drop those (questions with recorded time), keep manual ones
@@ -2700,18 +2888,23 @@ async function load(){
   window.EXT_EXAM.forEach(function(e){if(!e||!e.q||seen.has(e.id))return;
    var ex=(Array.isArray(e.exams)&&e.exams.length)?e.exams.slice():(e.exam?[e.exam]:[]);
    DB.push({id:e.id,ch:e.ch,chapter:chn[e.ch]||e.chapter||'',q:e.q,a:e.a||'',d:0,tags:e.topic?[e.topic]:[],src:'py',sec:'ex',exam:ex})})}}catch(e){}
+ try{jstDone()}catch(e){}
  init()}
 function chapters(){const m=new Map();DB.forEach(x=>m.set(x.ch,x.chapter));return [...m]}
 function init(){const o=chapters().map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+'</option>').join('');
  $('ch').innerHTML='<option value="0">সব অধ্যায়</option>'+o;$('nch').innerHTML=o;$('uch').innerHTML='<option value="0">সব অধ্যায়</option>'+o;uInit();
- $('ch').onchange=()=>{limit=100;render()};['s','df','st'].forEach(i=>{$(i).oninput=()=>{limit=100;render()}});
+ $('ch').onchange=()=>{limit=100;render()};['df','st'].forEach(i=>{$(i).oninput=()=>{limit=100;render()}});
+ /* সার্চ: প্রতি অক্ষরে নয় — টাইপ থামার ~২০০ms পর একবার ফিল্টার; Enter/ক্লিয়ারে সাথে সাথে */
+ {const se=$('s');
+  se.oninput=()=>{clearTimeout(window._sDeb);window._sDeb=setTimeout(()=>{window._sDeb=null;limit=100;render()},200)};
+  if(!se._dbn){se._dbn=1;['search','change'].forEach(ev=>se.addEventListener(ev,()=>{if(window._sDeb){clearTimeout(window._sDeb);window._sDeb=null;limit=100;render()}}))}}
  $('more').onclick=()=>{limit+=100;render()};
  $('adminBtn').onclick=()=>{if(admin){admin=false;edit=null;mcqEdit=null;blurK();render();if(mcqMode)renderMcq()}else{const g=$('lg');g.hidden=!g.hidden;$('lgm').textContent='';if(g.hidden)blurK();else $('lgp').focus()}};
  $('lgb').onclick=doLogin;$('lgp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
  $('addBtn').onclick=addQ;$('exp').onclick=expJ;$('imp').onclick=()=>$('file').click();$('file').onchange=impJ;
  $('pw').onclick=()=>{const b=$('pwb');b.hidden=!b.hidden;$('pwm').textContent='';if(b.hidden)blurK();else $('npw').focus()};
  $('pws').onclick=savePw;$('npw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();savePw()}};
- $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন মুছে ফেলবেন?','মুছুন',()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup')}catch(e){}location.reload()});
+ $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন ও সেভ করা JSON ক্যাশ মুছে ফেলবেন? (আপনার পড়ার অগ্রগতি মুছবে না)','মুছুন',async()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup')}catch(e){}await jcClear();location.reload()});
  $('list').onclick=onAct;applyTheme();applyLang();applyFont();render()}
 const uLab=x=>(x.a?'✓ ':'○ ')+x.ch+'.'+(String(x.id).split('-')[1]||'')+' '+(x.q.length>70?x.q.slice(0,70)+'…':x.q);
 function uList(){const v=+$('uch').value,e=$('uemp').checked,prev=$('uq').value,items=DB.filter(x=>keyW(x)===($('usrc')?$('usrc').value:'py')&&(!v||x.ch===v)&&(!e||!x.a));
@@ -2746,8 +2939,26 @@ function expJ(){const W=DB.filter(function(x){return x&&x.src!=='cm'}),C=DB.filt
  setTimeout(function(){dlJson({questions:C},'questions-cm.json')},600);
  setTimeout(function(){dlJson({mcqs:MCQ_DB},'mcqs.json')},1200)}
 function impJ(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.questions)){if(Array.isArray(j.mcqs)&&typeof importMcqs==='function'){importMcqs(j.mcqs);alert('MCQ ইমপোর্ট সফল: '+j.mcqs.length+'টি');return}throw 0}var iq=j.questions,ic=iq.some(function(x){return x&&x.src==='cm'}),ip=iq.some(function(x){return !x||x.src!=='cm'});if(ic&&!ip)DB=DB.filter(function(x){return x.src!=='cm'}).concat(iq);else if(ip&&!ic&&DB.some(function(x){return x.src==='cm'}))DB=iq.concat(DB.filter(function(x){return x.src==='cm'}));else DB=iq;if(Array.isArray(j.mcqs)&&typeof importMcqs==='function')importMcqs(j.mcqs);if(j.adminHash)CFG.adminHash=j.adminHash;if(j.syllabus&&window.SylAPI)SylAPI.set(j.syllabus);saveDB();init();alert('ইমপোর্ট সফল: '+DB.length+'টি প্রশ্ন')}catch(x){alert('ফাইলটি সঠিক questions JSON নয়')}};r.readAsText(f);e.target.value=''}
-function match(x,s){if(!s)return true;const t=s.toLowerCase().trim();if(t[0]==='#'){const k=t.slice(1);return x.tags.some(g=>g.toLowerCase().includes(k))||examList(x).some(g=>g.toLowerCase().includes(k))}
- const hay=(x.q+' '+x.tags.join(' ')+' '+examList(x).join(' ')+' '+strip(x.a)).toLowerCase();return t.split(/\s+/).every(w=>hay.includes(w))}
+/* ---- সার্চ ইনডেক্স: প্রতিটি প্রশ্নের lowercase টেক্সট/ট্যাগ একবারই বানানো হয় (প্রশ্ন/উত্তর/ট্যাগ/পরীক্ষা বদলালে নিজে নতুন হয়) ---- */
+const _SIX=new WeakMap();
+function sIdx(x){
+ const tg=Array.isArray(x.tags)?x.tags:[],tj=tg.join('\u0001'),ex=examList(x),ej=ex.join('\u0001');
+ let c=_SIX.get(x);
+ if(c&&c.q===x.q&&c.a===x.a&&c.tj===tj&&c.ej===ej)return c;
+ c={q:x.q,a:x.a,tj:tj,ej:ej,
+  tl:tg.map(g=>String(g).toLowerCase()),el:ex.map(g=>g.toLowerCase()),
+  hay:(x.q+' '+tg.join(' ')+' '+ex.join(' ')+' '+strip(x.a)).toLowerCase()};
+ _SIX.set(x,c);return c;
+}
+let _SQ={s:null};
+function sQuery(s){
+ if(_SQ.s===s)return _SQ;
+ const t=s.toLowerCase().trim();
+ _SQ={s:s,tag:t[0]==='#',k:t.slice(1),w:t.split(/\s+/)};return _SQ;
+}
+function match(x,s){if(!s)return true;const Q=sQuery(s),c=sIdx(x);
+ if(Q.tag)return c.tl.some(g=>g.includes(Q.k))||c.el.some(g=>g.includes(Q.k));
+ return Q.w.every(w=>c.hay.includes(w))}
 function qStarSvg(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.55 5.4 5.9.75-4.35 4.05 1.12 5.85L12 16.35 6.78 19.25l1.12-5.85L3.55 9.35l5.9-.75L12 3.2z"/></svg>'}
 function card(x){const v=isRev(x.id),r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]||0),id=esc(x.id),k=id.split('-')[1];
  const tSpent=Math.round(+(S.time&&S.time[x.id]||0));
@@ -2811,7 +3022,7 @@ function updateProgress(){
     multi.innerHTML=rows.map(o=>{
       const pct=o.total?Math.round(o.read*100/o.total):0;
       const title=o.ch+'. '+(o.name||'');
-      return '<div class="progress-row mini"><div class="progress-label"><span>'+title+' · '+pct+'%</span><span>'+o.read+'/'+o.total+'</span></div><div class="progress-track"><div class="progress-fill ch" style="width:'+pct+'%"></div></div></div>';
+      return '<div class="progress-row mini"><div class="progress-label"><span>'+esc(title)+' · '+pct+'%</span><span>'+o.read+'/'+o.total+'</span></div><div class="progress-track"><div class="progress-fill ch" style="width:'+pct+'%"></div></div></div>';
     }).join('');
   }
 }
