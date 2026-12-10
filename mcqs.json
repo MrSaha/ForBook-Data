@@ -81401,6 +81401,26 @@
       "exp": "Supervised learning trains algorithms on labeled datasets containing paired input features and known target outputs.",
       "prev": true,
       "exam": "CB, AP, 26"
+    },
+    {
+      "id": "website-61",
+      "src": "website",
+      "ch": 9,
+      "chapter": "Computer Networking & Internet Technologies",
+      "d": 1,
+      "q": "Which of the following is true regarding VLANs?",
+      "opts": [
+        "You must have at least two VLANs defined in every Cisco switched network.",
+        "All VLANs are configured at the fastest switch and, by default, propagate this information to all other switches.",
+        "You should not have more than 10 switches in the same VTP domain.",
+        "VTP is used to send VLAN information to switches in a configured VTP domain."
+      ],
+      "ans": 3,
+      "exp": "VTP (VLAN Trunking Protocol) distributes VLAN configuration information among switches that belong to the same configured VTP domain. This allows VLAN information to be shared rather than configuring the same VLANs manually on every switch.",
+      "tags": [
+        "networking",
+        "virtual-lans"
+      ]
     }
   ]
 }
