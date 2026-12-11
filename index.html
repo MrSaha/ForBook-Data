@@ -3395,12 +3395,19 @@ function fillMcqCh(){
 
 function mcqFiltered(){
   const ch=+$('mcqCh').value, df=+$('mcqDiff').value;
-  const a=MCQ_DB.filter(x=>inMPart(x)&&(!ch||x.ch===ch)&&(df<0||x.d===df)&&mcqStOk(x));
-  if(MPART==='website') return a.map((x,i)=>[x,i]).sort((p,q)=>(p[0].ch-q[0].ch)||(p[1]-q[1])).map(p=>p[0]);
-  return a;
+  const kw=mcqKw();
+  const a=MCQ_DB.filter(x=>inMPart(x)&&(!ch||x.ch===ch)&&(df<0||x.d===df)&&mcqStOk(x)&&mcqKwOk(x,kw));
+  return a.map((x,i)=>[x,i]).sort((p,q)=>(p[0].ch-q[0].ch)||(p[1]-q[1])).map(p=>p[0]);
 }
+function mcqKw(){var e=$('s');return e?String(e.value||'').trim().replace(/^#/,'').toLowerCase():''}
+function mcqKwOk(x,kw){if(!kw)return true;
+  var h=[x.q,(x.opts||[]).join(' '),x.exp||'',x.chapter||'',Array.isArray(x.tags)?x.tags.join(' '):''].join(' ').toLowerCase();
+  return h.indexOf(kw)>=0}
 function mcqChHead(x,idx,slice,items){
-  if(MPART!=='website'||(idx>0&&slice[idx-1].ch===x.ch))return '';
+  const kw=mcqKw();
+  if(kw){ if(idx>0)return '';
+    return '<div class="mcq-chhead"><span>🔍 '+esc(String($('s').value||'').trim().replace(/^#/,''))+'</span><b>'+items.length+'</b></div>'; }
+  if(idx>0&&slice[idx-1].ch===x.ch)return '';
   const n=items.filter(y=>y.ch===x.ch).length;
   return '<div class="mcq-chhead"><span>'+(LANG==='en'?'Chapter ':'অধ্যায় ')+x.ch+' · '+esc(x.chapter||'')+'</span><b>'+n+'</b></div>';
 }
@@ -4609,6 +4616,10 @@ $('modeSw')&&$('modeSw').addEventListener('keydown',e=>{ if(e.key==='ArrowRight'
     if(dx>24&&!mcqMode)setMode('mcq'); else if(dx<-24&&mcqMode)setMode('book'); },{passive:true});
 })();
 $('bookBtn')&&($('bookBtn').onclick=()=>setMode('book'));
+/* keyword search also filters MCQs (shared search box) */
+(function(){var se=$('s'),tm=0;if(!se)return;
+ se.addEventListener('input',function(){if(!mcqMode)return;clearTimeout(tm);tm=setTimeout(function(){mcqLimit=20;renderMcq()},200)});
+ se.addEventListener('search',function(){if(mcqMode){mcqLimit=20;renderMcq()}})})();
 /* MCQ filters: Android may fire only 'input' or both 'input'+'change' -> listen to both, render once, jump to list top */
 (function(){var raf=0;
  function apply(){raf=0;mcqLimit=20;try{savePF('m')}catch(e){}renderMcq();
