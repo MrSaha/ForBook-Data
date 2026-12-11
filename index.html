@@ -1228,7 +1228,11 @@ h1 #appName{min-width:0}
 .subtabs.sec button{font-size:12px;padding:6px 6px;border-radius:10px}
 .qmeta .exm{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;font-size:10px;line-height:1.5;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);letter-spacing:.2px}
 .mcq-toolbar{flex-wrap:nowrap!important;gap:6px!important}
-.mcq-toolbar select{min-width:0!important;font-size:13px;text-overflow:ellipsis}
+.mcq-toolbar select{min-width:0!important;font-size:13px;text-overflow:ellipsis;touch-action:manipulation}
+@media(max-width:560px){.mcq-toolbar{flex-wrap:wrap!important}.mcq-toolbar #mcqCh{flex:1 1 100%}.mcq-toolbar #mcqDiff,.mcq-toolbar #mcqSt{flex:1 1 0}}
+#mcqList{overflow-anchor:none}
+.mcq-chhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;padding:10px 14px;border-radius:12px;background:var(--acc-soft);color:var(--acc);font-weight:700;font-size:14px;line-height:1.4;scroll-margin-top:70px}
+.mcq-chhead b{flex:none;min-width:26px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
 .dchip{display:inline-block;margin:2px 3px 0 0;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600}
 .amod{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}
 .amod .box{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:var(--shadow-lg)}
@@ -3382,16 +3386,23 @@ function setMode(mode){
 function fillMcqCh(){
   const sel=$('mcqCh'); if(!sel)return;
   const cur=sel.value;
-  const m=new Map();
-  MCQ_DB.forEach(x=>m.set(x.ch,x.chapter));
+  const m=new Map(), cnt={};
+  MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; m.set(x.ch,x.chapter); cnt[x.ch]=(cnt[x.ch]||0)+1; });
   sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+'</option>'+
-    [...m].map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+'</option>').join('');
+    [...m].sort((a,b)=>a[0]-b[0]).map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+cnt[n]+')</option>').join('');
   if([...m].some(([n])=>String(n)===String(cur))) sel.value=cur;
 }
 
 function mcqFiltered(){
   const ch=+$('mcqCh').value, df=+$('mcqDiff').value;
-  return MCQ_DB.filter(x=>inMPart(x)&&(!ch||x.ch===ch)&&(df<0||x.d===df)&&mcqStOk(x));
+  const a=MCQ_DB.filter(x=>inMPart(x)&&(!ch||x.ch===ch)&&(df<0||x.d===df)&&mcqStOk(x));
+  if(MPART==='website') return a.map((x,i)=>[x,i]).sort((p,q)=>(p[0].ch-q[0].ch)||(p[1]-q[1])).map(p=>p[0]);
+  return a;
+}
+function mcqChHead(x,idx,slice,items){
+  if(MPART!=='website'||(idx>0&&slice[idx-1].ch===x.ch))return '';
+  const n=items.filter(y=>y.ch===x.ch).length;
+  return '<div class="mcq-chhead"><span>'+(LANG==='en'?'Chapter ':'অধ্যায় ')+x.ch+' · '+esc(x.chapter||'')+'</span><b>'+n+'</b></div>';
 }
 
 let mcqEdit=null;
@@ -3404,7 +3415,7 @@ function renderMcq(){
   const LV=['সহজ','মাঝারি','কঠিন'];
   if(LANG==='en'){LV[0]='Easy';LV[1]='Medium';LV[2]='Hard';}
   refreshMcqInfo();
-  box.innerHTML=slice.map((x,idx)=>{
+  box.innerHTML=slice.map((x,idx)=>mcqChHead(x,idx,slice,items)+((x,idx)=>{
     if(admin&&mcqEdit===x.id){
       const lvOpts=LV.map((l,i)=>'<option value="'+i+'"'+(x.d===i?' selected':'')+'>'+l+'</option>').join('');
       const ansOpts=['A','B','C','D'].map((l,i)=>'<option value="'+i+'"'+(x.ans===i?' selected':'')+'>সঠিক: '+l+'</option>').join('');
@@ -3441,7 +3452,7 @@ function renderMcq(){
           :'<button type="button" data-act="mcqshow" data-id="'+esc(x.id)+'">'+(LANG==='en'?'Show answer & explanation':'উত্তর ও ব্যাখ্যা দেখুন')+'</button>')+
         mcqAdminBtn(x.id)+
       '</div></div>';
-  }).join('');
+  })(x,idx)).join('');
   if(more) more.hidden=items.length<=mcqLimit;
   updateMcqProgress();
 }
@@ -4189,7 +4200,7 @@ function syncSub(){var k=curKind(),cur=k==='w'?WPART:MPART,pf=k==='w'?partW:part
  var st=$('secTabs');if(st){st.hidden=!(k==='w'&&WPART==='py');var e1=$('secEx'),e2=$('secCh');if(e1){e1.textContent='Exam Wise · '+ne;e1.className=WSEC==='ex'?'on':'o'}if(e2){e2.textContent='Chapter Wise · '+nc;e2.className=WSEC==='ch'?'on':'o'}}
  if($('nsrc'))$('nsrc').value=curKeyW();nexamVis();if($('usrc')&&$('usrc').value!==curKeyW()&&!$('udet').open)$('usrc').value=curKeyW()}
 function setPart(p){var k=curKind();savePF(k);if(k==='w')WPART=p;else MPART=p;try{localStorage.setItem(k==='w'?'itqa_wpart':'itqa_mpart',p)}catch(e){}
- loadPF(k);if(k==='w'){limit=100;render()}else{mcqLimit=20;renderMcq()}syncSub()}
+ if(k==='m')fillMcqCh();loadPF(k);if(k==='w'){limit=100;render()}else{mcqLimit=20;renderMcq()}syncSub()}
 try{window.setPart=setPart;window.setSec=setSec}catch(e){}
 function setSec(s){savePF('w');WSEC=s==='ex'?'ex':'ch';try{localStorage.setItem('itqa_wsec',WSEC)}catch(e){}loadPF('w');limit=100;if(!mcqMode)render();else syncSub()}
 function setWKey(it){savePF('w');var p=it.src==='cm'?'cm':'py';WPART=p;if(p==='py')WSEC=it.sec==='ex'?'ex':'ch';try{localStorage.setItem('itqa_wpart',p);localStorage.setItem('itqa_wsec',WSEC)}catch(e){}loadPF('w');limit=100;if(!mcqMode)render();else syncSub()}
@@ -4598,8 +4609,12 @@ $('modeSw')&&$('modeSw').addEventListener('keydown',e=>{ if(e.key==='ArrowRight'
     if(dx>24&&!mcqMode)setMode('mcq'); else if(dx<-24&&mcqMode)setMode('book'); },{passive:true});
 })();
 $('bookBtn')&&($('bookBtn').onclick=()=>setMode('book'));
-$('mcqCh')&&($('mcqCh').onchange=()=>{mcqLimit=20;renderMcq()});
-$('mcqDiff')&&($('mcqDiff').onchange=()=>{mcqLimit=20;renderMcq()});
+/* MCQ filters: Android may fire only 'input' or both 'input'+'change' -> listen to both, render once, jump to list top */
+(function(){var raf=0;
+ function apply(){raf=0;mcqLimit=20;try{savePF('m')}catch(e){}renderMcq();
+  try{var t=$('mcqInfo');if(t){var y=t.getBoundingClientRect().top+(window.pageYOffset||0)-70;if(y<(window.pageYOffset||0))window.scrollTo({top:Math.max(0,y),behavior:'instant'})}}catch(e){}}
+ ['mcqCh','mcqDiff','mcqSt'].forEach(function(id){var e=$(id);if(!e)return;e.onchange=null;
+  ['change','input'].forEach(function(ev){e.addEventListener(ev,function(){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(apply)})})})})();
 $('mcqMore')&&($('mcqMore').onclick=()=>{mcqLimit+=20;renderMcq()});
 $('mcqList')&&($('mcqList').onclick=function(e){
   const b=e.target.closest('button[data-act]'); if(!b)return;
