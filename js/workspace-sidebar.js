@@ -163,6 +163,11 @@
    try{if(window.SkimThrough&&typeof window.SkimThrough.open==='function')window.SkimThrough.open()}catch(e){}
    return;
   }
+  if(key==='visual'){
+   closeDrawer();setRail(false);
+   try{if(window.VisualizationLab&&typeof window.VisualizationLab.open==='function')window.VisualizationLab.open()}catch(e){}
+   return;
+  }
   if(key==='flashcards'){
    closeDrawer();setRail(false);
    try{
