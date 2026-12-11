@@ -1232,6 +1232,7 @@ h1 #appName{min-width:0}
 @media(max-width:560px){.mcq-toolbar{flex-wrap:wrap!important}.mcq-toolbar #mcqCh{flex:1 1 100%}.mcq-toolbar #mcqDiff,.mcq-toolbar #mcqSt{flex:1 1 0}}
 #mcqList{overflow-anchor:none}
 .mcq-chhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;padding:10px 14px;border-radius:12px;background:var(--acc-soft);color:var(--acc);font-weight:700;font-size:14px;line-height:1.4;scroll-margin-top:70px}
+.prog-sel{width:100%;margin:0 0 8px;font-size:13px;text-overflow:ellipsis;touch-action:manipulation}.prog-cap{margin:0 0 4px;font-size:12px}
 .mcq-chhead b{flex:none;min-width:26px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
 .dchip{display:inline-block;margin:2px 3px 0 0;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:600}
 .amod{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}
@@ -2555,6 +2556,7 @@ header>*{position:relative;z-index:1}
 <button id="mcqBtn" class="o" style="width:100%;margin-top:6px">📝 MCQ প্র্যাকটিস</button>
 <button id="bookBtn" class="o" style="width:100%;margin-top:6px;display:none">✍️ Written-এ ফিরুন</button>
 <div class="sp-title" style="margin-top:16px">🎚️ ফিল্টার</div>
+  <button id="rfAll" type="button" class="o" style="width:100%;margin:0 0 8px">🧹 সব ফিল্টার মোচন (সার্চ + ফিল্টার + রিপোর্ট)</button>
   <div id="sideFiltersWritten" class="side-bucket"></div>
   <div id="sideFiltersMcq" class="side-bucket" hidden></div>
   <div class="meta" id="sideFilterHint" style="opacity:.75;font-size:12px;margin-top:8px"></div>
@@ -2659,6 +2661,7 @@ header>*{position:relative;z-index:1}
 </div>
 <div class="meta" id="info"></div>
 <div id="progressWrap" class="progress-wrap">
+  <div class="meta prog-cap">📊 রিপোর্টের অধ্যায় (লিস্ট ফিল্টার থেকে আলাদা)</div><select id="progCh" class="prog-sel" aria-label="Progress chapter"><option value="0">সব অধ্যায়</option></select>
   <div class="progress-row">
     <div class="progress-label"><span id="progAllLabel">মোট অগ্রগতি</span><span id="progAllText">0/0</span></div>
     <div class="progress-track"><div class="progress-fill" id="progAllFill"></div></div>
@@ -2692,6 +2695,7 @@ header>*{position:relative;z-index:1}
   </div>
   <div class="meta" id="mcqInfo"></div>
   <div id="mcqProgress" class="progress-wrap mcq-progress">
+    <div class="meta prog-cap">📊 রিপোর্টের অধ্যায় (লিস্ট ফিল্টার থেকে আলাদা)</div><select id="mpCh" class="prog-sel" aria-label="Progress chapter"><option value="0">সব অধ্যায়</option></select>
     <div class="progress-row">
       <div class="progress-label"><span id="mpAllLabel">মোট অগ্রগতি</span><span id="mpAllText">0/0</span></div>
       <div class="progress-track"><div class="progress-fill" id="mpAllFill"></div></div>
@@ -3215,7 +3219,7 @@ function updateProgress(){
   if(allT) allT.textContent=readAll+'/'+total;
   if(allF) allF.style.width=pctAll+'%';
 
-  const chVal=+$('ch').value;
+  const chVal=+progChFill('progCh','itqa_pgch_w',PDB);
   const chL=$('progChLabel'), chT=$('progChText'), chF=$('progChFill');
   const chRow=chF&&chF.closest?chF.closest('.progress-row'):null;
   const multi=$('progChMulti');
@@ -3485,7 +3489,7 @@ function updateMcqProgress(){
   set('mpAllText',done+'/'+total+(en?' · '+(total-done)+' left':' · বাকি '+(total-done)));
   const af=$('mpAllFill'); if(af) af.style.width=pct+'%';
 
-  const chVal=+($('mcqCh')&&$('mcqCh').value||0);
+  const chVal=+progChFill('mpCh','itqa_pgch_m',MPD());
   const chRow=$('mpChFill')&&$('mpChFill').closest('.progress-row');
   const multi=$('mpMulti');
   if(chVal){
@@ -4596,7 +4600,7 @@ var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();fillMcqCh
 loadRem();renderRem();$('remOrder')&&($('remOrder').onchange=e=>{REM_ORDER=e.target.value==='asc'?'asc':'desc';try{localStorage.setItem('itqa_rem_order',REM_ORDER)}catch(err){}renderRem()});
 load();
 (function(){const B=document.body,open=()=>B.classList.add('menu'),close=()=>B.classList.remove('menu');
-$('rf').onclick=()=>appConfirm(LANG==='en'?'Reset all filters?':'সব ফিল্টার রিসেট করবেন?',LANG==='en'?'Reset':'রিসেট',()=>{$('ch').value='0';$('df').value='-1';$('st').value='all';$('s').value='';limit=100;render();window.scrollTo(0,0)});
+$('rf').onclick=()=>appConfirm(LANG==='en'?'Reset search and all filters?':'সার্চ ও সব ফিল্টার রিসেট করবেন?',LANG==='en'?'Reset':'রিসেট',resetAllFilters);
 (function(){const ct=$('cleartimes');if(!ct)return;ct.onclick=function(){appConfirm(LANG==='en'?'Delete all reading times from local storage?':'সব প্রশ্নের পড়ার সময় মুছে ফেলবেন? localStorage থেকে ডিলিট হবে।',LANG==='en'?'Clear':'মুছুন',function(){
   Object.keys(openTimers).forEach(function(k){delete openTimers[k]});
   openAnswers.clear();
@@ -4616,6 +4620,36 @@ $('modeSw')&&$('modeSw').addEventListener('keydown',e=>{ if(e.key==='ArrowRight'
     if(dx>24&&!mcqMode)setMode('mcq'); else if(dx<-24&&mcqMode)setMode('book'); },{passive:true});
 })();
 $('bookBtn')&&($('bookBtn').onclick=()=>setMode('book'));
+/* progress-only chapter selector (independent of list filter) */
+function progChFill(id,key,items){
+  var sel=$(id); if(!sel)return '0';
+  var m=new Map(),c={};items.forEach(function(x){m.set(x.ch,x.chapter);c[x.ch]=(c[x.ch]||0)+1});
+  var arr=[...m].sort(function(a,b){return a[0]-b[0]});
+  var sig=arr.map(function(a){return a[0]+':'+c[a[0]]}).join(',')+'|'+LANG;
+  if(sel.getAttribute('data-sig')!==sig){
+    var cur=sel.value; if(!cur||cur==='0'){try{cur=localStorage.getItem(key)||'0'}catch(e){cur='0'}}
+    sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+'</option>'+arr.map(function(a){return '<option value="'+a[0]+'">'+a[0]+'. '+esc(a[1]||'')+' ('+c[a[0]]+')</option>'}).join('');
+    sel.setAttribute('data-sig',sig);
+    sel.value=cur; if(sel.value!==String(cur))sel.value='0';
+  }
+  return sel.value||'0';
+}
+[['progCh','itqa_pgch_w','updateProgress'],['mpCh','itqa_pgch_m','updateMcqProgress']].forEach(function(a){
+  var e=$(a[0]);if(!e)return;
+  ['change','input'].forEach(function(ev){e.addEventListener(ev,function(){try{localStorage.setItem(a[1],e.value)}catch(x){}try{window[a[2]]?window[a[2]]():eval(a[2]+'()')}catch(x){}})})});
+/* reset EVERYTHING: search box + written/MCQ filters + progress selectors */
+function resetAllFilters(){
+  var set=function(id,v){var e=$(id);if(e)e.value=v};
+  set('s','');set('ch','0');set('df','-1');set('st','all');
+  set('mcqCh','0');set('mcqDiff','-1');set('mcqSt','all');set('progCh','0');set('mpCh','0');
+  try{localStorage.removeItem('itqa_pgch_w');localStorage.removeItem('itqa_pgch_m')}catch(e){}
+  try{savePF('w');savePF('m')}catch(e){}
+  limit=100;mcqLimit=20;
+  try{render()}catch(e){}
+  try{if(mcqMode)renderMcq()}catch(e){}
+  try{updateProgress();updateMcqProgress()}catch(e){}
+  window.scrollTo(0,0)}
+$('rfAll')&&($('rfAll').onclick=resetAllFilters);
 /* keyword search also filters MCQs (shared search box) */
 (function(){var se=$('s'),tm=0;if(!se)return;
  se.addEventListener('input',function(){if(!mcqMode)return;clearTimeout(tm);tm=setTimeout(function(){mcqLimit=20;renderMcq()},200)});
