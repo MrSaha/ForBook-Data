@@ -189,7 +189,12 @@
    try{if(window.VisualizationLab&&typeof window.VisualizationLab.open==='function')window.VisualizationLab.open()}catch(e){}
    return;
   }
-  if(key==='flashcards'){
+  if(key==='logic'){
+    closeDrawer();
+    try{if(window.LogicPuzzle&&typeof window.LogicPuzzle.open==='function')window.LogicPuzzle.open()}catch(e){}
+    return;
+   }
+   if(key==='flashcards'){
    closeDrawer();
    try{
     if(window.Flashcards&&typeof window.Flashcards.open==='function')window.Flashcards.open();
