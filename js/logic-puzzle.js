@@ -56,6 +56,58 @@ function gRoute(){for(;;){
   body:'<div>লিংক ও খরচ: '+EDG.map(function(e){return '<span class="lp-chip">'+e[0]+'–'+e[1]+': '+w[e[0]+e[1]]+'</span>'}).join('')+'</div>',
   opts:o.map(function(x){return x.p}),ans:o.indexOf(paths[0]),exp:o.map(function(x){return x.p+' = '+x.c}).join('; ')+' ⇒ সর্বনিম্ন '+paths[0].c+', রুট: '+paths[0].p+'।'}}}
 
+
+/* ---------- নতুন জেনারেটর ---------- */
+function mk(c,cands,fill){var seen={},o=[c];seen[c]=1;cands.forEach(function(x){if(x!=null&&!seen[x]){seen[x]=1;o.push(x)}});
+ for(var k=1;o.length<4&&fill&&k<20;k++){var x=fill(k);if(x!=null&&!seen[x]){seen[x]=1;o.push(x)}}
+ if(o.length<4)return null;o=[o[0]].concat(shuf(o.slice(1)).slice(0,3));o=shuf(o);return{opts:o,ans:o.indexOf(c)}}
+function schedRun(P,algo){var t=0,left=P.map(function(p,i){return i}),ord=[],wait=0;
+ while(left.length){var rd=left.filter(function(i){return P[i].at<=t});
+  if(!rd.length){t=Math.min.apply(null,left.map(function(i){return P[i].at}));continue}
+  rd.sort(function(a,b){return algo==='SJF'?(P[a].bt-P[b].bt)||(P[a].at-P[b].at)||(a-b):(P[a].at-P[b].at)||(a-b)});
+  var i=rd[0];wait+=t-P[i].at;t+=P[i].bt;ord.push(i);left.splice(left.indexOf(i),1)}
+ return{ord:ord,avg:wait/P.length}}
+function ordStr(o){return o.map(function(i){return 'P'+i}).join(' → ')}
+function gSched(){for(;;){
+ var P=[],i;for(i=0;i<4;i++)P.push({at:R(5),bt:1+R(8)});
+ var f=schedRun(P,'FCFS'),j=schedRun(P,'SJF'),mode=pick(['wait','order']),algo=pick(['FCFS','SJF']),me=algo==='FCFS'?f:j,other=algo==='FCFS'?j:f,r;
+ if(f.ord.join()===j.ord.join()||Math.abs(f.avg-j.avg)<0.01)continue;
+ if(mode==='order'){var perms=[];for(i=0;i<6;i++)perms.push(shuf([0,1,2,3]));r=mk(ordStr(me.ord),[ordStr(other.ord)].concat(perms.map(ordStr)))}
+ else r=mk(num(me.avg),[num(other.avg)],function(k){var x=me.avg+(k%2?1:-1)*Math.ceil(k/2)*0.25;return x>=0?num(x):null});
+ if(!r)continue;
+ var tb='<table class="lp-t"><tr><th></th><th>Arrival</th><th>Burst</th></tr>'+P.map(function(p,k){return '<tr><td>P'+k+'</td><td>'+p.at+'</td><td>'+p.bt+'</td></tr>'}).join('')+'</table>';
+ return{tag:'🎯 CPU Scheduling · '+algo,title:mode==='order'?'Non-preemptive '+algo+'-এ প্রসেসগুলো কোন ক্রমে চলবে?':'Non-preemptive '+algo+'-এ গড় waiting time কত?',
+  body:tb+(algo==='SJF'?'<div class="meta">সমান burst হলে আগে আসা প্রসেস আগে চলে</div>':''),opts:r.opts,ans:r.ans,
+  exp:algo+' ক্রম: '+ordStr(me.ord)+'। গড় waiting time = '+num(me.avg)+' (Waiting = শুরুর সময় − Arrival)।'}}}
+function gSem(){for(;;){
+ var v=2+R(3),val=v,bl=0,ops=[],tr=[],i,n=6+R(2);
+ for(i=0;i<n;i++){var w=R(5)<3;ops.push(w?'wait':'signal');
+  if(w){if(val>0)val--;else bl++}else{if(bl>0)bl--;else val++}tr.push('S='+val+',blocked='+bl)}
+ var f=function(a,b){return a<0||b<0?null:'S = '+a+', blocked = '+b},c=f(val,bl),r=mk(c,[f(val+1,bl),f(val-1,bl),f(val,bl+1),f(val,bl-1),f(bl,val)]);if(!r)continue;
+ return{tag:'🎯 Semaphore',title:'Counting semaphore S-এর শুরুর মান '+v+'। নিচের অপারেশনগুলো (বিভিন্ন প্রসেস থেকে) ক্রমে ঘটলে শেষে অবস্থা কী?',
+  body:'<div>'+ops.map(function(o,k){return '<span class="lp-chip">'+(k+1)+'. '+o+'(S)</span>'}).join('')+'</div><div class="meta">wait: মান > 0 হলে কমে, নইলে প্রসেস block হয়। signal: block-করা প্রসেস থাকলে একটিকে জাগায়, নইলে মান বাড়ে।</div>',
+  opts:r.opts,ans:r.ans,exp:'ধাপে ধাপে: '+ops.map(function(o,k){return o+' → ('+tr[k]+')'}).join('; ')+'।'}}}
+function diskRun(h,req,algo){var ord=[],pos=h,left=req.slice(),tie=false;
+ if(algo==='FCFS')ord=req.slice();
+ else if(algo==='SSTF'){while(left.length){left.sort(function(a,b){return Math.abs(a-pos)-Math.abs(b-pos)});if(left.length>1&&Math.abs(left[0]-pos)===Math.abs(left[1]-pos))tie=true;pos=left.shift();ord.push(pos)}}
+ else{var up=req.filter(function(x){return x>h}).sort(function(a,b){return a-b}),dn=req.filter(function(x){return x<h}).sort(function(a,b){return b-a});ord=up.concat(dn)}
+ var tot=0;pos=h;ord.forEach(function(x){tot+=Math.abs(x-pos);pos=x});return{ord:ord,tot:tot,tie:tie}}
+function gDisk(){for(;;){
+ var h=20+R(160),req=[];while(req.length<6){var x=R(200);if(req.indexOf(x)<0&&x!==h)req.push(x)}
+ var A=['FCFS','SSTF','LOOK'],a=pick(A),rs={};A.forEach(function(k){rs[k]=diskRun(h,req,k)});if(rs.SSTF.tie)continue;
+ var c=rs[a].tot,r=mk(String(c),A.filter(function(k){return k!==a}).map(function(k){return String(rs[k].tot)}),function(k){return String(c+(k%2?1:-1)*Math.ceil(k/2)*8)});if(!r)continue;
+ return{tag:'🎯 Disk Scheduling · '+a,title:a+'-এ হেড মোট কত সিলিন্ডার সরবে?',
+  body:'<div>হেড এখন: <b>'+h+'</b></div><div>রিকোয়েস্ট কিউ: '+req.map(function(x){return '<span class="lp-chip">'+x+'</span>'}).join('')+'</div>'+(a==='LOOK'?'<div class="meta">LOOK: হেড আগে বড় সিলিন্ডারের দিকে যায়, শেষ রিকোয়েস্টে পৌঁছে উল্টো ঘোরে</div>':''),
+  opts:r.opts,ans:r.ans,exp:a+' ক্রম: '+h+' → '+rs[a].ord.join(' → ')+' ⇒ মোট '+c+' সিলিন্ডার।'}}}
+function gCidr(){var p=20+R(11),b=Math.pow(2,32-p),c=b-2,r=mk(String(c),[b,b-1,b*2-2,b/2-2].map(String),function(k){return String(c+k*2)});
+ return{tag:'🔗 Subnetting',title:'একটি নেটওয়ার্কের প্রিফিক্স /'+p+'। কতটি usable host অ্যাড্রেস পাওয়া যাবে?',body:'<div class="meta">Network ও Broadcast অ্যাড্রেস host-এ ব্যবহার হয় না</div>',
+  opts:r.opts,ans:r.ans,exp:'Host বিট = 32 − '+p+' = '+(32-p)+'। মোট 2^'+(32-p)+' = '+b+'; usable = '+b+' − 2 = '+c+'।'}}
+function gPaging(){for(;;){
+ var ps=pick([64,128,256,512]),a=300+R(1700),pg=Math.floor(a/ps),off=a%ps,f=function(x,y){return x<0?null:'Page '+x+', Offset '+y},
+ r=mk(f(pg,off),[f(pg+1,off),f(pg-1,off),f(off,pg),f(pg,(off+ps/2)%ps)]);if(!r)continue;
+ return{tag:'🔗 Paging · Address Translation',title:'Page size = '+ps+' বাইট। লজিক্যাল অ্যাড্রেস '+a+' কোন page ও offset-এ পড়বে?',body:'',opts:r.opts,ans:r.ans,
+  exp:'Page = ⌊'+a+' ÷ '+ps+'⌋ = '+pg+'; Offset = '+a+' mod '+ps+' = '+off+'।'}}}
+
 /* ---------- ২) কন্ডিশন ও আউটকাম ---------- */
 function gAmat(){for(;;){
  var h=pick([1,2,3,5]),r=pick([0.8,0.9,0.95,0.98]),p=pick([20,40,50,100]),c=h+(1-r)*p,m=1-r;
@@ -77,7 +129,22 @@ var MATCH=[
   ['Latency বেড়ে গেল','RTT বাড়ে, রেসপন্স ধীর হয়'],['TCP-তে segment ক্রমহীনভাবে এলো','Sequence number দিয়ে receiver ঠিক ক্রমে সাজায়']]},
  {tag:'🔗 Page Replacement',title:'বর্ণনা দেখে অ্যালগরিদম চিনুন',pairs:[
   ['সবচেয়ে আগে ঢোকা page বাদ যায়','FIFO'],['সবচেয়ে আগে ব্যবহার হয়েছে এমন page বাদ যায়','LRU'],
-  ['ভবিষ্যতে সবচেয়ে দেরিতে লাগবে এমন page বাদ যায়','Optimal'],['ফ্রেম বাড়ালে fault বাড়তে পারে','FIFO-তে Belady\'s anomaly']]}];
+  ['ভবিষ্যতে সবচেয়ে দেরিতে লাগবে এমন page বাদ যায়','Optimal'],['ফ্রেম বাড়ালে fault বাড়তে পারে','FIFO-তে Belady\'s anomaly']]},
+ {tag:'🔗 Process States',title:'প্রসেস স্টেট ট্রানজিশনের কারণ মেলান',pairs:[
+  ['Ready → Running','Scheduler প্রসেসটিকে CPU দেয় (dispatch)'],['Running → Waiting','I/O বা event-এর জন্য অপেক্ষা'],
+  ['Running → Ready','Time quantum শেষ / preemption'],['Waiting → Ready','I/O বা event সম্পন্ন হয়েছে']]},
+ {tag:'🔗 HTTP',title:'HTTP স্ট্যাটাস কোডের অর্থ মেলান',pairs:[
+  ['200','সফল (OK)'],['301','স্থায়ীভাবে অন্য URL-এ সরে গেছে (Redirect)'],['404','চাওয়া রিসোর্স পাওয়া যায়নি'],['500','সার্ভারে অভ্যন্তরীণ ত্রুটি']]},
+ {tag:'🔗 ACID',title:'ACID প্রপার্টির সংজ্ঞা মেলান',pairs:[
+  ['Atomicity','হয় সব অপারেশন সম্পন্ন, নয়তো কিছুই নয়'],['Consistency','ট্রানজাকশনের আগে-পরে ডাটাবেস বৈধ অবস্থায় থাকে'],
+  ['Isolation','একসাথে চলা ট্রানজাকশন একে অপরকে প্রভাবিত করে না'],['Durability','কমিট হলে ক্র্যাশের পরও ডেটা থাকে']]},
+ {tag:'🔗 CPU Scheduling',title:'অ্যালগরিদমের বৈশিষ্ট্য মেলান',pairs:[
+  ['FCFS','আগে এলে আগে সেবা; convoy effect হতে পারে'],['SJF','সবচেয়ে ছোট burst আগে; গড় waiting time সর্বনিম্ন'],
+  ['Round Robin','time quantum ধরে ঘুরে ঘুরে CPU দেওয়া'],['Priority','সর্বোচ্চ priority আগে; starvation হতে পারে']]},
+ {tag:'🔗 OSI',title:'ডিভাইস/প্রোটোকল কোন লেয়ারে কাজ করে?',pairs:[
+  ['Router','Network layer'],['Switch','Data Link layer'],['Hub','Physical layer'],['TCP','Transport layer']]},
+ {tag:'🔗 Normalization',title:'নরমাল ফর্মের শর্ত মেলান',pairs:[
+  ['1NF','প্রতিটি ঘরে atomic মান'],['2NF','Partial dependency নেই'],['3NF','Transitive dependency নেই'],['BCNF','প্রতিটি determinant একটি candidate key']]}];
 
 /* ---------- ৩) সিকোয়েন্স ---------- */
 var SEQ=[
@@ -86,7 +153,15 @@ var SEQ=[
  {tag:'🔢 DNS',title:'DNS রেজোলিউশনের ধাপ সাজান',steps:['ব্রাউজার/OS cache চেক','Recursive resolver-এ কোয়েরি','Root server TLD server-এর ঠিকানা দেয়','TLD server authoritative server-এর ঠিকানা দেয়','Authoritative server IP ফেরত দেয়']},
  {tag:'🔢 Compiler',title:'Compiler-এর ফেজ সাজান',steps:['Lexical Analysis','Syntax Analysis','Semantic Analysis','Intermediate Code Generation','Code Optimization','Code Generation']},
  {tag:'🔢 SQL',title:'SQL কুয়েরির লজিক্যাল এক্সিকিউশন ক্রম সাজান',steps:['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY']},
- {tag:'🔢 Boot',title:'কম্পিউটার বুটের ধাপ সাজান',steps:['পাওয়ার অন ও BIOS/UEFI POST','Bootloader লোড','Kernel মেমোরিতে লোড','Init/systemd সার্ভিস চালু','লগইন স্ক্রিন']}];
+ {tag:'🔢 Boot',title:'কম্পিউটার বুটের ধাপ সাজান',steps:['পাওয়ার অন ও BIOS/UEFI POST','Bootloader লোড','Kernel মেমোরিতে লোড','Init/systemd সার্ভিস চালু','লগইন স্ক্রিন']},
+ {tag:'🔢 Browser',title:'ব্রাউজারে URL দেওয়ার পর পেজ দেখানো পর্যন্ত ধাপ সাজান',steps:['URL টাইপ করা','DNS lookup-এ IP পাওয়া','TCP কানেকশন (HTTPS হলে TLS সহ)','HTTP request পাঠানো','সার্ভারের response আসা','ব্রাউজার পেজ রেন্ডার করে']},
+ {tag:'🔢 Distributed DB',title:'Two-Phase Commit-এর ধাপ সাজান',steps:['Coordinator সবাইকে Prepare পাঠায়','Participant-রা Yes/No ভোট দেয়','Coordinator Commit বা Abort সিদ্ধান্ত নেয়','Participant-রা সিদ্ধান্ত কার্যকর করে','Participant-রা Ack পাঠায়']},
+ {tag:'🔢 Interrupt',title:'Interrupt হ্যান্ডলিংয়ের ধাপ সাজান',steps:['ডিভাইস interrupt সিগন্যাল পাঠায়','CPU চলমান ইনস্ট্রাকশন শেষ করে','বর্তমান state ও PC সংরক্ষণ','ISR (Interrupt Service Routine) চালানো','state পুনরুদ্ধার','আগের কাজ আবার চালু']},
+ {tag:'🔢 DHCP',title:'DHCP-এর DORA ধাপ সাজান',steps:['Discover','Offer','Request','Acknowledge']},
+ {tag:'🔢 SDLC',title:'Waterfall মডেলের ধাপ সাজান',steps:['Requirement Analysis','Design','Implementation','Testing','Deployment','Maintenance']},
+ {tag:'🔢 Dijkstra',title:'Dijkstra অ্যালগরিদমের ধাপ সাজান',steps:['সোর্সের দূরত্ব 0, বাকি সব ∞','সর্বনিম্ন দূরত্বের অচূড়ান্ত নোড বাছা','তার প্রতিবেশীদের দূরত্ব relax করা','নোডটিকে চূড়ান্ত চিহ্নিত করা','সব নোড চূড়ান্ত না হওয়া পর্যন্ত পুনরাবৃত্তি']},
+ {tag:'🔢 CPU',title:'Instruction cycle সাজান',steps:['Fetch','Decode','Execute','Write Back (Store)']},
+ {tag:'🔢 Encapsulation',title:'ডেটা পাঠানোর সময় Encapsulation-এর ক্রম সাজান',steps:['Application: ডেটা তৈরি','Transport: Segment','Network: Packet','Data Link: Frame','Physical: Bits']}];
 
 /* ---------- UI ---------- */
 function css(){if(document.getElementById('lpCss'))return;var s=document.createElement('style');s.id='lpCss';
@@ -99,8 +174,8 @@ function head(){return '<div class="lp-top"><b style="font-size:20px">🧩 ল�
 function nextBtn(){return '<div class="mcq-actions" style="margin-top:10px"><button type="button" data-a="next">পরের পাজল ▶</button></div>'}
 function fresh(key,n){var i;do{i=R(n)}while(n>1&&lastKey[key]===i);lastKey[key]=i;return i}
 function next(){var g;
- if(tab==='situ'){g=pick([gPage,gFault,gBank,gRoute])();g.kind='mcq'}
- else if(tab==='cond'){if(R(3)===0){g=gAmat();g.kind='mcq'}else{var m=MATCH[fresh('m',MATCH.length)];g={kind:'match',tag:m.tag,title:m.title,pairs:m.pairs,outs:shuf(m.pairs.map(function(p){return p[1]}))}}}
+ if(tab==='situ'){g=pick([gPage,gFault,gBank,gRoute,gSched,gSem,gDisk])();g.kind='mcq'}
+ else if(tab==='cond'){if(R(5)<2){g=pick([gAmat,gCidr,gPaging])();g.kind='mcq'}else{var m=MATCH[fresh('m',MATCH.length)];g={kind:'match',tag:m.tag,title:m.title,pairs:m.pairs,outs:shuf(m.pairs.map(function(p){return p[1]}))}}}
  else{var s=SEQ[fresh('s',SEQ.length)];g={kind:'seq',tag:s.tag,title:s.title,items:shuf(s.steps.map(function(t,i){return{t:t,k:i}})),picked:[],steps:s.steps}}
  g.done=false;cur=g;draw()}
 function draw(){var g=cur,h='<div class="lp-in">'+head()+'<div class="mcq-card"><div class="meta">'+esc(g.tag)+'</div><div class="mcq-q">'+esc(g.title)+'</div>';
@@ -130,5 +205,5 @@ function open(){build();var cs=getComputedStyle(document.body),bg=cs.backgroundC
  root.style.background=(!bg||bg==='rgba(0, 0, 0, 0)')?'Canvas':bg;root.style.color=cs.color;root.hidden=false;document.body.style.overflow='hidden';next()}
 function close(){if(!root)return;root.hidden=true;document.body.style.overflow=''}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root&&!root.hidden)close()});
-window.LogicPuzzle={open:open,close:close,_t:{gPage:gPage,gFault:gFault,gBank:gBank,gRoute:gRoute,gAmat:gAmat,sim:sim,MATCH:MATCH,SEQ:SEQ}};
+window.LogicPuzzle={open:open,close:close,_t:{gSched:gSched,gSem:gSem,gDisk:gDisk,gCidr:gCidr,gPaging:gPaging,gPage:gPage,gFault:gFault,gBank:gBank,gRoute:gRoute,gAmat:gAmat,sim:sim,MATCH:MATCH,SEQ:SEQ}};
 })();
