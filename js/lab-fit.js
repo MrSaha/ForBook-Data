@@ -5,14 +5,19 @@ var css='\
 #fitbar button{min-height:32px;padding:2px 12px;font-size:14px}\
 #fitbar span{margin-right:auto;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 html.fit body{overflow:auto}\
-html.fit .wrap{display:grid;grid-template-columns:540px minmax(0,1fr);gap:0 12px;align-content:start;max-width:none;padding:0 10px 8px;margin:0 auto}\
+html.fit .wrap{display:grid;grid-template-columns:540px 420px minmax(0,1fr);gap:0 12px;align-content:start;max-width:none;padding:0 10px 8px;margin:0 auto}\
 html.fit h1,html.fit .sub,html.fit .kb{display:none}\
 html.fit #categories,html.fit #tabs{grid-column:1/-1}\
 html.fit #tabs{flex-wrap:wrap;overflow:visible;padding:0}\
 html.fit #anim{grid-column:1;align-self:start;margin-top:8px;padding:12px}\
-html.fit #side{grid-column:2;min-width:0;columns:310px;column-gap:12px;padding-top:8px}\
+html.fit #mid{grid-column:2;min-width:0;align-self:start;padding-top:8px}\
+html.fit #mid>.card{margin:0 0 10px;padding:12px}\
+html.fit #ctrl .cnt{margin-top:0}\
+#ctrl{display:none}\
+html.fit #ctrl{display:block}\
+html.fit #side{grid-column:3;min-width:0;columns:310px;column-gap:12px;padding-top:8px}\
 html.fit #side>.card{margin:0 0 10px;padding:12px}\
-html.fit #mq,html.fit #pcard,html.fit #qz{break-inside:avoid}\
+html.fit #mq,html.fit #qz{break-inside:avoid}\
 html.fit #info p{margin-bottom:8px}\
 html.fit .cw-cols{display:block}\
 html.fit .cw-box{margin-bottom:8px;break-inside:avoid}\
@@ -30,7 +35,17 @@ function run(){
  if(!W||!stage)return;
  var anim=stage.closest('.card');anim.id='anim';
  var side=D.createElement('div');side.id='side';W.appendChild(side);
- ['mq','pcard','info','qz','race'].forEach(function(id){var e=D.getElementById(id);if(e)side.appendChild(e)});
+ var mid=D.createElement('div');mid.id='mid';W.insertBefore(mid,side);
+ var $=function(id){return D.getElementById(id)},pc=$('pcard'),mq=$('mq'),note=$('note');
+ if(pc)mid.appendChild(pc);
+ var ctrl=D.createElement('div');ctrl.className='card';ctrl.id='ctrl';mid.appendChild(ctrl);
+ ['info','race','qz'].forEach(function(id){if($(id))side.appendChild($(id))});
+ /* counters, slider, play buttons and legend: beside the animation in one-screen view, under it in scroll view */
+ var tools=[$('cnt'),$('meter'),$('scrub'),$('rst').parentNode,$('leg'),anim.querySelector('.kb')];
+ function place(a){
+  tools.forEach(function(e){if(e&&e.parentNode!==(a?ctrl:anim))(a?ctrl:anim).appendChild(e)});
+  if(mq){if(a){if(mq.parentNode!==side)side.insertBefore(mq,side.firstChild)}else if(mq.parentNode!==W)W.insertBefore(mq,$('categories'))}
+ }
  var bar=D.createElement('div');bar.id='fitbar';D.body.insertBefore(bar,W);
  var hint=D.createElement('span');bar.appendChild(hint);
  function mk(t,label,fn){var b=D.createElement('button');b.type='button';b.textContent=t;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;bar.appendChild(b);return b}
@@ -38,7 +53,7 @@ function run(){
  function active(){return on&&(innerWidth>=900||innerWidth>innerHeight)}
  function apply(){W.style.zoom=scale*zoom;pct.textContent=Math.round(scale*zoom*100)+'%'}
  function fit(){
-  var a=active();R.classList.toggle('fit',a);
+  var a=active();R.classList.toggle('fit',a);place(a);
   R.classList.toggle('short',a&&innerHeight<520);R.classList.toggle('noinfo',a&&!info);
   book.hidden=!a;book.textContent=info?'📖 বিবরণ লুকাও':'📖 বিবরণ';
   hint.textContent=on&&!a?'📱 ফোন আড়াআড়ি করলে সব এক স্ক্রিনে দেখা যাবে':'';
@@ -47,7 +62,7 @@ function run(){
   if(!a){W.style.zoom='';W.style.width='';return}
   var vw=D.documentElement.clientWidth,vh=innerHeight-bar.offsetHeight,best=0,w,s;
   W.style.zoom=1;
-  for(w=920;w<=3600;w+=120){W.style.width=w+'px';s=Math.min(vw/w,(vh-8)/W.offsetHeight*.98,1.6);if(s>best){best=s;width=w}}
+  for(w=info?1300:980;w<=3600;w+=110){W.style.width=w+'px';s=Math.min(vw/w,(vh-8)/W.offsetHeight*.98,1.6);if(s>best){best=s;width=w}}
   W.style.width=width+'px';scale=Math.floor(best*1000)/1000;apply();
  }
  function later(){clearTimeout(t);t=setTimeout(fit,80)}
