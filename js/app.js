@@ -404,6 +404,7 @@ function applyImport(j){   /* সব সেভ হবে, নয়তো কি
  if(ml){MCQL=ml;j.mcqs.forEach(x=>{if(x.id)putMcq(x)})}
  if(sy)SylAPI.set(sy);
  if(iq)init();
+ if(ml){try{fillMcqCh()}catch(e){} try{if(typeof syncSub==='function')syncSub()}catch(e){} try{if(mcqMode)renderMcq();else if(typeof updateMcqProgress==='function')updateMcqProgress()}catch(e){}}
  alert('ইমপোর্ট সফল');
 }
 function impPreview(j){
@@ -568,32 +569,7 @@ function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;cons
 
 
 /* ===== MCQ Practice ===== */
-const MCQ_DB=[
-{id:'m1-1',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:0,q:'System software-এর উদাহরণ কোনটি?',opts:['Microsoft Word','Windows Operating System','Google Chrome','Adobe Photoshop'],ans:1,exp:'OS, driver, compiler ইত্যাদি system software — hardware ও application পরিচালনা করে।'},
-{id:'m1-2',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:0,q:'1 byte-এ কত bit থাকে?',opts:['4','8','16','32'],ans:1,exp:'1 byte = 8 bits — এটি মৌলিক সংজ্ঞা।'},
-{id:'m1-3',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'OMR পূর্ণরূপ কী?',opts:['Optical Mark Recognition','Optical Media Reader','Online Mark Register','Ordered Mark Reader'],ans:0,exp:'OMR = Optical Mark Recognition — পরীক্ষার উত্তরপত্রে বাবল পড়ে।'},
-{id:'m1-4',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'MICR সাধারণত কোথায় ব্যবহৃত হয়?',opts:['স্কুল পরীক্ষা','ব্যাংক চেক','ওয়েব ফর্ম','প্রিন্টার ক্যালিব্রেশন'],ans:1,exp:'MICR (Magnetic Ink Character Recognition) ব্যাংক চেকের নিচের ম্যাগনেটিক অক্ষর পড়ে।'},
-{id:'m1-5',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'ASCII-তে একটি অক্ষর সাধারণত কত bit নেয়?',opts:['4','7 বা 8','16','32'],ans:1,exp:'ঐতিহ্যগত ASCII 7-bit; praktikal ব্যবহার প্রায়ই 8-bit (extended)।'},
-{id:'m1-6',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:2,q:'Signed 8-bit two\'s complement-এর রেঞ্জ কী?',opts:['0 থেকে 255','−127 থেকে 127','−128 থেকে 127','−256 থেকে 255'],ans:2,exp:'8-bit two\'s complement: −128 … +127।'},
-{id:'m1-7',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'UTF-8 সম্পর্কে সঠিক কোনটি?',opts:['সব অক্ষরই 1 byte','Variable-length encoding','শুধু ইংরেজির জন্য','সবসময় UTF-16-এর চেয়ে বড়'],ans:1,exp:'UTF-8 variable-length (1–4 byte); ASCII অক্ষর 1 byte-এই থাকে।'},
-{id:'m2-1',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'SRAM সাধারণত কোথায় ব্যবহার হয়?',opts:['মেইন মেমোরি','CPU ক্যাশ','হার্ড ডিস্ক','অপটিক্যাল ডিস্ক'],ans:1,exp:'SRAM দ্রুত ও ব্যয়বহুল — সাধারণত cache-এ। DRAM মেইন মেমোরিতে।'},
-{id:'m2-2',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'DRAM-এর বৈশিষ্ট্য কোনটি?',opts:['Refresh লাগে না','Flip-flop সেল','Refresh প্রয়োজন','শুধু ROM-এ থাকে'],ans:2,exp:'DRAM capacitor-ভিত্তিক; charge ধরে রাখতে পর্যায়ক্রমে refresh করতে হয়।'},
-{id:'m2-3',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'RAID 5-এ ৫টি ৪ TB ড্রাইভের usable capacity?',opts:['20 TB','16 TB','12 TB','4 TB'],ans:1,exp:'RAID 5-এ এক ড্রাইভ parity: (5−1)×4 = 16 TB।'},
-{id:'m2-4',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'Pipelining-এর মূল সুবিধা কী?',opts:['প্রতিটি instruction ধীর হয়','Throughput বাড়ে','মেমোরি সরিয়ে দেয়','শুধু CISC-এ কাজ করে'],ans:1,exp:'একসাথে একাধিক instruction-এর ভিন্ন stage চলে — throughput বাড়ে।'},
-{id:'m2-5',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'Microprocessor-এ সাধারণত কী থাকে?',opts:['CPU + RAM + ROM + I/O','শুধু CPU','শুধু GPU','শুধু BIOS'],ans:1,exp:'Microprocessor মূলত CPU; microcontroller-এ CPU+মেমোরি+I/O একসাথে থাকে।'},
-{id:'m2-6',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'Cache hit ratio 90%, t_cache=5ns, t_mem=80ns হলে AMAT?',opts:['5 ns','13 ns','80 ns','85 ns'],ans:1,exp:'AMAT = 0.9×5 + 0.1×(5+80) = 4.5 + 8.5 = 13 ns।'},
-{id:'m3-1',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'OOP-এর চার স্তম্ভের মধ্যে কোনটি নেই?',opts:['Encapsulation','Compilation','Inheritance','Polymorphism'],ans:1,exp:'চার স্তম্ভ: encapsulation, abstraction, inheritance, polymorphism — compilation নয়।'},
-{id:'m3-2',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'Method overloading কখন resolve হয়?',opts:['Runtime','Compile-time','শুধু JVM start-এ','লিংক টাইমে'],ans:1,exp:'Overloading = compile-time (static) polymorphism।'},
-{id:'m3-3',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:1,q:'Java platform-independent কেন?',opts:['সরাসরি machine code','Bytecode + JVM','শুধু Windows-এ চলে','Interpreter নেই'],ans:1,exp:'Source → bytecode; যেকোনো প্ল্যাটফর্মের JVM সেই bytecode চালায়।'},
-{id:'m3-4',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:1,q:'C-তে pointer arithmetic-এ p+1 মানে কী?',opts:['ঠিক 1 byte এগোয়','sizeof(*p) byte এগোয়','সবসময় 4 byte','অবৈধ'],ans:1,exp:'p+1 = পরের element; অ্যাড্রেস sizeof(type) বাড়ে।'},
-{id:'m3-5',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'== এবং = এর পার্থক্য?',opts:['একই','== তুলনা, = অ্যাসাইনমেন্ট','দুটোই অ্যাসাইনমেন্ট','== শুধু স্ট্রিং'],ans:1,exp:'= মান বসায়; == সমতা যাচাই করে।'},
-{id:'m15-1',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:0,q:'IaaS-এর উদাহরণ কোন ধরনের সার্ভিস?',opts:['Gmail','Virtual machines / cloud servers','Google Docs শুধু','Photoshop online'],ans:1,exp:'IaaS = infrastructure (VM, storage, network)। SaaS = ready software।'},
-{id:'m15-2',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:1,q:'Container vs VM — সঠিক কোনটি?',opts:['Container-এ পূর্ণ guest OS থাকে','Container হালকা, app+library','VM সেকেন্ডেই সবসময় স্টার্ট','Container-এ isolation নেই'],ans:1,exp:'Container app+deps নিয়ে হালকা; VM-এ পূর্ণ guest OS থাকে।'},
-{id:'m15-3',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:0,q:'RAID backup-এর বিকল্প নয় কেন?',opts:['দ্রুত','ডিস্ক ফেইলর থেকে বাঁচায় কিন্তু ডিলিট/র‍্যানসমওয়্যার থেকে নয়','সব ডেটা ডুপ্লিকেট করে সবসময়','ক্লাউডে কাজ করে না'],ans:1,exp:'RAID redundancy; deletion, corruption, ransomware-এর জন্য আলাদা backup দরকার।'},
-{id:'m16-1',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:0,q:'Supervised learning-এ ডেটা কেমন?',opts:['লেবেলবিহীন','লেবেলযুক্ত','শুধু রিওয়ার্ড','শুধু ইমেজ'],ans:1,exp:'Supervised = labeled input→output; unsupervised = unlabeled patterns।'},
-{id:'m16-2',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:1,q:'Overfitting মানে কী?',opts:['ট্রেনে ও টেস্টে দুটোই খারাপ','ট্রেনে ভালো, টেস্টে খারাপ','মডেল খুব ছোট','ডেটা নেই'],ans:1,exp:'Overfit: training মুখস্থ, নতুন ডেটায় generalize করতে পারে না।'},
-{id:'m16-3',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:0,q:'Turing Test কী মাপে?',opts:['CPU স্পিড','মানুষের সাথে কথায় machine আলাদা করা যায় কিনা','RAM সাইজ','নেটওয়ার্ক ল্যাটেন্সি'],ans:1,exp:'Turing Test: বিচারক মানুষ/মেশিন আলাদা করতে না পারলে machine পাস।'}
-];
+const MCQ_DB=[]; /* সব MCQ এখন mcqs.json ফাইলে — এখানে কোনো ডিফল্ট প্রশ্ন নেই */
 let mcqMode=false, mcqLimit=20, mcqRevealed={}, mcqPicked={};
 let mcqStar={};
 try{ mcqStar=JSON.parse(localStorage.getItem('itqa_mcqstar')||'{}')||{}; }catch(e){ mcqStar={}; }
@@ -648,9 +624,13 @@ function fillMcqCh(){
   const cur=sel.value;
   const m=new Map(), cnt={};
   MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; m.set(x.ch,x.chapter); cnt[x.ch]=(cnt[x.ch]||0)+1; });
+  const arr=[...m].sort((a,b)=>a[0]-b[0]);
+  const sig=(typeof MPART!=='undefined'?MPART:'')+'|'+arr.map(([n,t])=>n+':'+cnt[n]+':'+t).join(',')+'|'+LANG;
+  if(sel.getAttribute('data-sig')===sig)return;
   sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+'</option>'+
-    [...m].sort((a,b)=>a[0]-b[0]).map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+cnt[n]+')</option>').join('');
-  if([...m].some(([n])=>String(n)===String(cur))) sel.value=cur;
+    arr.map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+cnt[n]+')</option>').join('');
+  sel.setAttribute('data-sig',sig);
+  sel.value=arr.some(([n])=>String(n)===String(cur))?cur:'0';
 }
 
 function mcqFiltered(){
@@ -675,6 +655,7 @@ function mcqChHead(x,idx,slice,items){
 let mcqEdit=null;
 function mcqAdminBtn(id){return '<button type="button" class="o" data-act="mcqshare" data-id="'+esc(id)+'">'+(LANG==='en'?'📤 Share':'📤 শেয়ার')+'</button>'+(admin?'<button type="button" class="o" data-act="mcqedit" data-id="'+esc(id)+'">✎ সম্পাদনা / ব্যাখ্যা</button>':'')}
 function renderMcq(){
+  fillMcqCh();
   const items=mcqFiltered();
   const box=$('mcqList'), info=$('mcqInfo'), more=$('mcqMore');
   if(!box)return;
