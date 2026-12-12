@@ -2097,3 +2097,18 @@ body[style*="overflow: hidden"] #railPeek{transform:scale(0)!important}
 /* narrow sidebar: filter dropdowns sit two per row */
 header .mcq-toolbar,header .book-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
 header .mcq-toolbar select,header .book-toolbar select{width:100%!important;min-width:0!important;margin:0!important}
+/* one handle that both hides and shows the desktop sidebar */
+#sideHandle{display:none}
+@media(min-width:1100px){
+  body #railPeek,body.side-off.rail-gone #railPeek{display:none!important}
+  #sideHandle{display:flex;position:fixed;z-index:65;top:50%;transform:translateY(-50%);left:calc(var(--rail-w) + var(--rail-gap)*2 + var(--pin-w));width:18px;height:52px;padding:0;margin:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(255,255,255,.2);border-left:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#2a2d33,#1a1c20);box-shadow:2px 0 12px rgba(0,0,0,.25);cursor:pointer}
+  #sideHandle span{display:block;width:8px;height:2px;border-radius:2px;background:#c9cdd3}
+  body.side-off #sideHandle{left:calc(var(--rail-w) + var(--rail-gap)*2)}
+  body.side-off.rail-gone #sideHandle{left:0}
+  body[style*="overflow: hidden"] #sideHandle{display:none}
+}
+/* Algorithm Lab fills the whole screen */
+.vis-md{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;display:flex;flex-direction:column}
+.vis-md .vis-top{flex:none}
+.vis-md .vis-frame{flex:1;width:100%;min-height:0;border:0;max-width:none}
+@media(max-height:500px){.vis-md .vis-top{padding:2px 10px!important}.vis-md .vis-top button{min-height:30px;padding:2px 10px}}
