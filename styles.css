@@ -2072,22 +2072,28 @@ main pre,main table{max-width:100%;overflow-x:auto}
   input,select,textarea{font-size:16px!important}
 }
 
-/* Desktop: icon rail and sidebar stay open beside the content */
+/* Desktop: icon rail and sidebar open beside the content, both can be hidden */
 @media(min-width:1100px){
   :root{--pin-w:300px}
-  body #appRail,body #appRail[hidden]{display:flex!important}
-  body #railPeek,#scrim,#closeMenu,#railHide{display:none!important}
-  body header,body header#studyDrawer{left:calc(var(--rail-w) + var(--rail-gap)*2)!important;width:var(--pin-w)!important;max-width:var(--pin-w)!important;transform:none!important;visibility:visible!important;box-shadow:var(--shadow)!important}
-  body main,body.rail-on main{padding-left:calc(var(--rail-w) + var(--rail-gap)*3 + var(--pin-w) + 14px)!important;padding-right:24px!important}
+  #scrim{display:none!important}
+  body,body.menu{overflow-y:auto}
   body main>*{max-width:920px;margin-left:auto!important;margin-right:auto!important}
-  body,body.menu{overflow-y:auto!important}
+  body:not(.rail-gone) #appRail,body:not(.rail-gone) #appRail[hidden]{display:flex!important}
+  body:not(.rail-gone) #railPeek{transform:scale(0)!important}
+  body header,body header#studyDrawer{left:calc(var(--rail-w) + var(--rail-gap)*2)!important;width:var(--pin-w)!important;max-width:var(--pin-w)!important}
+  body:not(.side-off) header{transform:none!important;visibility:visible!important;box-shadow:var(--shadow)!important}
+  body.side-off header{transform:translateX(-200%)!important;visibility:hidden!important}
+  body:not(.side-off) main{padding-left:calc(var(--rail-w) + var(--rail-gap)*3 + var(--pin-w) + 14px)!important;padding-right:24px!important}
+  body.side-off main{padding-left:calc(var(--rail-w) + var(--rail-gap)*2 + 14px)!important;padding-right:24px!important}
+  body.side-off.rail-gone #appRail{display:none!important}
+  body.side-off.rail-gone #railPeek{display:flex!important;left:0!important}
+  body.side-off.rail-gone main{padding-left:24px!important}
 }
 /* full-screen tools lock body scroll: keep the menu handle off them */
 body[style*="overflow: hidden"] #railPeek{display:none!important}
 @media(max-width:700px){main .mcq-q{text-align:left!important}}
 /* workspace-sidebar.js sets inline !important on the handle, so hide it with transform */
 body[style*="overflow: hidden"] #railPeek{transform:scale(0)!important}
-@media(min-width:1100px){body #railPeek{transform:scale(0)!important}}
 /* narrow sidebar: filter dropdowns sit two per row */
 header .mcq-toolbar,header .book-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
 header .mcq-toolbar select,header .book-toolbar select{width:100%!important;min-width:0!important;margin:0!important}
