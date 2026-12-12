@@ -622,13 +622,16 @@ function setMode(mode){
 function fillMcqCh(){
   const sel=$('mcqCh'); if(!sel)return;
   const cur=sel.value;
-  const m=new Map(), cnt={};
-  MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; m.set(x.ch,x.chapter); cnt[x.ch]=(cnt[x.ch]||0)+1; });
+  /* chapter count must match what the list will show: same tab + level + status + search filters as mcqFiltered() (chapter itself excluded) */
+  const df=$('mcqDiff')?+$('mcqDiff').value:-1, st=$('mcqSt')?$('mcqSt').value:'all', kw=(typeof mcqKw==='function')?mcqKw():'';
+  const m=new Map(), cnt={}; let tot=0;
+  MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; if(!m.has(x.ch))m.set(x.ch,x.chapter);
+    if((df<0||x.d===df)&&(typeof mcqStOk!=='function'||mcqStOk(x))&&(typeof mcqKwOk!=='function'||mcqKwOk(x,kw))){cnt[x.ch]=(cnt[x.ch]||0)+1;tot++;} });
   const arr=[...m].sort((a,b)=>a[0]-b[0]);
-  const sig=(typeof MPART!=='undefined'?MPART:'')+'|'+arr.map(([n,t])=>n+':'+cnt[n]+':'+t).join(',')+'|'+LANG;
+  const sig=(typeof MPART!=='undefined'?MPART:'')+'|'+df+'|'+st+'|'+kw+'|'+tot+'|'+(st==='all'?'':(Object.keys(mcqDone||{}).length+':'+Object.keys(mcqStar||{}).length+':'+((typeof nrTotal==='function')?nrTotal():'')))+'|'+arr.map(([n,t])=>n+':'+(cnt[n]||0)+':'+t).join(',')+'|'+LANG;
   if(sel.getAttribute('data-sig')===sig)return;
-  sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+'</option>'+
-    arr.map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+cnt[n]+')</option>').join('');
+  sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+' ('+tot+')</option>'+
+    arr.map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+(cnt[n]||0)+')</option>').join('');
   sel.setAttribute('data-sig',sig);
   sel.value=arr.some(([n])=>String(n)===String(cur))?cur:'0';
 }
@@ -710,7 +713,7 @@ function refreshMcqInfo(){
   const en=LANG==='en';
   let e0=0,m0=0,h0=0,dn=0;
   items.forEach(x=>{ if(x.d===0)e0++; else if(x.d===2)h0++; else m0++; if(mcqDone[x.id])dn++; });
-  const starN=Object.keys(mcqStar).filter(k=>mcqStar[k]).length;
+  const starN=items.filter(x=>mcqStar[x.id]).length;
   info.textContent=en
     ? (items.length+' MCQs · '+e0+' easy · '+m0+' mid · '+h0+' hard · '+dn+' done · '+(items.length-dn)+' left · '+starN+' starred')
     : (items.length+'টি MCQ · '+e0+' সহজ · '+m0+' মাঝারি · '+h0+' কঠিন · '+dn+'টি করা হয়েছে · '+(items.length-dn)+'টি বাকি · '+starN+'টি স্টার');
@@ -722,7 +725,8 @@ function updateMcqProgress(){
   const done=MPD().filter(x=>mcqDone[x.id]).length;
   const pct=total?Math.round(done*100/total):0;
   const set=(i,v)=>{const e=$(i); if(e) e.textContent=v;};
-  set('mpAllLabel',(en?'Overall · ':'মোট অগ্রগতি · ')+pct+'%');
+  const _df=$('mcqDiff')?+$('mcqDiff').value:-1,_st=$('mcqSt')?$('mcqSt').value:'all',_filt=(_df>=0||_st!=='all'||(typeof mcqKw==='function'&&mcqKw()));
+  set('mpAllLabel',(en?'Overall':'মোট অগ্রগতি')+(_filt?(en?' (all levels)':' (সব লেভেল)'):'')+' · '+pct+'%');
   set('mpAllText',done+'/'+total+(en?' · '+(total-done)+' left':' · বাকি '+(total-done)));
   const af=$('mpAllFill'); if(af) af.style.width=pct+'%';
 
@@ -1830,7 +1834,9 @@ $('subPy')&&($('subPy').onclick=function(){setPart('py')});$('subCm')&&($('subCm
 $('usrc')&&($('usrc').onchange=function(){uList()});
 $('amType')&&($('amType').onchange=amList);$('amSel')&&($('amSel').onchange=amLoad);$('amSave')&&($('amSave').onclick=amSave);
 $('amdet')&&($('amdet').ontoggle=function(){if($('amdet').open){amChFill();amList()}});
-var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();fillMcqCh();loadPF('w');loadPF('m');amChFill();relabel();
+var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();
+ try{var _jf=(typeof JST!=='undefined')&&JST.files['mcqs.json'];if(_jf&&(_jf.st==='ok'||_jf.st==='cache')){if(_jf.st==='ok')_jf.info=MCQ_DB.length;else _jf.count=MCQ_DB.length;if(typeof jstRender==='function')jstRender();}}catch(e){}
+ loadPF('w');loadPF('m');fillMcqCh();amChFill();relabel();
  if($('usrc'))$('usrc').onchange=function(){uList()};
  if(mcqMode)renderMcq();else render();try{renderRem()}catch(e){}};
 
