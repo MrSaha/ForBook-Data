@@ -7,7 +7,7 @@ function open(o){
  w.setAttribute('aria-label',en?'Visualization':'ভিজুয়ালাইজেশন');
  w.innerHTML='<div class="vis-top"><b>\ud83d\udcca '+(en?'Visualization \u2013 Algorithm Lab':'ভিজুয়ালাইজেশন \u2013 অ্যালগরিদম ল্যাব')+'</b><button type="button" class="o" data-x aria-label="'+(en?'Close':'বন্ধ করুন')+'">\u2715</button></div><iframe class="vis-frame" title="Algorithm Lab"></iframe>';
  document.body.appendChild(w);document.body.style.overflow='hidden';
- var fr=w.querySelector('.vis-frame');fr.addEventListener('load',function(){send(o)});fr.srcdoc=LAB_HTML;
+ var fr=w.querySelector('.vis-frame');fr.addEventListener('load',function(){send(o)});fr.allowFullscreen=true;fr.srcdoc=LAB_HTML+(window.LAB_FIT||'');
  w.querySelector('[data-x]').onclick=close;
 }
 function close(){if(!w)return;w.remove();w=null;document.body.style.overflow=''}

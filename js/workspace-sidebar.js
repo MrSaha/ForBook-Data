@@ -320,6 +320,10 @@
   try{localStorage.setItem(KEY,off?(gone?'2':'1'):'0')}catch(e){}
  }
  try{var v=localStorage.getItem(KEY);if(v==='1'||v==='2'){B.classList.add('side-off');if(v==='2')B.classList.add('rail-gone')}}catch(e){}
+ var h=document.createElement('button');h.type='button';h.id='sideHandle';
+ h.title='সাইডবার লুকান / দেখান';h.setAttribute('aria-label',h.title);
+ h.innerHTML='<span></span><span></span><span></span>';B.appendChild(h);
+ h.onclick=function(){var show=B.classList.contains('side-off');set(!show,!show)};
  window.addEventListener('click',function(e){
   if(!mq.matches||!e.target.closest)return;
   var t=e.target,off=B.classList.contains('side-off'),stop=true;
