@@ -2050,3 +2050,44 @@ header:not([data-sp=account]):not([data-sp=settings]):not([data-sp=admin]) #role
 .vis-top b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vis-top button{min-width:40px;min-height:40px}
 }
+
+/* ===== Responsive layer: phone, tablet, desktop, Android WebView ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+main pre,main table{max-width:100%;overflow-x:auto}
+.q,.qt{overflow-wrap:anywhere}
+.subtabs>button{min-width:0;flex:1 1 0}
+.subtabs>button[hidden]{display:none!important}
+
+@media(max-width:700px){
+  .qt,.q p,.q div{text-align:left!important}
+  main{padding-left:max(18px,env(safe-area-inset-left,0px))!important;padding-right:max(14px,env(safe-area-inset-right,0px))!important}
+  body.rail-on main{padding-left:calc(var(--rail-w) + var(--rail-gap)*2 + 8px)!important;padding-right:10px!important}
+  #railPeek{width:13px!important}
+  #railPeek::after{content:"";position:absolute;inset:-6px -12px -6px 0}
+}
+
+@media(pointer:coarse){
+  .subtabs>button,.modesw button,.q button{min-height:44px}
+  input,select,textarea{font-size:16px!important}
+}
+
+/* Desktop: icon rail and sidebar stay open beside the content */
+@media(min-width:1100px){
+  :root{--pin-w:300px}
+  body #appRail,body #appRail[hidden]{display:flex!important}
+  body #railPeek,#scrim,#closeMenu,#railHide{display:none!important}
+  body header,body header#studyDrawer{left:calc(var(--rail-w) + var(--rail-gap)*2)!important;width:var(--pin-w)!important;max-width:var(--pin-w)!important;transform:none!important;visibility:visible!important;box-shadow:var(--shadow)!important}
+  body main,body.rail-on main{padding-left:calc(var(--rail-w) + var(--rail-gap)*3 + var(--pin-w) + 14px)!important;padding-right:24px!important}
+  body main>*{max-width:920px;margin-left:auto!important;margin-right:auto!important}
+  body,body.menu{overflow-y:auto!important}
+}
+/* full-screen tools lock body scroll: keep the menu handle off them */
+body[style*="overflow: hidden"] #railPeek{display:none!important}
+@media(max-width:700px){main .mcq-q{text-align:left!important}}
+/* workspace-sidebar.js sets inline !important on the handle, so hide it with transform */
+body[style*="overflow: hidden"] #railPeek{transform:scale(0)!important}
+@media(min-width:1100px){body #railPeek{transform:scale(0)!important}}
+/* narrow sidebar: filter dropdowns sit two per row */
+header .mcq-toolbar,header .book-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
+header .mcq-toolbar select,header .book-toolbar select{width:100%!important;min-width:0!important;margin:0!important}
