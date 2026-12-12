@@ -183,6 +183,40 @@ button,input[type=text]{min-height:40px}
 .cw-note{margin:10px 0 0;padding:10px;border-radius:10px;background:#20264a;font-size:13px}
 @media(max-width:640px){.cw-cols{grid-template-columns:1fr}.complex-walk h3{font-size:16px}}
 
+
+/* ===== v2 ===== */
+.bar{position:relative;box-shadow:inset 0 12px 14px rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.28)}
+.bar.c{box-shadow:0 0 20px rgba(255,200,87,.7),inset 0 12px 14px rgba(255,255,255,.25)}
+.bar.s{box-shadow:0 0 22px rgba(255,107,138,.75),inset 0 12px 14px rgba(255,255,255,.25)}
+.bar.f,.bar.d{box-shadow:0 0 14px rgba(78,225,176,.45),inset 0 12px 14px rgba(255,255,255,.22)}
+.bar.p{box-shadow:0 0 16px rgba(155,140,255,.6),inset 0 12px 14px rgba(255,255,255,.2)}
+.card{background:linear-gradient(160deg,#1b2040,#141831);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#stage{background:repeating-linear-gradient(0deg,transparent 0 44px,rgba(255,255,255,.035) 44px 45px);border-radius:12px}
+#note{background:rgba(155,140,255,.08);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+button{transition:transform .15s,border-color .15s,background .15s}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.96)}
+button.on{background:var(--pv);color:var(--ink);border-color:var(--pv);font-weight:600}
+h1{background:linear-gradient(90deg,var(--tx),var(--pv));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-weight:600;color:var(--cmp)}
+#stage.wave .bar{animation:wv .7s ease both}
+@keyframes wv{40%{translate:0 -16px;filter:brightness(1.5)}}
+#pcard pre{margin:8px 0 0;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+#pcard pre span{display:block;padding:0 10px;border-left:3px solid transparent;border-radius:4px;color:var(--mute);white-space:pre;transition:background .2s}
+#pcard pre span.on{background:rgba(255,200,87,.14);border-left-color:var(--cmp);color:var(--tx)}
+#fb{min-height:24px;margin:4px 0;text-align:center;font-size:16px}
+#fb button{margin:0 4px;padding:4px 14px}
+.kb{text-align:center;color:var(--mute);font-size:12px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){#stage.wave .bar{animation:none}}
+
+/* ===== v3 ===== */
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.good{background:var(--ok);color:var(--ink);border-color:var(--ok)}.opt.bad{background:var(--swp);color:var(--ink);border-color:var(--swp)}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.rs{display:flex;align-items:flex-end;gap:3px;height:130px;border-bottom:1px solid var(--line);padding-top:6px}
+.rs .bar{flex:1;max-width:30px;font-size:11px;padding-top:2px;border-radius:5px 5px 0 0;transition:height .25s,background .2s}
+.rs .bar.s,.rs .bar.f{transform:none}
+.rcols select{width:100%;background:var(--ink);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit}
+.rcols .win{color:var(--ok);font-weight:600}
 </style>
 </head>
 <body>
@@ -214,7 +248,6 @@ button,input[type=text]{min-height:40px}
   <div class="leg" id="leg"></div>
 </div>
 <div class="card" id="info"></div>
-<div class="ctl"><button id="exp">JSON ডাউনলোড</button></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -774,10 +807,169 @@ $('#prv').onclick=()=>{stop();if(idx>0){idx--;render()}};
 $('#rst').onclick=()=>{stop();idx=0;render()};
 $('#scrub').oninput=e=>{stop();idx=+e.target.value;render()};
 $('#spd').oninput=()=>{if(timer){stop();start()}};
-$('#exp').onclick=()=>{const b=new Blob([JSON.stringify({algorithm:topic,input:input,frames:frames,counts:cum},null,1)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=topic+'-animation.json';a.click();URL.revokeObjectURL(a.href)};
 $('#inp').value=input.join(', ');$('#tgt').value=target;
 setup();
+
+/* ===== v2 enhancements ===== */
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PC={
+ bubble:{r:{init:0,pick:1,cmp:2,swap:3,done:4},l:['for i in 0..n-1:','  for j in 0..n-i-2:','    if a[j] > a[j+1]:','      swap(a[j], a[j+1])','  // সবচেয়ে বড়টি শেষে বসল']},
+ selection:{r:{init:0,pick:1,cmp:3,swap:4,done:0},l:['for i in 0..n-1:','  min = i','  for j in i+1..n-1:','    if a[j] < a[min]: min = j','  swap(a[i], a[min])']},
+ insertion:{r:{init:0,pick:1,cmp:2,swap:3,done:4},l:['for i in 1..n-1:','  key = a[i]; j = i-1','  while j>=0 and a[j] > key:','    a[j+1] = a[j]; j--','  a[j+1] = key']},
+ quick:{r:{init:0,pick:1,cmp:2,swap:3,done:4},l:['quick(lo, hi):','  pivot = a[hi]','  for j in lo..hi-1:','    if a[j] < pivot: swap(a[i++], a[j])','  swap(a[i], a[hi])  // pivot জায়গায়']},
+ merge:{r:{init:0,pick:1,cmp:3,swap:4,done:4},l:['mergeSort(l, r):','  mid = (l + r) / 2','  mergeSort(l, mid); mergeSort(mid+1, r)','  দুই অংশের মাথা তুলনা করো','  ছোটটি ফলাফলে বসাও']},
+ linear:{r:{init:0,pick:0,cmp:1,swap:2,done:2},l:['for i in 0..n-1:','  if a[i] == target:','    return i','return -1']},
+ binary:{r:{init:0,pick:2,cmp:3,swap:4,done:3},l:['lo = 0; hi = n-1','while lo <= hi:','  mid = (lo + hi) / 2','  if a[mid] == target: return mid','  নইলে অর্ধেক বাদ দাও']}
+};
+const PL={quick:'pivot',selection:'min',insertion:'key'},PRD=['bubble','insertion','quick'];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pcard=document.createElement('div');pcard.className='card';pcard.id='pcard';$('#info').before(pcard);
+const fb=document.createElement('p');fb.id='fb';fb.setAttribute('aria-live','polite');$('#note').after(fb);
+$('#leg').insertAdjacentHTML('afterend','<p class="kb">⌨ Space = চালাও/থামাও · ← → = ধাপ · Home = শুরু</p>');
+let lastA=null,lastIdx=-1,lastTopic='',snd=false,actx=null,pr=false,sc=0,tot=0;const ok=new Set();
+function beep(v,sw){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+ o.type=sw?'triangle':'sine';o.frequency.value=200+(v||10)*14;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+ o.connect(g);g.connect(actx.destination);o.start();o.stop(t+.2)}catch(e){}}
+const oR=render;
+render=function(){
+ const st=$('#stage'),k=T[topic].k,can=(k==='sort'||k==='search')&&lastA&&lastTopic===topic&&lastIdx!==idx&&!RM;
+ const olds=can?[...st.children].map(e=>e.getBoundingClientRect().left):null;
+ oR();
+ const f=frames[idx],els=[...st.children];
+ if(idx!==lastIdx)fb.textContent='';
+ st.classList.remove('wave');
+ if(can){const used=new Set();els.forEach((e,i)=>{if(!e.classList.contains('bar'))return;const v=f.a[i];let j=-1;
+  if(lastA[i]===v&&!used.has(i))j=i;else for(let x=0;x<lastA.length;x++)if(lastA[x]===v&&!used.has(x)){j=x;break}
+  if(j<0||olds[j]===undefined)return;used.add(j);const dx=olds[j]-e.getBoundingClientRect().left;
+  if(Math.abs(dx)>1&&e.animate)e.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})})}
+ if(k==='sort')els.forEach((e,i)=>{if(!e.classList||e.querySelector('.tag'))return;let t='';
+  if(f.p.includes(i)&&PL[topic])t=PL[topic];else if(f.s.includes(i))t='⇄';
+  if(t)e.insertAdjacentHTML('beforeend','<span class="tag">'+t+'</span>')});
+ if(k==='sort'&&idx>0&&idx===frames.length-1&&!RM){st.classList.add('wave');els.forEach((e,i)=>e.style.animationDelay=i*70+'ms')}
+ const P=PC[topic];pcard.style.display=P?'':'none';
+ if(P){const role=idx===0?'init':f.s.length?'swap':f.c.length?'cmp':f.f.length?'done':f.p.length?'pick':'done';
+  pcard.innerHTML='<b>সিউডোকোড</b> <small style="color:var(--mute)">— এখন যে লাইনটি চলছে সেটি হাইলাইট</small><pre>'+P.l.map((x,i)=>'<span class="'+(i===P.r[role]?'on':'')+'">'+esc(x)+'</span>').join('')+'</pre>'}
+ if(snd&&idx!==lastIdx&&(f.c.length||f.s.length)){const i=f.s.length?f.s[0]:f.c[0];beep(f.a[i],f.s.length>0)}
+ lastA=f.a.slice();lastIdx=idx;lastTopic=topic;
+};
+const oN=nxt;
+nxt=function(){
+ if(pr&&PRD.includes(topic)){const f=frames[idx],g=frames[idx+1],key=topic+idx;
+  if(g&&f.c.length===2&&!f.s.length&&!ok.has(key)){stop();
+   fb.innerHTML='🎯 '+f.a[f.c[0]]+' আর '+f.a[f.c[1]]+' তুলনা হচ্ছে — অদলবদল হবে? <button class="ans" data-y="1">হ্যাঁ</button><button class="ans" data-y="0">না</button>';
+   fb.querySelectorAll('.ans').forEach(x=>x.onclick=()=>{const yes=x.dataset.y==='1',real=g.s.length>0;tot++;if(yes===real)sc++;ok.add(key);oN();
+    fb.textContent=(yes===real?'✅ সঠিক! ':'❌ ভুল — ')+(real?'অদলবদল হয়েছে':'অদলবদল হয়নি')+'। স্কোর: '+sc+'/'+tot});
+   return}}
+ oN()};
+const oS=setup;
+let pb;
+setup=function(){ok.clear();fb.textContent='';lastA=null;sc=tot=0;oS();if(pb)pb.style.display=PRD.includes(topic)?'':'none'};
+const ctl=$('#rst').parentNode;
+const mk=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>fn(b);ctl.append(b);return b};
+mk('🔇 সাউন্ড',b=>{snd=!snd;b.textContent=snd?'🔊 সাউন্ড':'🔇 সাউন্ড';b.classList.toggle('on',snd)});
+pb=mk('🎯 অনুমান মোড',b=>{pr=!pr;b.classList.toggle('on',pr);fb.textContent=pr?'অনুমান মোড চালু — ▶ বা চালাও চাপলে আমি আগে জিজ্ঞেস করব।':''});
+document.addEventListener('keydown',e=>{const t=e.target,tag=t.tagName;if(tag==='TEXTAREA'||(tag==='INPUT'&&t.type==='text'))return;
+ if(e.key===' '&&tag!=='BUTTON'&&tag!=='INPUT'){e.preventDefault();$('#play').click()}
+ else if(e.key==='ArrowRight'&&tag!=='INPUT'){$('#nxt').click()}
+ else if(e.key==='ArrowLeft'&&tag!=='INPUT'){$('#prv').click()}
+ else if(e.key==='Home'&&tag!=='INPUT'){$('#rst').click()}});
+setup();
+})();
+
+/* ===== v3 enhancements ===== */
+(()=>{
+const SORTS=['bubble','selection','insertion','merge','quick'];
+const mkCard=id=>{const d=document.createElement('div');d.className='card';d.id=id;d.style.display='none';$('#info').after(d);return d};
+const qz=mkCard('qz'),race=mkCard('race');
+const ctl=$('#rst').parentNode;
+const tgl=(t,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{const o=c.style.display==='none';qz.style.display=race.style.display='none';c.style.display=o?'':'none';b.classList.toggle('on',o);if(o){if(c===qz)startQuiz();else initRace();c.scrollIntoView({behavior:'smooth',block:'nearest'})}};ctl.append(b)};
+/* ---- কুইজ: টপিকের নিজস্ব জটিলতার তথ্য থেকে প্রশ্ন বানানো হয় ---- */
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let Q=[],qi=0,qs=0;
+function startQuiz(){
+ const t=T[topic],L=t.l||(t.k==='ds'?['পুশ/এনকিউ','পপ/ডিকিউ','খোঁজা','জায়গা']:['সেরা','গড়','সবচেয়ে খারাপ','অতিরিক্ত জায়গা']);
+ const pool=[...new Set(Object.values(T).flatMap(x=>x.c).filter(v=>/^O\(/.test(v)))];
+ Q=t.c.map((v,i)=>({q:t.n+'-এর '+L[i]+' (Time/Space Complexity) কত?',a:v,o:shuf([v,...shuf(pool.filter(p=>p!==v)).slice(0,3)])})).filter(x=>/^O\(/.test(x.a));
+ Q=shuf(Q);qi=0;qs=0;showQ()}
+function showQ(){
+ if(!Q.length){qz.innerHTML='<b>📝 কুইজ</b><p style="color:var(--mute)">এই টপিকে কুইজ নেই — সর্টিং, সার্চিং বা ডেটা স্ট্রাকচারের কোনো ট্যাব বেছে নিন।</p>';return}
+ if(qi>=Q.length){qz.innerHTML='<b>📝 কুইজ শেষ!</b><p style="font-size:20px">স্কোর: '+qs+'/'+Q.length+(qs===Q.length?' 🎉':'')+'</p><button id="qa" class="main">আবার</button>';$('#qa').onclick=startQuiz;return}
+ const q=Q[qi];qz.innerHTML='<b>📝 প্রশ্ন '+(qi+1)+'/'+Q.length+'</b><p>'+q.q+'</p>'+q.o.map(o=>'<button class="opt">'+o+'</button>').join('')+'<p id="qf" style="min-height:24px;color:var(--mute)"></p>';
+ qz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const r=b.textContent===q.a;if(r)qs++;
+  qz.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('good')});if(!r)b.classList.add('bad');
+  $('#qf').innerHTML=(r?'✅ সঠিক!':'❌ সঠিক উত্তর: '+q.a)+' <button id="qn" class="main">'+(qi+1<Q.length?'পরের প্রশ্ন':'ফলাফল')+'</button>';$('#qn').onclick=()=>{qi++;showQ()}})}
+/* ---- রেস মোড: একই ইনপুটে দুই সর্ট পাশাপাশি ---- */
+let rt=null;
+function framesOf(id){const s=topic;topic=id;try{return gen()}finally{topic=s}}
+function initRace(){
+ const opt=(v)=>SORTS.map(id=>'<option value="'+id+'"'+(id===v?' selected':'')+'>'+T[id].n+'</option>').join('');
+ race.innerHTML='<b>🏁 রেস মোড</b> <small style="color:var(--mute)">— ওপরের ইনপুটেই দুটি সর্ট একসাথে চলবে</small><div class="rcols"><div><select id="ra">'+opt('bubble')+'</select><div class="rs" id="rsa"></div><p id="rta"></p></div><div><select id="rb">'+opt('quick')+'</select><div class="rs" id="rsb"></div><p id="rtb"></p></div></div><div class="ctl"><button id="rgo" class="main">রেস শুরু</button></div><p id="rw" style="text-align:center;min-height:24px"></p>'+
+ '';
+ $('#rgo').onclick=runRace;drawRace('rsa',null);drawRace('rsb',null)}
+function drawRace(id,f){const el=$('#'+id),mx=Math.max(...input,1);const a=f?f.a:input;
+ el.innerHTML=a.map((v,i)=>{let c='';if(f){if(f.d.includes(i))c='d';if(f.p.includes(i))c='p';if(f.c.includes(i))c='c';if(f.s.includes(i))c='s';if(f.f.includes(i))c='f'}
+  return '<div class="bar '+c+'" style="height:'+Math.round(v/mx*100+16)+'px">'+v+'</div>'}).join('')}
+function runRace(){
+ clearInterval(rt);const A=$('#ra').value,B=$('#rb').value,fa=framesOf(A),fb2=framesOf(B);let i=0;$('#rw').textContent='';
+ rt=setInterval(()=>{
+  const x=Math.min(i,fa.length-1),y=Math.min(i,fb2.length-1);drawRace('rsa',fa[x]);drawRace('rsb',fb2[y]);
+  $('#rta').textContent='ধাপ '+x+'/'+(fa.length-1)+(x===fa.length-1?' ✔':'');$('#rtb').textContent='ধাপ '+y+'/'+(fb2.length-1)+(y===fb2.length-1?' ✔':'');
+  if(x===fa.length-1&&y===fb2.length-1){clearInterval(rt);const d=fa.length-fb2.length;
+   $('#rw').innerHTML=d===0?'🤝 সমান ধাপ ('+fa.length+')':'<span class="win">🏆 '+T[d<0?A:B].n+'</span> কম ধাপে শেষ করেছে ('+Math.min(fa.length,fb2.length)+' বনাম '+Math.max(fa.length,fb2.length)+')'}
+  i++},Math.max(120,1100-$('#spd').value*95))}
+tgl('📝 কুইজ',qz);tgl('🏁 রেস',race);
+/* ---- URL-এ টপিক ও ইনপুট সেভ (আলাদা ফাইল হিসেবে খুললে কাজ করে) ---- */
+const oS=setup;
+setup=function(){oS();clearInterval(rt);try{history.replaceState(null,'','#'+topic+'='+input.join(','))}catch(e){}};
+const m=/^#(\w+)=([\d,]+)$/.exec(location.hash);
+if(m&&T[m[1]]){const v=m[2].split(',').map(Number).filter(Boolean);topic=m[1];if(v.length>=2&&v.length<=12&&v.every(x=>x>=1&&x<=99))input=v;
+ activeGroup=Math.max(0,GROUPS.findIndex(g=>g.keys.includes(topic)));renderNav();$('#inp').value=input.join(', ');setup()}
+})();
+
+/* ===== v4: গ্রাফ, ট্রি, হিপ, হ্যাশের সিউডোকোড ===== */
+(()=>{
+const has=(s,...k)=>k.some(x=>s.includes(x));
+const PG={
+ bfs:{l:['queue = [start]; visited = {start}','while queue is not empty:','  u = queue.dequeue()','  for w in adj[u]:','    if w not visited: mark w; queue.enqueue(w)'],
+  m:(s,i,e)=>e?-1:i===0?0:has(s,'প্রতিবেশী')?[3,4]:has(s,'নেওয়া হলো')?[1,2]:-1},
+ dfs:{l:['stack = [start]','while stack is not empty:','  u = stack.pop(); if visited: continue','  mark u visited','  push unvisited neighbors of u'],
+  m:(s,i,e)=>e?-1:i===0?0:has(s,'দেখা হলো')?[1,2,3]:has(s,'স্ট্যাক:')?4:-1},
+ dijkstra:{l:['dist[start] = 0; others = ∞','while unvisited nodes remain:','  u = unvisited node with min dist','  for each edge (u, v, w):','    if dist[u] + w < dist[v]:','      dist[v] = dist[u] + w'],
+  m:(s,i,e)=>e?-1:i===0?0:has(s,'আপডেট')?[4,5]:has(s,'ভালো নয়')?[3,4]:has(s,'সবচেয়ে কম')?[1,2]:-1},
+ kruskal:{l:['edges সাজাও ওজন অনুযায়ী','for edge (u, v, w) in edges:','  if find(u) != find(v):','    union(u, v); MST-তে edge যোগ','  else: বাদ দাও  // চক্র হতো'],
+  m:(s,i,e)=>e?-1:i===0?0:has(s,'নেওয়া হলো')?3:has(s,'বাদ')?4:has(s,'পরীক্ষা')?[1,2]:-1},
+ prim:{l:['tree = {start}','while tree-তে সব নোড নেই:','  for edge (u, v, w) tree-র সীমানায়:','    সবচেয়ে ছোট edge মনে রাখো','  সেই edge নাও; নতুন নোড tree-তে ঢোকাও'],
+  m:(s,i,e)=>e?-1:i===0?0:has(s,'নেওয়া হলো')?[1,4]:has(s,'দেখা হলো')?[2,3]:-1},
+ bst:{l:['insert(v): root না থাকলে v-ই root','cur = root','while true: v কে cur-এর সাথে তুলনা','  v < cur ? বামে যাও : ডানে যাও','  ফাঁকা জায়গা পেলে v বসাও','inorder: বাম → নোড → ডান'],
+  m:(s,i,e)=>has(s,'খালি গাছ','হলো মূল')?0:has(s,'ইনঅর্ডার')?5:has(s,'বসলো')?4:has(s,'তুলনা')?[2,3]:-1},
+ heap:{l:['insert: v কে শেষে বসাও','while i > 0 and h[i] < h[parent]:','  parent-এর সাথে swap; i = parent','extract-min: h[0] = শেষ মান; pop','sift-down: ছোট child-এর সাথে swap'],
+  m:(s,i,e,fr)=>{const x=fr.findIndex(q=>(q.n||'').includes('extract-min'));return e||has(s,'আবার ঠিক')?-1:has(s,'খালি')||has(s,'সবার শেষে')?0:has(s,'extract-min','মূলে সবচেয়ে')?3:has(s,'উপরে উঠলো')?2:has(s,'নিচে নামলো')?4:has(s,'তুলনা')?(x>=0&&i>x?4:1):-1}},
+ hash:{l:['h = key % M','bucket = table[h]','if bucket ভরা: সংঘর্ষ → chain-এ যোগ','bucket.append(key)'],
+  m:(s,i)=>has(s,'সংঘর্ষ')?[2,3]:has(s,'হ্যাশ ফাংশন')?0:has(s,'তাই ঘর')?[0,1]:has(s,'বসলো')?3:-1}
+};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const oR=render;
+render=function(){
+ oR();const P=PG[topic],c=document.getElementById('pcard');if(!P||!c)return;
+ const f=frames[idx],r=P.m(f.n||'',idx,idx===frames.length-1&&idx>0,frames),on=Array.isArray(r)?r:[r];
+ c.style.display='';
+ c.innerHTML='<b>সিউডোকোড</b> <small style="color:var(--mute)">— এখন যে লাইনটি চলছে সেটি হাইলাইট</small><pre>'+P.l.map((x,i)=>'<span class="'+(on.includes(i)?'on':'')+'">'+esc(x)+'</span>').join('')+'</pre>'};
+setup();
+})();
+
+/* ===== v5: MCQ থেকে সরাসরি খোলার জন্য বার্তা-গ্রহণ ===== */
+(()=>{
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mq=document.createElement('div');mq.className='card';mq.id='mq';mq.style.display='none';document.querySelector('.sub').after(mq);
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.vizOpen!==1)return;
+ if(d.topic&&T[d.topic]){topic=d.topic;activeGroup=Math.max(0,GROUPS.findIndex(g=>g.keys.includes(topic)))}
+ if(Array.isArray(d.input)&&d.input.length>=2&&d.input.length<=12&&d.input.every(x=>Number.isInteger(x)&&x>=1&&x<=99))input=d.input.slice();
+ if(Number.isInteger(d.target))target=d.target;
+ renderNav();$('#inp').value=input.join(', ');$('#tgt').value=target;setup();
+ if(d.q){mq.style.display='';mq.innerHTML='<b>❓ প্রশ্ন</b><p style="margin:6px 0;white-space:pre-wrap">'+esc(d.q)+'</p><small style="color:var(--mute)">অ্যানিমেশন ধাপে ধাপে চালিয়ে উত্তরটা নিজে মিলিয়ে নিন।</small>'}else mq.style.display='none';
+ window.scrollTo(0,0)});
+})();
 </script>
 </body>
 </html>
