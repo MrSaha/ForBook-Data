@@ -7,78 +7,23 @@
  if(!nav||!rail)return;
  var brand=rail.querySelector('.rail-brand');
  var header=document.querySelector('header');
-
- /* পাশের ছোট বাটনটা (railPeek) সাইডবার খোলা থাকলেও থাকবে,
-    যাতে নিচের এরো পর্যন্ত না গিয়েই সহজে হাইড করা যায়। */
- var peekChevron=null,peekHomeTop=null,peekHomeLeft=null,peekOnRight=false;
- function ensurePeek(){
-  if(!peek){
-   peek=document.createElement('button');
-   peek.id='railPeek';peek.type='button';
-   document.body.appendChild(peek);
-  }
-  if(peekHomeTop===null){
-   var r=peek.getBoundingClientRect();
-   peekHomeTop=r.height?Math.round(r.top):Math.round(window.innerHeight*0.45);
-   peekHomeLeft=r.width?Math.round(r.left):0;
-   peekOnRight=peekHomeLeft>window.innerWidth/2;
-  }
-  peekChevron=peek.querySelector('.peek-chevron');
-  if(!peekChevron){
-   peekChevron=document.createElement('span');
-   peekChevron.className='peek-chevron';
-   peekChevron.setAttribute('aria-hidden','true');
-   peek.appendChild(peekChevron);
-  }
-  if(!document.getElementById('railPeekToggleStyle')){
-   var st=document.createElement('style');
-   st.id='railPeekToggleStyle';
-   st.textContent=
-    '#railPeek{position:fixed!important;display:flex!important;align-items:center;justify-content:center;'+
-    'width:42px!important;height:52px!important;min-width:42px;min-height:52px;padding:0!important;margin:0!important;'+
-    'z-index:2147483000!important;cursor:pointer;background:Canvas!important;color:CanvasText!important;'+
-    'border:1px solid rgba(120,120,120,.4)!important;'+(peekOnRight?'border-right:0!important;border-radius:14px 0 0 14px!important;':'border-left:0!important;border-radius:0 14px 14px 0!important;')+
-    'box-shadow:0 4px 16px rgba(0,0,0,.22);transition:left .25s ease,transform .15s ease;'+
-    'touch-action:manipulation;-webkit-tap-highlight-color:transparent}'+
-    '#railPeek:active{transform:scale(.96)}'+
-    '#railPeek .peek-bar{display:none!important}'+
-    '#railPeek .peek-chevron{display:block;font-size:30px;line-height:1;font-weight:700;pointer-events:none}';
-   document.head.appendChild(st);
-  }
- }
- function syncPeek(){
-  ensurePeek();
-  var open=body.classList.contains('rail-on')||body.classList.contains('menu');
-  peek.classList.toggle('is-open',open);
-  peek.setAttribute('aria-expanded',open?'true':'false');
-  peek.setAttribute('aria-label',open?'সাইডবার লুকান':'সাইডবার দেখান');
-  peek.title=open?'সাইডবার লুকান':'সাইডবার দেখান';
-  if(peekChevron)peekChevron.textContent=peekOnRight?(open?'›':'‹'):(open?'‹':'›');
-  var left=peekHomeLeft;
-  if(open){
-   var target=(body.classList.contains('menu')&&header)?header:rail;
-   var r=target.getBoundingClientRect();
-   if(r.width>0)left=peekOnRight?Math.max(0,Math.round(r.left-21)):Math.max(0,Math.round(r.right-21));
-  }
-  peek.style.setProperty('left',left+'px','important');
-  peek.style.setProperty('top',peekHomeTop+'px','important');
- }
- function syncPeekSoon(){
-  syncPeek();
-  if(window.requestAnimationFrame)window.requestAnimationFrame(syncPeek);
-  setTimeout(syncPeek,80);
-  setTimeout(syncPeek,320);
- }
- window.addEventListener('resize',syncPeek);
- ensurePeek();
- syncPeek();
+ var peekStyle=peek?getComputedStyle(peek):null;
 
  function setRail(on){
   on=!!on;
   body.classList.toggle('rail-on',on);
+  if(peek){
+   peek.setAttribute('aria-expanded',on?'true':'false');
+   peek.setAttribute('aria-label',on?'মেনু আইকন লুকান':'মেনু আইকন দেখান');
+   peek.style.display=on?peekStyle.display:'';
+   peek.style.visibility=on?peekStyle.visibility:'';
+   peek.style.opacity=on?peekStyle.opacity:'';
+   peek.style.transform=on?peekStyle.transform:'';
+   peek.style.pointerEvents=on?peekStyle.pointerEvents:'';
+   peek.style.zIndex=on?'2147483000':'';
+  }
   if(on){rail.removeAttribute('hidden');rail.setAttribute('aria-hidden','false')}
   else{rail.setAttribute('hidden','');rail.setAttribute('aria-hidden','true')}
-  syncPeekSoon();
  }
  function setDrawer(open){
   open=!!open;
@@ -88,7 +33,6 @@
    brand.setAttribute('aria-label',open?'সাইডবার লুকান':'সাইডবার দেখান');
    brand.title=open?'সাইডবার লুকান':'সাইডবার দেখান';
   }
-  syncPeekSoon();
  }
  function closeDrawer(){setDrawer(false)}
  function openDrawer(){setDrawer(true)}
@@ -268,11 +212,8 @@
 
  if(peek)peek.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
-  if(body.classList.contains('menu')||body.classList.contains('rail-on')){
-   closeDrawer();setRail(false);
-  }else{
-   setRail(true);
-  }
+  if(body.classList.contains('rail-on')){closeDrawer();setRail(false)}
+  else setRail(true);
  });
  var hideBtn=document.getElementById('railHide');
  if(hideBtn)hideBtn.addEventListener('click',function(e){
