@@ -272,8 +272,10 @@ binary:{n:'বাইনারি সার্চ',k:'search',c:['O(1)','O(log n)
 stack:{n:'স্ট্যাক',k:'ds',c:['O(1)','O(1)','O(1)','O(n)'],d:'LIFO: যে সবার শেষে ঢুকেছে সে-ই সবার আগে বের হয়। push দিয়ে ঢোকে, pop দিয়ে বের হয়।'},
 queue:{n:'কিউ',k:'ds',c:['O(1)','O(1)','O(1)','O(n)'],d:'FIFO: যে আগে ঢুকেছে সে-ই আগে বের হয়। enqueue দিয়ে পেছনে ঢোকে, dequeue দিয়ে সামনে থেকে বের হয়।'},
 linked:{n:'লিঙ্কড লিস্ট',k:'list',l:['মাথায় যোগ','শেষে যোগ','খোঁজা','জায়গা'],c:['O(1)','O(n)','O(n)','O(n)'],d:'প্রতিটি নোড পরের নোডকে ধরে থাকে। মাথায় যোগ করা সহজ, কিন্তু শেষে যোগ করতে বা কিছু খুঁজতে পুরো লিস্ট ঘুরতে হয়।'},
-bst:{n:'বাইনারি সার্চ ট্রি',k:'tree',c:['O(log n)','O(log n)','O(n)','O(n)'],d:'ছোট সংখ্যা বামে, বড় সংখ্যা ডানে। ইনঅর্ডার ট্রাভার্সালে সংখ্যাগুলো সাজানো অবস্থায় পাওয়া যায়। সাজানো ইনপুট দিলে গাছ লম্বা হয়ে সবচেয়ে খারাপ অবস্থা দেখা যায়।'},
+bst:{n:'বাইনারি সার্চ ট্রি',k:'tree',c:['O(log n)','O(log n)','O(n)','O(n)'],d:'ছোট সংখ্যা বামে, বড় সংখ্যা ডানে। ইনঅর্ডার ট্রাভার্সালে সংখ্যাগুলো সাজানো অবস্থায় পাওয়া যায়। সাজানো ইনপুট দিলে গাছ লম্বা হয়ে সবচেয়ে খারাপ অবস্থা দেখা যায়। শেষে ইনঅর্ডার (বাম-নোড-ডান), প্রিঅর্ডার (নোড-বাম-ডান) ও পোস্টঅর্ডার (বাম-ডান-নোড) তিনটি ট্রাভার্সালই ধাপে ধাপে দেখানো হয়।'},
 heap:{n:'মিন-হিপ',k:'tree',l:['সবচেয়ে ছোটটি দেখা','যোগ (insert)','বের করা (extract-min)','জায়গা'],c:['O(1)','O(log n)','O(log n)','O(n)'],d:'সম্পূর্ণ বাইনারি গাছ, যেখানে বাবা সবসময় সন্তানদের চেয়ে ছোট। তাই সবচেয়ে ছোট সংখ্যাটি সবসময় মূলে থাকে।'},
+maxheap:{n:'ম্যাক্স-হিপ',k:'tree',l:['সবচেয়ে বড়টি দেখা','যোগ (insert)','বের করা (extract-max)','জায়গা'],c:['O(1)','O(log n)','O(log n)','O(n)'],d:'সম্পূর্ণ বাইনারি গাছ, যেখানে বাবা সবসময় সন্তানদের চেয়ে বড়। তাই সবচেয়ে বড় সংখ্যাটি সবসময় মূলে থাকে।'},
+cqueue:{n:'সার্কুলার কিউ',k:'ds',c:['O(1)','O(1)','O(n)','O(n)'],d:'ধারণক্ষমতা ৫-এর নির্দিষ্ট অ্যারে; শেষ ঘরের পর আবার প্রথম ঘরে ফেরা যায় (wraparound)। rear = (rear+1) % N, front = (front+1) % N। count = N হলে কিউ পূর্ণ। ঘরের নম্বরের পাশে F = front, R = rear।'},
 hash:{n:'হ্যাশ টেবিল',k:'hash',c:['O(1)','O(1)','O(n)','O(n)'],d:'সংখ্যাকে ৭ দিয়ে ভাগ করে বাকি দিয়ে ঘর ঠিক হয়। দুটি সংখ্যা একই ঘরে পড়লে সংঘর্ষ হয়, তখন সেই ঘরে চেইন তৈরি হয়।'},
 bfs:{n:'গ্রাফ BFS',k:'graph',l:['সময়','জায়গা'],c:['O(V+E)','O(V)'],d:'কিউ ব্যবহার করে স্তরে স্তরে এগোয়। আগে কাছের সব প্রতিবেশী, তারপর তাদের প্রতিবেশী। সবচেয়ে কম ধাপের পথ খুঁজতে কাজে লাগে।'},
 dfs:{n:'গ্রাফ DFS',k:'graph',l:['সময়','জায়গা'],c:['O(V+E)','O(V)'],d:'স্ট্যাক ব্যবহার করে একদিকে যতটা সম্ভব গভীরে যায়, আটকে গেলে ফিরে এসে অন্য পথে যায়।'},
@@ -310,6 +312,8 @@ queue:{la:'অপারেশন',lb:'আকার',inst:1,fa:(f,i)=>i,fb:sz,ls:
 linked:{la:'নোড ঘোরা',lb:'পরিবর্তন',fa:cF,fb:f=>f.s.length||f.p.length?1:0,ls:'নোডের সংখ্যা',sp:sz,spn:'প্রতিটি নোডে মান ছাড়াও পরের নোডের ঠিকানা (পয়েন্টার) রাখতে হয়, তাই অ্যারের চেয়ে একটু বেশি জায়গা লাগে।',g:n=>n},
 bst:{la:'তুলনা',lb:'নোড বসানো',fa:cF,fb:mF,ls:'গাছের নোড',sp:f=>f.tn.length,spn:'প্রতিটি সংখ্যার জন্য একটি নোড লাগে। জায়গা O(n)।',g:n=>lg(n)},
 heap:{la:'তুলনা',lb:'অদলবদল/বসানো',fa:cF,fb:mF,ls:'হিপের আকার',sp:sz,spn:'হিপ একটি অ্যারেতেই থাকে, আলাদা পয়েন্টার লাগে না। জায়গা O(n)।',g:n=>lg(n)},
+maxheap:{la:'তুলনা',lb:'অদলবদল/বসানো',fa:cF,fb:mF,ls:'হিপের আকার',sp:sz,spn:'হিপ একটি অ্যারেতেই থাকে, আলাদা পয়েন্টার লাগে না। জায়গা O(n)।',g:n=>lg(n)},
+cqueue:{la:'অপারেশন',lb:'ব্যবহৃত ঘর',inst:1,fa:(f,i)=>i,fb:f=>f.a.filter(x=>x!=='').length,ls:'মোট ঘর',sp:()=>5,spn:'ঘরের সংখ্যা N স্থির, তাই জায়গা O(N)। প্রতিটি enqueue/dequeue-এ শুধু index বদলায়, কিছু সরাতে হয় না, তাই O(1)।',g:n=>1},
 hash:{la:'বসানো',lb:'সংঘর্ষ',fa:f=>f.hc!==undefined?1:0,fb:f=>f.hc===true?1:0,ls:'মোট উপাদান',sp:f=>f.bk.reduce((t,x)=>t+x.length,0),spn:'৭টি ঘরের অ্যারে আর সংঘর্ষের চেইন মিলিয়ে জায়গা O(n)। সংঘর্ষ কম হলে খোঁজা O(1)।',g:n=>1},
 bfs:{la:'দেখা নোড',lb:'অপেক্ষায়',inst:1,fa:f=>f.d.length,fb:f=>f.c.length,ls:'কিউ/স্ট্যাকের আকার',sp:f=>f.c.length,spn:'দেখা নোডের তালিকা আর কিউ মিলিয়ে সবচেয়ে বেশি V টি নোড ধরে রাখতে হতে পারে। জায়গা O(V)।'},
 dijkstra:{la:'এজ পরীক্ষা',lb:'দূরত্ব আপডেট',fa:f=>f.ec&&f.ec.length?1:0,fb:f=>f.rx?1:0,ls:'dist অ্যারের ঘর',sp:()=>6,spn:'প্রতিটি নোডের জন্য দূরত্ব আর আগের নোড মনে রাখতে হয়। জায়গা O(V)।',ex:['প্রতিটি এজ সর্বোচ্চ দুইবার',()=>16],fixed:1},
@@ -525,22 +529,42 @@ function gen(){
     cur=cur[k]}});
   const vis=[];const io=n=>{if(!n)return;io(n.l);vis.push(n.v);T2({d:vis.slice(),p:[n.v]},`ইনঅর্ডার: ${vis.join(', ')}`);io(n.r)};
   io(root);
- }else if(topic==='heap'){
+  const pr=[];const pre=n=>{if(!n)return;pr.push(n.v);T2({d:pr.slice(),p:[n.v]},`প্রিঅর্ডার: ${pr.join(', ')}`);pre(n.l);pre(n.r)};
+  pre(root);
+  const po=[];const post=n=>{if(!n)return;post(n.l);post(n.r);po.push(n.v);T2({d:po.slice(),p:[n.v]},`পোস্টঅর্ডার: ${po.join(', ')}`)};
+  post(root);
+ }else if(topic==='heap'||topic==='maxheap'){
+  const mx=topic==='maxheap',nm=mx?'ম্যাক্স-হিপ':'মিন-হিপ',ex=mx?'extract-max':'extract-min',tp=mx?'বড়':'ছোট',bt=(x,y)=>mx?x>y:x<y;
   const h=[];
   const H=(o,t)=>P(h,Object.assign({tn:h.map((v,i)=>{const lv=Math.floor(Math.log2(i+1));return{id:i,v,x:(i+1-(1<<lv)+0.5)/(1<<lv),y:lv,par:i?((i-1)>>1):-1}})},o),t);
-  H({},'খালি মিন-হিপ');
+  H({},`খালি ${nm}`);
   a.slice(0,8).forEach(v=>{h.push(v);let i=h.length-1;H({s:[i]},`${v} সবার শেষে বসলো`);
    while(i>0){const p=(i-1)>>1;H({c:[i,p]},`${h[i]} কে বাবা ${h[p]} এর সাথে তুলনা`);
-    if(h[i]<h[p]){[h[i],h[p]]=[h[p],h[i]];H({s:[i,p]},`${h[p]} ছোট, তাই উপরে উঠলো`);i=p}else break}});
-  H({p:[0]},`মূলে সবচেয়ে ছোট সংখ্যা ${h[0]}`);
-  const m=h[0];h[0]=h[h.length-1];h.pop();H({s:[0]},`extract-min: ${m} বের হলো, শেষের সংখ্যা মূলে এলো`);
+    if(bt(h[i],h[p])){[h[i],h[p]]=[h[p],h[i]];H({s:[i,p]},`${h[p]} ${tp}, তাই উপরে উঠলো`);i=p}else break}});
+  H({p:[0]},`মূলে সবচেয়ে ${tp} সংখ্যা ${h[0]}`);
+  const m=h[0];h[0]=h[h.length-1];h.pop();H({s:[0]},`${ex}: ${m} বের হলো, শেষের সংখ্যা মূলে এলো`);
   let i=0;
   while(true){const l=2*i+1,r=l+1;let s=i;
-   if(l<h.length){H({c:[l,s]},`${h[l]} কে ${h[s]} এর সাথে তুলনা`);if(h[l]<h[s])s=l}
-   if(r<h.length){H({c:[r,s]},`${h[r]} কে ${h[s]} এর সাথে তুলনা`);if(h[r]<h[s])s=r}
+   if(l<h.length){H({c:[l,s]},`${h[l]} কে ${h[s]} এর সাথে তুলনা`);if(bt(h[l],h[s]))s=l}
+   if(r<h.length){H({c:[r,s]},`${h[r]} কে ${h[s]} এর সাথে তুলনা`);if(bt(h[r],h[s]))s=r}
    if(s===i)break;[h[i],h[s]]=[h[s],h[i]];H({s:[i,s]},`${h[s]} নিচে নামলো`);i=s}
   H({d:h.map((_,k)=>k)},'হিপ আবার ঠিক হলো');
- }else if(topic==='hash'){
+ }else if(topic==='cqueue'){
+  const N=5,arr=Array(N).fill('');let fr=0,rr=-1,cnt=0,k=0;
+  const Q=(o,t)=>P(arr,Object.assign({fr,rr},o),t);
+  Q({},`খালি সার্কুলার কিউ: ধারণক্ষমতা N = ${N}, front = 0, rear = -1, count = 0`);
+  const enq=()=>{const v=a[k++%a.length];
+   if(cnt===N){Q({c:[rr]},`${v} ঢোকানো যাবে না: count = ${cnt} = N, তাই কিউ পূর্ণ (overflow)`);return}
+   const o=rr;rr=(rr+1)%N;arr[rr]=v;cnt++;
+   Q({p:[rr]},`enqueue(${v}): rear = (${o}+1) % ${N} = ${rr}, count = ${cnt}`)};
+  const deq=()=>{if(cnt===0){Q({},'কিউ খালি (underflow): count = 0');return}
+   const v=arr[fr],o=fr;arr[fr]='';fr=(fr+1)%N;cnt--;
+   Q({s:[o]},`dequeue(): ${v} বের হলো, front = (${o}+1) % ${N} = ${fr}, count = ${cnt}`)};
+  for(let j=0;j<N;j++)enq();
+  enq();deq();deq();enq();enq();
+  Q({},`শেষ: front = ${fr}, rear = ${rr}, count = ${cnt}। rear ঘুরে শুরুর ঘরে ফিরেছে (wraparound)`);
+ }
+ else if(topic==='hash'){
   const M=7,b=Array.from({length:M},()=>[]);
   const B=(o,t)=>P([],Object.assign({bk:b.map(x=>x.slice())},o),t);
   B({},`হ্যাশ ফাংশন: সংখ্যা % ${M}`);
@@ -708,11 +732,12 @@ function render(){
  f.a.forEach((v,i)=>{
   let c='';
   if(f.d.includes(i))c='d';if(f.p.includes(i))c='p';if(f.c.includes(i))c='c';if(f.s.includes(i))c='s';if(f.f.includes(i))c='f';
-  if(f.r&&(i<f.r[0]||i>f.r[1]))c+=' x';
+  if(f.r&&(i<f.r[0]||i>f.r[1]))c+=' x';if(topic==='cqueue'&&v==='')c+=' x';
   const ht=(k==='ds'||k==='list')?'':`style="height:calc(${(v/mx).toFixed(4)} * var(--bh) + 30px)"`;
   let tag='';
   if(topic==='stack'&&f.p.includes(i))tag='<span class="tag">top</span>';
   if(topic==='linked'&&i===0)tag='<span class="tag">head</span>';
+  if(topic==='cqueue'){const F=i===f.fr,R=i===f.rr;tag='<span class="tag">'+i+(F&&R?' F·R':F?' F':R?' R':'')+'</span>'}
   if(topic==='queue'){if(i===0)tag='<span class="tag">front</span>';else if(i===f.a.length-1)tag='<span class="tag">rear</span>'}
   h+=`<div class="bar ${c}" ${ht}>${v}${tag}</div>`});
  st.innerHTML=h}
@@ -783,8 +808,8 @@ function apply(){
 const GROUPS=[
  {name:'সর্টিং',keys:['bubble','selection','insertion','merge','quick']},
  {name:'সার্চিং',keys:['linear','binary']},
- {name:'ডেটা স্ট্রাকচার',keys:['stack','queue','linked','hash']},
- {name:'ট্রি ও হিপ',keys:['bst','heap']},
+ {name:'ডেটা স্ট্রাকচার',keys:['stack','queue','cqueue','linked','hash']},
+ {name:'ট্রি ও হিপ',keys:['bst','heap','maxheap']},
  {name:'গ্রাফ অ্যালগরিদম',keys:['bfs','dfs','dijkstra','kruskal','prim']},
  {name:'নেটওয়ার্ক',keys:['network']},
  {name:'Expression Conversion',keys:['conv_ip','conv_io','conv_pi','conv_po','conv_oi','conv_op']},
@@ -941,10 +966,14 @@ const PG={
   m:(s,i,e)=>e?-1:i===0?0:has(s,'নেওয়া হলো')?3:has(s,'বাদ')?4:has(s,'পরীক্ষা')?[1,2]:-1},
  prim:{l:['tree = {start}','while tree-তে সব নোড নেই:','  for edge (u, v, w) tree-র সীমানায়:','    সবচেয়ে ছোট edge মনে রাখো','  সেই edge নাও; নতুন নোড tree-তে ঢোকাও'],
   m:(s,i,e)=>e?-1:i===0?0:has(s,'নেওয়া হলো')?[1,4]:has(s,'দেখা হলো')?[2,3]:-1},
- bst:{l:['insert(v): root না থাকলে v-ই root','cur = root','while true: v কে cur-এর সাথে তুলনা','  v < cur ? বামে যাও : ডানে যাও','  ফাঁকা জায়গা পেলে v বসাও','inorder: বাম → নোড → ডান'],
-  m:(s,i,e)=>has(s,'খালি গাছ','হলো মূল')?0:has(s,'ইনঅর্ডার')?5:has(s,'বসলো')?4:has(s,'তুলনা')?[2,3]:-1},
+ bst:{l:['insert(v): root না থাকলে v-ই root','cur = root','while true: v কে cur-এর সাথে তুলনা','  v < cur ? বামে যাও : ডানে যাও','  ফাঁকা জায়গা পেলে v বসাও','inorder: বাম → নোড → ডান','preorder: নোড → বাম → ডান','postorder: বাম → ডান → নোড'],
+  m:(s,i,e)=>has(s,'খালি গাছ','হলো মূল')?0:has(s,'ইনঅর্ডার')?5:has(s,'প্রিঅর্ডার')?6:has(s,'পোস্টঅর্ডার')?7:has(s,'বসলো')?4:has(s,'তুলনা')?[2,3]:-1},
  heap:{l:['insert: v কে শেষে বসাও','while i > 0 and h[i] < h[parent]:','  parent-এর সাথে swap; i = parent','extract-min: h[0] = শেষ মান; pop','sift-down: ছোট child-এর সাথে swap'],
   m:(s,i,e,fr)=>{const x=fr.findIndex(q=>(q.n||'').includes('extract-min'));return e||has(s,'আবার ঠিক')?-1:has(s,'খালি')||has(s,'সবার শেষে')?0:has(s,'extract-min','মূলে সবচেয়ে')?3:has(s,'উপরে উঠলো')?2:has(s,'নিচে নামলো')?4:has(s,'তুলনা')?(x>=0&&i>x?4:1):-1}},
+ maxheap:{l:['insert: v কে শেষে বসাও','while i > 0 and h[i] > h[parent]:','  parent-এর সাথে swap; i = parent','extract-max: h[0] = শেষ মান; pop','sift-down: বড় child-এর সাথে swap'],
+  m:(s,i,e,fr)=>{const x=fr.findIndex(q=>(q.n||'').includes('extract-max'));return e||has(s,'আবার ঠিক')?-1:has(s,'খালি')||has(s,'সবার শেষে')?0:has(s,'extract-max','মূলে সবচেয়ে')?3:has(s,'উপরে উঠলো')?2:has(s,'নিচে নামলো')?4:has(s,'তুলনা')?(x>=0&&i>x?4:1):-1}},
+ cqueue:{l:['enqueue: count == N হলে overflow','rear = (rear + 1) % N; arr[rear] = v; count++','dequeue: v = arr[front]','front = (front + 1) % N; count--'],
+  m:(s,i,e)=>has(s,'পূর্ণ')?0:has(s,'enqueue')?[1]:has(s,'dequeue')?[2,3]:has(s,'underflow')?2:-1},
  hash:{l:['h = key % M','bucket = table[h]','if bucket ভরা: সংঘর্ষ → chain-এ যোগ','bucket.append(key)'],
   m:(s,i)=>has(s,'সংঘর্ষ')?[2,3]:has(s,'হ্যাশ ফাংশন')?0:has(s,'তাই ঘর')?[0,1]:has(s,'বসলো')?3:-1}
 };
