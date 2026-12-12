@@ -105,5 +105,33 @@ function attachWritten(el,id,q){var h=hitForWritten(id);if(!el||!h||el.querySele
  btn(h.t,true);h.m.forEach(function(t){btn(t,false)});el.appendChild(row);return true}
 function writtenStats(){var by={},ex=0,ap=0,k;for(k in VZ_W){var h=hitForWritten(k);by[h.t]=(by[h.t]||0)+1;if(h.approx)ap++;else ex++}
  return {total:ex+ap,exact:ex,approx:ap,byTopic:by}}
-window.VisualizationLab={open:open,close:close,showLinked:showLinked,stats:stats,hitFor:hitFor,hitForWritten:hitForWritten,openWritten:openWritten,attachWritten:attachWritten,writtenStats:writtenStats,writtenIds:function(){return Object.keys(VZ_W)}};
+/* ===== লিখিত অংশের ল্যাব ফিল্টার ও কার্ডের বোতাম ===== */
+var wsel=null;
+function refreshWSel(){if(!wsel)return;var d;try{d=DB.filter(inWPart)}catch(e){return}
+ var by={},all=0,ex=0,ap=0,en=isEn(),cur=wsel.value;
+ d.forEach(function(x){var h=hitForWritten(x.id);if(!h)return;all++;if(h.approx)ap++;else ex++;
+  [h.t].concat(h.m).filter(function(t,i,a){return a.indexOf(t)===i}).forEach(function(t){by[t]=(by[t]||0)+1})});
+ var html='<option value="">'+(en?'🔬 Lab: all questions':'🔬 ল্যাব: সব প্রশ্ন')+'</option>'+
+  '<option value="all">'+(en?'🔬 Lab-linked (':'🔬 ল্যাব-লিঙ্কড (')+all+')</option>'+
+  '<option value="exact">'+(en?'✅ Exact match (':'✅ হুবহু মিল (')+ex+')</option>'+
+  '<option value="approx">'+(en?'💡 Concept only (':'💡 ধারণা / আনুমানিক (')+ap+')</option>'+
+  '<optgroup label="'+(en?'By topic':'টপিক অনুযায়ী')+'">';
+ Object.keys(by).sort(function(a,b){return by[b]-by[a]}).forEach(function(k){html+='<option value="t:'+k+'">'+esc(VZ_NAMES[k]||k)+' ('+by[k]+')</option>'});
+ if(cur.indexOf('t:')===0&&!by[cur.slice(2)])html+='<option value="'+esc(cur)+'">'+esc(VZ_NAMES[cur.slice(2)]||cur.slice(2))+' (0)</option>';
+ html+='</optgroup>';
+ if(wsel._html!==html){wsel._html=html;wsel.innerHTML=html;wsel.value=cur}}
+function passWritten(id){var v=wsel?wsel.value:'';if(!v)return true;var h=hitForWritten(id);if(!h)return false;
+ if(v==='all')return true;if(v==='exact')return !h.approx;if(v==='approx')return h.approx;
+ var t=v.slice(2);return h.t===t||h.m.indexOf(t)>-1}
+function decorateWritten(){var list=document.getElementById('list');if(!list)return;refreshWSel();
+ Array.prototype.forEach.call(list.children,function(card){var s=card.querySelector('[data-act="star"][data-id]');if(!s)return;
+  var id=s.getAttribute('data-id'),x;try{x=DB.filter(function(q){return String(q.id)===id})[0]}catch(e){}
+  if(x)attachWritten(card,id,x.q)})}
+function watchWritten(){var list=document.getElementById('list'),tb=document.getElementById('bookToolbar');if(!list||!tb||wsel)return;
+ wsel=document.createElement('select');wsel.id='vzWFilter';wsel.setAttribute('aria-label',isEn()?'Algorithm Lab filter':'অ্যালগরিদম ল্যাব ফিল্টার');
+ wsel.onchange=function(){try{limit=100;render()}catch(e){}};
+ tb.appendChild(wsel);decorateWritten();
+ new MutationObserver(decorateWritten).observe(list,{childList:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchWritten);else watchWritten();
+window.VisualizationLab={passWritten:passWritten,open:open,close:close,showLinked:showLinked,stats:stats,hitFor:hitFor,hitForWritten:hitForWritten,openWritten:openWritten,attachWritten:attachWritten,writtenStats:writtenStats,writtenIds:function(){return Object.keys(VZ_W)}};
 })();

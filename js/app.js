@@ -464,7 +464,6 @@ function card(x){const v=isRev(x.id),r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]
  if(v){const _rt=(S.rtag&&S.rtag[x.id])||[];h+='<div class="rtags"><span class="rl">'+(LANG==='en'?'Why revise? (tag your weakness)':'কেন রিভিশন? (দুর্বলতার ধরন বাছুন)')+'</span>'+RTAGS.map(g=>'<button type="button" class="rt'+(_rt.indexOf(g.k)>=0?' on':'')+'" data-act="rtag" data-t="'+g.k+'" data-id="'+id+'" title="'+g.tip+'">'+g.i+' '+g.n+'</button>').join('')+'</div>'}
  h+='<div class="bar"><button class="'+(r?'on':'o')+'" data-act="read" data-id="'+id+'">'+(r?(I18N[LANG]||I18N.bn).markedRead:(I18N[LANG]||I18N.bn).markRead)+'</button><button class="rv '+(v?'on':'o')+'" data-act="rev" data-id="'+id+'">'+(v?(I18N[LANG]||I18N.bn).markedRev:(I18N[LANG]||I18N.bn).markRev)+'</button>';
  if(x.a)h+='<button class="o" data-act="share" data-id="'+id+'">'+(LANG==='en'?'📤 Share':'📤 শেয়ার')+'</button>';
- try{const _vz=window.VisualizationLab&&VisualizationLab.hitForWritten&&VisualizationLab.hitForWritten(x.id);if(_vz){const _nm=(t)=>t;h+='<button class="o vz-go" data-act="viz" data-id="'+id+'" data-t="'+_vz.t+'" title="'+(_vz.approx?'আনুমানিক মিল':'অ্যালগরিদম ল্যাব')+'">'+(_vz.approx?'▶ ধারণা দেখুন':'▶ ভিজুয়ালাইজ করো')+'</button>';_vz.m.forEach(t=>{h+='<button class="o vz-go" data-act="viz" data-id="'+id+'" data-t="'+t+'">▶ '+t.toUpperCase()+'</button>'})}}catch(e){}
  if(admin)h+='<button class="o" data-act="edit" data-id="'+id+'">✎ সম্পাদনা</button><button class="o dg" data-act="del" data-id="'+id+'">মুছুন</button>';
  return h+'</div></div>'}
 
@@ -518,7 +517,7 @@ function updateProgress(){
 function render(){const t=(typeof I18N!=='undefined'&&I18N[LANG])||{roleA:'অ্যাডমিন',roleU:'ইউজার',adminLogout:'লগআউট',adminLogin:'অ্যাডমিন লগইন'};$('role').textContent=admin?t.roleA:t.roleU;$('role').className='pill'+(admin?' ad':'');$('adminBtn').textContent=admin?t.adminLogout:t.adminLogin;$('admin').hidden=!admin;if(!admin){$('pwb').hidden=true;$('pwm').textContent=''}
  const v=+$('ch').value,s=$('s').value,df=+$('df').value,st=$('st').value,out=[];
  const _avg=avgReadTime();
- for(const x of DB){if(!inWPart(x))continue;if(v&&x.ch!==v)continue;if(df>=0&&x.d!==df)continue;const r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]||0);const tSpent=+(S.time&&S.time[x.id]||0);if(st==='unread'&&r)continue;if(st==='read'&&!r)continue;if(st==='star'&&!f)continue;if(st==='rev'&&!isRev(x.id,_avg))continue;if(st==='slow'){const isSlow=tSpent>=MAX_READ_SEC||(_avg>0&&tSpent>_avg*1.6);if(!isSlow)continue;}if(/^s[123]$/.test(st)&&f!==+st[1])continue;if(st.indexOf('rt_')===0){if(!isRev(x.id,_avg))continue;const _tg=(S.rtag&&S.rtag[x.id])||[];if(_tg.indexOf(st.slice(3))<0)continue}if(!match(x,s))continue;out.push(x)}
+ for(const x of DB){if(!inWPart(x))continue;if(v&&x.ch!==v)continue;if(df>=0&&x.d!==df)continue;const r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]||0);const tSpent=+(S.time&&S.time[x.id]||0);if(st==='unread'&&r)continue;if(st==='read'&&!r)continue;if(st==='star'&&!f)continue;if(st==='rev'&&!isRev(x.id,_avg))continue;if(st==='slow'){const isSlow=tSpent>=MAX_READ_SEC||(_avg>0&&tSpent>_avg*1.6);if(!isSlow)continue;}if(/^s[123]$/.test(st)&&f!==+st[1])continue;if(st.indexOf('rt_')===0){if(!isRev(x.id,_avg))continue;const _tg=(S.rtag&&S.rtag[x.id])||[];if(_tg.indexOf(st.slice(3))<0)continue}if(window.VisualizationLab&&VisualizationLab.passWritten&&!VisualizationLab.passWritten(x.id))continue;if(!match(x,s))continue;out.push(x)}
  $('list').innerHTML=out.slice(0,limit).map(card).join('');$('more').hidden=out.length<=limit;
  const cnt={};DB.forEach(x=>x.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
  if(WPART==='py'&&WSEC==='ex'){DB.forEach(x=>{if(inWPart(x))examList(x).forEach(e=>{cnt[e]=(cnt[e]||0)+100000})})}
@@ -542,7 +541,6 @@ function render(){const t=(typeof I18N!=='undefined'&&I18N[LANG])||{roleA:'অ�
 }
 function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,y=window.scrollY;
  if(a==='share'){shareOpen('w',id);return}
- if(a==='viz'){const qe=b.closest('.q'),qt=qe&&qe.querySelector('.qt');try{VisualizationLab.openWritten(id,qt?qt.textContent:'',b.dataset.t)}catch(e){}return}
  if(a==='rtag'){const k=b.dataset.t;S.rtag=S.rtag||{};const cur=(S.rtag[id]||[]).slice(),i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else cur.push(k);if(cur.length)S.rtag[id]=cur;else delete S.rtag[id];saveMarks();render();window.scrollTo(0,y);return}
  if(a==='show'){const d=b.nextElementSibling;const opening=d.hidden;d.hidden=!d.hidden;if(opening){openAnswers.add(id);startTimer(id);limitRunningTimers(id)}else{stopTimer(id);openAnswers.delete(id)}return}
  if(a==='filterslow'){stopAllTimers();openAnswers.clear();$('st').value='slow';$('s').value='';limit=100;document.body.classList.remove('menu');render();window.scrollTo(0,0);return}
@@ -1885,7 +1883,7 @@ function progChFill(id,key,items){
 /* reset EVERYTHING: search box + written/MCQ filters + progress selectors */
 function resetAllFilters(){
   var set=function(id,v){var e=$(id);if(e)e.value=v};
-  set('s','');set('ch','0');set('df','-1');set('st','all');
+  set('s','');set('ch','0');set('df','-1');set('st','all');set('vzWFilter','');set('vzFilter','');
   set('mcqCh','0');set('mcqDiff','-1');set('mcqSt','all');set('progCh','0');set('mpCh','0');
   try{localStorage.removeItem('itqa_pgch_w');localStorage.removeItem('itqa_pgch_m')}catch(e){}
   try{savePF('w');savePF('m')}catch(e){}
