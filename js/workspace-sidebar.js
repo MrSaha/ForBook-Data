@@ -184,17 +184,22 @@
    try{if(window.SkimThrough&&typeof window.SkimThrough.open==='function')window.SkimThrough.open()}catch(e){}
    return;
   }
+  if(key==='cloze'){
+   closeDrawer();
+   try{if(window.ClozeMode&&typeof window.ClozeMode.open==='function')window.ClozeMode.open()}catch(e){}
+   return;
+  }
+  if(key==='compare'){
+   closeDrawer();
+   try{if(window.CompareCards&&typeof window.CompareCards.open==='function')window.CompareCards.open()}catch(e){}
+   return;
+  }
   if(key==='visual'){
    closeDrawer();
    try{if(window.VisualizationLab&&typeof window.VisualizationLab.open==='function')window.VisualizationLab.open()}catch(e){}
    return;
   }
-  if(key==='logic'){
-    closeDrawer();
-    try{if(window.LogicPuzzle&&typeof window.LogicPuzzle.open==='function')window.LogicPuzzle.open()}catch(e){}
-    return;
-   }
-   if(key==='flashcards'){
+  if(key==='flashcards'){
    closeDrawer();
    try{
     if(window.Flashcards&&typeof window.Flashcards.open==='function')window.Flashcards.open();
@@ -309,29 +314,4 @@
  var saved=null;try{saved=localStorage.getItem(RAIL_KEY)}catch(e){}
  setRail(saved==='1');
  window.addEventListener('resize',function(){if(body.classList.contains('rail-on'))placePeek(true)});
-})();
-
-/* Desktop: hide / show the pinned sidebar, remembered across visits */
-(function(){
- var B=document.body,KEY='itqa_side_off',mq=window.matchMedia('(min-width:1100px)');
- function set(off,gone){
-  B.classList.toggle('side-off',off);B.classList.toggle('rail-gone',off&&gone);
-  B.classList.remove('menu');
-  try{localStorage.setItem(KEY,off?(gone?'2':'1'):'0')}catch(e){}
- }
- try{var v=localStorage.getItem(KEY);if(v==='1'||v==='2'){B.classList.add('side-off');if(v==='2')B.classList.add('rail-gone')}}catch(e){}
- var h=document.createElement('button');h.type='button';h.id='sideHandle';
- h.title='সাইডবার লুকান / দেখান';h.setAttribute('aria-label',h.title);
- h.innerHTML='<span></span><span></span><span></span>';B.appendChild(h);
- h.onclick=function(){var show=B.classList.contains('side-off');set(!show,!show)};
- window.addEventListener('click',function(e){
-  if(!mq.matches||!e.target.closest)return;
-  var t=e.target,off=B.classList.contains('side-off'),stop=true;
-  if(t.closest('#closeMenu'))set(true,false);
-  else if(t.closest('#appRail .rail-brand'))set(!off,false);
-  else if(t.closest('#railHide'))set(true,true);
-  else if(off&&t.closest('#railPeek'))set(false,false);
-  else{stop=false;if(off&&t.closest('#appRail [data-go],#appRail [data-open-menu]'))set(false,false)}
-  if(stop){e.preventDefault();e.stopImmediatePropagation()}
- },true);
 })();
