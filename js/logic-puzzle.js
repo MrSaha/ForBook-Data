@@ -99,6 +99,105 @@ function gDisk(){for(;;){
  return{tag:'🎯 Disk Scheduling · '+a,title:a+'-এ হেড মোট কত সিলিন্ডার সরবে?',
   body:'<div>হেড এখন: <b>'+h+'</b></div><div>রিকোয়েস্ট কিউ: '+req.map(function(x){return '<span class="lp-chip">'+x+'</span>'}).join('')+'</div>'+(a==='LOOK'?'<div class="meta">LOOK: হেড আগে বড় সিলিন্ডারের দিকে যায়, শেষ রিকোয়েস্টে পৌঁছে উল্টো ঘোরে</div>':''),
   opts:r.opts,ans:r.ans,exp:a+' ক্রম: '+h+' → '+rs[a].ord.join(' → ')+' ⇒ মোট '+c+' সিলিন্ডার।'}}}
+/* ---------- DSA: Tree traversal, Sorting ট্রেস, Postfix ---------- */
+function chips(a){return a.map(function(x){return '<span class="lp-chip">'+x+'</span>'}).join('')}
+function bst(keys){var root=null;keys.forEach(function(k){var n={k:k,l:null,r:null};if(!root){root=n;return}
+  var c=root;for(;;){var s=k<c.k?'l':'r';if(!c[s]){c[s]=n;return}c=c[s]}});return root}
+function walk(n,type,out){if(!n)return out;if(type==='Preorder')out.push(n.k);walk(n.l,type,out);if(type==='Inorder')out.push(n.k);walk(n.r,type,out);if(type==='Postorder')out.push(n.k);return out}
+function levels(root){var q=[root],o=[];while(q.length){var n=q.shift();o.push(n.k);if(n.l)q.push(n.l);if(n.r)q.push(n.r)}return o}
+function gTree(){for(;;){
+  var keys=shuf([10,20,30,40,50,60,70,80,90]).slice(0,7),t=bst(keys),type=pick(['Preorder','Postorder','Level order']);
+  var all={'Preorder':walk(t,'Preorder',[]),'Inorder':walk(t,'Inorder',[]),'Postorder':walk(t,'Postorder',[]),'Level order':levels(t)};
+  var str=function(a){return a.join(', ')},r=mk(str(all[type]),Object.keys(all).map(function(k){return str(all[k])}).concat([str(keys)]));if(!r)continue;
+  return{tag:'🎯 BST · '+type,title:'নিচের সংখ্যাগুলো ক্রমানুসারে ফাঁকা BST-তে insert করলে '+type+' traversal কী হবে?',
+   body:'<div>Insert ক্রম: '+chips(keys)+'</div>',opts:r.opts,ans:r.ans,
+   exp:type+': '+str(all[type])+'। তুলনার জন্য Inorder (সবসময় sorted): '+str(all.Inorder)+'।'}}}
+function sortPass(a,algo,passes){a=a.slice();var n=a.length,i,j,t,m;
+  for(i=0;i<passes;i++){
+   if(algo==='Bubble Sort'){for(j=0;j<n-1-i;j++)if(a[j]>a[j+1]){t=a[j];a[j]=a[j+1];a[j+1]=t}}
+   else if(algo==='Selection Sort'){m=i;for(j=i+1;j<n;j++)if(a[j]<a[m])m=j;t=a[i];a[i]=a[m];a[m]=t}
+   else{t=a[i+1];for(j=i;j>=0&&a[j]>t;j--)a[j+1]=a[j];a[j+1]=t}}
+  return a}
+function gSort(){for(;;){
+  var names=['Bubble Sort','Selection Sort','Insertion Sort'],algo=pick(names),a=shuf([11,14,19,23,27,35,42,58,64]).slice(0,6);
+  var str=function(x){return x.join(', ')},c=str(sortPass(a,algo,2));
+  var r=mk(c,names.map(function(n){return str(sortPass(a,n,2))}).concat([str(sortPass(a,algo,1)),str(sortPass(a,algo,3))]));if(!r)continue;
+  return{tag:'🎯 Sorting ট্রেস · '+algo,title:algo+' (ছোট থেকে বড়) — ২টি pass শেষে array কেমন হবে?',
+   body:'<div>শুরুর array: '+chips(a)+'</div>'+(algo==='Insertion Sort'?'<div class="meta">প্রতি pass-এ পরের একটি element সঠিক জায়গায় বসে (২য় element থেকে শুরু)।</div>':''),
+   opts:r.opts,ans:r.ans,exp:'Pass 1: '+str(sortPass(a,algo,1))+' → Pass 2: '+c}}}
+function gPost(){for(;;){
+  var v=[2+R(8),2+R(8),2+R(8),2+R(8)],o=[pick(['+','-','*']),pick(['+','-','*']),pick(['+','-','*'])];
+  var shape=pick([['n','n','o','n','n','o','o'],['n','n','n','o','o','n','o'],['n','n','o','n','o','n','o']]);
+  var vi=0,oi=0,tok=shape.map(function(s){return s==='n'?v[vi++]:o[oi++]});
+  var run=function(swap){var s=[],steps=[];tok.forEach(function(x){if(typeof x==='number'){s.push(x);return}
+    var b=s.pop(),a=s.pop(),l=swap?b:a,m=swap?a:b,z=x==='+'?l+m:x==='-'?l-m:l*m;s.push(z);steps.push(l+' '+x+' '+m+' = '+z)});return{v:s[0],steps:steps}};
+  var res=run(false),r=mk(String(res.v),[String(run(true).v),String(-res.v)],function(k){return String(res.v+(k%2?1:-1)*(Math.ceil(k/2)+1))});if(!r)continue;
+  return{tag:'🎯 Stack · Postfix',title:'এই postfix expression-এর মান কত?',body:'<div>'+chips(tok)+'</div>',opts:r.opts,ans:r.ans,
+   exp:'Operator পেলে stack থেকে দুটি pop হয় (আগে pop হওয়াটি ডান পাশে): '+res.steps.join('; ')+' ⇒ '+res.v}}}
+
+/* ---------- SQL আউটপুট ---------- */
+function tbl(head,rows){return '<table class="lp-t"><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+(v==null?'NULL':v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+function gSql(){for(;;){
+  var names=shuf(['Rahim','Karim','Mina','Sadia','Tuhin','Nila']),D=['IT','HR','Ops'],sal=[20,30,40,50,60];
+  var E=names.map(function(n){return[n,pick(D),pick(sal)]});E[R(6)][2]=null;
+  var has=E.filter(function(e){return e[2]!=null}),sum=has.reduce(function(s,e){return s+e[2]},0),avg=sum/has.length;
+  var kind=pick(['count','avg','group','second','sub','left']),q,c,cands=[],why,extra='',dept=[];
+  if(kind==='count'){var x=pick(sal);q='SELECT COUNT(*) FROM Emp WHERE salary <> '+x;c=has.filter(function(e){return e[2]!==x}).length;
+    cands=[6-has.filter(function(e){return e[2]===x}).length,6,has.length];why='NULL-এর সাথে তুলনার ফল UNKNOWN, তাই NULL row বাদ যায়।'}
+  else if(kind==='avg'){q='SELECT AVG(salary) FROM Emp';c=num(avg);cands=[num(sum/6),num(sum),num(sum/4)];why='AVG NULL বাদ দিয়ে হিসাব করে: '+sum+' / '+has.length+'।'}
+  else if(kind==='group'){q='SELECT dept FROM Emp GROUP BY dept HAVING COUNT(salary) >= 2';
+    var cnt=D.map(function(d){return has.filter(function(e){return e[1]===d}).length});
+    c=cnt.filter(function(n){return n>=2}).length+'টি row';cands=['0টি row','1টি row','2টি row','3টি row'];why='প্রতি dept-এ non-NULL salary: '+D.map(function(d,i){return d+'='+cnt[i]}).join(', ')+'।'}
+  else if(kind==='second'){q='SELECT MAX(salary) FROM Emp WHERE salary < (SELECT MAX(salary) FROM Emp)';
+    var u=has.map(function(e){return e[2]}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return b-a});if(u.length<3)continue;
+    c=u[1];cands=[u[0],u[2],'NULL'];why='এটি দ্বিতীয় সর্বোচ্চ (আলাদা) salary।'}
+  else if(kind==='sub'){q='SELECT name FROM Emp WHERE salary > (SELECT AVG(salary) FROM Emp)';
+    var list=function(f){return has.filter(f).map(function(e){return e[0]}).join(', ')};
+    c=list(function(e){return e[2]>avg});if(!c)continue;
+    cands=[list(function(e){return e[2]>=30}),list(function(e){return e[2]<avg}),list(function(e){return e[2]>sum/6}),list(function(e){return e[2]>=50}),list(function(e){return e[2]<=40})].filter(Boolean);
+    why='AVG = '+num(avg)+' (NULL বাদে)।'}
+  else{dept=[['IT','Dhaka'],['HR','Khulna'],['Audit','Sylhet']];
+    q='SELECT * FROM Dept d LEFT JOIN Emp e ON d.dept = e.dept';
+    var m=dept.map(function(d){return E.filter(function(e){return e[1]===d[0]}).length});
+    c=m.reduce(function(s,n){return s+Math.max(n,1)},0);var inner=m[0]+m[1];cands=[inner,3,6,c+1];
+    extra=tbl(['dept','city'],dept);why='বাম টেবিল Dept-এর প্রতিটি row থাকে; মিল না থাকলে একটি NULL row হয়। মিল: IT='+m[0]+', HR='+m[1]+', Audit=0।'}
+  var r=mk(String(c),cands.map(String),/^\d+$/.test(String(c))?function(k){return String(+c+k)}:null);if(!r)continue;
+  return{tag:'🎯 SQL আউটপুট',title:(kind==='group'||kind==='left')?'এই query কয়টি row ফেরত দেবে?':'এই query-র ফলাফল কী?',
+   body:'<div class="meta">Emp টেবিল</div>'+tbl(['name','dept','salary (হাজার)'],E).replace('salary (হাজার)','salary')+(extra?'<div class="meta">Dept টেবিল</div>'+extra:'')+'<div><code>'+esc(q)+'</code></div>',
+   opts:r.opts,ans:r.ans,exp:why+' ⇒ '+c,q:q,E:E,dept:dept}}}
+
+/* ---------- কোড আউটপুট (C) ---------- */
+function gCode(){for(;;){
+  var kind=pick(['loop','ptr','rec','static','switch','incr','while']),fn='',b,c,cands=[],why,i,s;
+  if(kind==='loop'){var n=6+R(5),sk=2+R(3),st2=sk+2+R(2);s=0;var all=0;
+    for(i=1;i<=n;i++){all+=i;if(i===sk)continue;if(i===st2)break;s+=i}
+    b='int i, s = 0;\nfor (i = 1; i <= '+n+'; i++) {\n    if (i == '+sk+') continue;\n    if (i == '+st2+') break;\n    s += i;\n}\nprintf("%d", s);';
+    c=s;cands=[s+sk,s+st2,all-sk];why='continue ওই ধাপটি বাদ দেয়, break লুপ থামিয়ে দেয়।'}
+  else if(kind==='ptr'){var a=shuf([2,4,6,8,11,15,17]).slice(0,4);
+    b='int a[] = {'+a.join(', ')+'};\nint *p = a;\nint x = *p++;\nint y = ++*p;\nprintf("%d %d", x, y);';
+    c=a[0]+' '+(a[1]+1);cands=[a[0]+' '+a[1],(a[0]+1)+' '+a[1],a[1]+' '+(a[1]+1),a[0]+' '+a[2]];
+    why='*p++ আগের মান নিয়ে pointer সামনে নেয়; ++*p যে মানকে p দেখাচ্ছে সেটি ১ বাড়ায়।'}
+  else if(kind==='rec'){var m=4+R(4),k=1+R(3),F=function(x){return x<=1?k:x+F(x-2)};
+    fn='int f(int n) {\n    if (n <= 1) return '+k+';\n    return n + f(n - 2);\n}\n\n';b='printf("%d", f('+m+'));';
+    c=F(m);cands=[c-k,c+1,c-k+1,m*(m+1)/2+k];var tr=[];for(i=m;i>1;i-=2)tr.push(i);why=tr.join(' + ')+' + base '+k+'।'}
+  else if(kind==='static'){var d=2+R(5),t=3+R(2);
+    fn='int f(void) {\n    static int c = 0;\n    c += '+d+';\n    return c;\n}\n\n';b='int i, s = 0;\nfor (i = 0; i < '+t+'; i++)\n    s += f();\nprintf("%d", s);';
+    c=d*t*(t+1)/2;cands=[d*t,d,d*t*t];why='static variable আগের মান ধরে রাখে: প্রতিবার '+d+' করে বাড়ে।'}
+  else if(kind==='switch'){var x=1+R(3),v=[1+R(4),5+R(4),10+R(5)];
+    b='int x = '+x+', s = 0;\nswitch (x) {\n    case 1: s += '+v[0]+';\n    case 2: s += '+v[1]+';\n    case 3: s += '+v[2]+'; break;\n    default: s = -1;\n}\nprintf("%d", s);';
+    c=v.slice(x-1).reduce(function(a,y){return a+y},0);cands=[v[x-1],v[0]+v[1]+v[2],-1,c-1];why='break না থাকলে পরের case-গুলোও চলে (fall-through)।'}
+  else if(kind==='incr'){var q=3+R(7);
+    b='int a = '+q+';\nint b = a++;\nint c = ++a;\nprintf("%d %d %d", a, b, c);';
+    c=(q+2)+' '+q+' '+(q+2);cands=[(q+2)+' '+(q+1)+' '+(q+2),(q+1)+' '+q+' '+(q+1),(q+2)+' '+q+' '+(q+1)];why='a++ আগে মান দেয় পরে বাড়ায়; ++a আগে বাড়ায় পরে মান দেয়।'}
+  else{var num0=1000+R(9000),y=num0,r=0;while(y>0){r=r*10+y%10;y=Math.floor(y/10)}
+    var dg=String(num0).split('').reduce(function(a,z){return a+ +z},0);
+    b='int n = '+num0+', r = 0;\nwhile (n > 0) {\n    r = r * 10 + n % 10;\n    n /= 10;\n}\nprintf("%d", r);';
+    c=r;cands=[num0,dg,Math.floor(r/10),r+10];why='প্রতি ধাপে শেষ digit নিয়ে r-এ যোগ হয়, তাই সংখ্যাটি উল্টে যায়।'}
+  var res=mk(String(c),cands.map(String),/^-?\d+$/.test(String(c))?function(j){return String(+c+j)}:null);if(!res)continue;
+  var code='#include <stdio.h>\n\n'+fn+'int main(void) {\n'+b.replace(/^/gm,'    ')+'\n    return 0;\n}';
+  return{tag:'🎯 C কোড আউটপুট',title:'এই প্রোগ্রামের আউটপুট কী?',
+   body:'<pre style="overflow-x:auto;text-align:left"><code>'+esc(code)+'</code></pre>',opts:res.opts,ans:res.ans,exp:why+' ⇒ আউটপুট: '+c,code:code,kind:kind}}}
+
 function gCidr(){var p=20+R(11),b=Math.pow(2,32-p),c=b-2,r=mk(String(c),[b,b-1,b*2-2,b/2-2].map(String),function(k){return String(c+k*2)});
  return{tag:'🔗 Subnetting',title:'একটি নেটওয়ার্কের প্রিফিক্স /'+p+'। কতটি usable host অ্যাড্রেস পাওয়া যাবে?',body:'<div class="meta">Network ও Broadcast অ্যাড্রেস host-এ ব্যবহার হয় না</div>',
   opts:r.opts,ans:r.ans,exp:'Host বিট = 32 − '+p+' = '+(32-p)+'। মোট 2^'+(32-p)+' = '+b+'; usable = '+b+' − 2 = '+c+'।'}}
@@ -174,7 +273,7 @@ function head(){return '<div class="lp-top"><b style="font-size:20px">🧩 ল�
 function nextBtn(){return '<div class="mcq-actions" style="margin-top:10px"><button type="button" data-a="next">পরের পাজল ▶</button></div>'}
 function fresh(key,n){var i;do{i=R(n)}while(n>1&&lastKey[key]===i);lastKey[key]=i;return i}
 function next(){var g;
- if(tab==='situ'){g=pick([gPage,gFault,gBank,gRoute,gSched,gSem,gDisk])();g.kind='mcq'}
+ if(tab==='situ'){g=pick([gPage,gFault,gBank,gRoute,gSched,gSem,gDisk,gTree,gSort,gPost,gSql,gCode])();g.kind='mcq'}
  else if(tab==='cond'){if(R(5)<2){g=pick([gAmat,gCidr,gPaging])();g.kind='mcq'}else{var m=MATCH[fresh('m',MATCH.length)];g={kind:'match',tag:m.tag,title:m.title,pairs:m.pairs,outs:shuf(m.pairs.map(function(p){return p[1]}))}}}
  else{var s=SEQ[fresh('s',SEQ.length)];g={kind:'seq',tag:s.tag,title:s.title,items:shuf(s.steps.map(function(t,i){return{t:t,k:i}})),picked:[],steps:s.steps}}
  g.done=false;cur=g;draw()}
@@ -205,5 +304,5 @@ function open(){build();var cs=getComputedStyle(document.body),bg=cs.backgroundC
  root.style.background=(!bg||bg==='rgba(0, 0, 0, 0)')?'Canvas':bg;root.style.color=cs.color;root.hidden=false;document.body.style.overflow='hidden';next()}
 function close(){if(!root)return;root.hidden=true;document.body.style.overflow=''}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root&&!root.hidden)close()});
-window.LogicPuzzle={open:open,close:close,_t:{gSched:gSched,gSem:gSem,gDisk:gDisk,gCidr:gCidr,gPaging:gPaging,gPage:gPage,gFault:gFault,gBank:gBank,gRoute:gRoute,gAmat:gAmat,sim:sim,MATCH:MATCH,SEQ:SEQ}};
+window.LogicPuzzle={open:open,close:close,_t:{gCode:gCode,gSql:gSql,gTree:gTree,gSort:gSort,gPost:gPost,gSched:gSched,gSem:gSem,gDisk:gDisk,gCidr:gCidr,gPaging:gPaging,gPage:gPage,gFault:gFault,gBank:gBank,gRoute:gRoute,gAmat:gAmat,sim:sim,MATCH:MATCH,SEQ:SEQ}};
 })();
