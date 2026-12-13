@@ -199,6 +199,12 @@
    try{if(window.VisualizationLab&&typeof window.VisualizationLab.open==='function')window.VisualizationLab.open()}catch(e){}
    return;
   }
+  if(key==='explorer'){
+   closeDrawer();
+   if(window.SylExplorer)window.SylExplorer.open();
+   else toastMsg('সিলেবাস এক্সপ্লোরার লোড হয়নি। পেজ রিফ্রেশ করো।');
+   return;
+  }
   if(key==='flashcards'){
    closeDrawer();
    try{
