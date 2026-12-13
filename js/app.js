@@ -1525,6 +1525,7 @@ function amSave(){var q=$('amQ').value.trim(),o=['amA','amB','amC','amD'].map(fu
 
 
 /* ===== Share answer as image / PDF ===== */
+var RP_LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMGQxYTJlIi8+PGc+PHBhdGggZD0iTTIwLjAgMjIuMEw4MC4wIDIyLjBMODIuMCAzOS4wTDc5LjAgMzkuMEw3OS4wIDM5LjBMNzguMiAzNi45TDc3LjQgMzUuMEw3Ni41IDMzLjNMNzUuNSAzMS45TDc0LjQgMzAuN0w3My4xIDI5LjZMNzEuNyAyOC44TDcwLjIgMjguMUw2OC41IDI3LjZMNjYuNSAyNy4zTDY0LjQgMjcuMUw2Mi4wIDI3LjBMNTUuMCAyNy4wTDU1LjAgNzIuMEw1NS4wIDcyLjBMNTUuMCA3My4yTDU1LjIgNzQuMkw1NS40IDc1LjFMNTUuOCA3NS44TDU2LjMgNzYuNUw1Ni45IDc3LjBMNTcuNiA3Ny41TDU4LjYgNzcuOUw1OS42IDc4LjJMNjAuOSA3OC41TDYyLjQgNzguN0w2NC4wIDc5LjBMNjQuMCA4Mi4wTDM2LjAgODIuMEwzNi4wIDc5LjBMMzYuMCA3OS4wTDM3LjYgNzguN0wzOS4xIDc4LjVMNDAuNCA3OC4yTDQxLjQgNzcuOUw0Mi40IDc3LjVMNDMuMSA3Ny4wTDQzLjcgNzYuNUw0NC4yIDc1LjhMNDQuNiA3NS4xTDQ0LjggNzQuMkw0NS4wIDczLjJMNDUuMCA3Mi4wTDQ1LjAgMjcuMEwzOC4wIDI3LjBMMzguMCAyNy4wTDM1LjYgMjcuMUwzMy41IDI3LjNMMzEuNSAyNy42TDI5LjggMjguMUwyOC4zIDI4LjhMMjYuOSAyOS42TDI1LjYgMzAuN0wyNC41IDMxLjlMMjMuNSAzMy4zTDIyLjYgMzUuMEwyMS44IDM2LjlMMjEuMCAzOS4wTDE4LjAgMzkuMFoiIGZpbGw9IiNjOWE0NWMiLz48L2c+PC9zdmc+';
 var SH_CSS='.shcard{box-sizing:border-box;width:760px;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Nirmala UI","Kohinoor Bangla","Bangla Sangam MN",Roboto,"Noto Sans Bengali",sans-serif;border:1px solid #e2e8f0;padding-bottom:12px}'+
 '.shcard .sh-h{background:#1d4ed8;color:#fff;padding:22px 28px;font-size:30px;font-weight:800;letter-spacing:.3px;line-height:1.3}'+
 '.shcard .sh-b{padding:22px 28px 6px}'+
@@ -1552,7 +1553,7 @@ function shData(kind,id){var en=LANG==='en',L=en?{ch:'Chapter ',q:'Question',a:'
    '<div class="sh-l" style="margin-top:14px">'+L.a+': '+'ABCD'[x.ans]+'</div>'+(x.exp?'<div class="sh-l">'+L.ex+'</div><div class="sh-a pl">'+esc(x.exp)+'</div>':'');
   txt=[L.q+': '+x.q,''].concat(x.opts.map(function(o,i){return 'ABCD'[i]+'. '+o+(i===x.ans?' ✓':'')}),['',L.a+': '+'ABCD'[x.ans]]).concat(x.exp?['',L.ex+': '+x.exp]:[]).join('\n')}
  var chLine=L.ch+x.ch+(x.chapter?': '+x.chapter:'');
- return {id:id,title:x.q,text:'Turing IT Job Solution\n\n'+chLine+'\n\n'+txt+'\n\n'+L.when+': '+tm,html:'<div class="shcard" xmlns="http://www.w3.org/1999/xhtml"><style>'+SH_CSS+'</style><div class="sh-h">Turing IT Job Solution</div><div class="sh-b"><div class="sh-ch">'+esc(chLine)+'</div>'+body+'</div><div class="sh-f">'+L.when+': '+tm+'</div></div>'}}
+ return {id:id,title:x.q,text:'Turing IT Job Solution\n\n'+chLine+'\n\n'+txt+'\n\n'+L.when+': '+tm,html:'<div class="shcard" xmlns="http://www.w3.org/1999/xhtml"><style>'+SH_CSS+'</style><div class="sh-h"><img src="'+RP_LOGO+'" width="44" height="44" style="border-radius:10px;margin-right:14px;vertical-align:middle" alt=""/>Turing IT Job Solution</div><div class="sh-b"><div class="sh-ch">'+esc(chLine)+'</div>'+body+'</div><div class="sh-f">'+L.when+': '+tm+'</div></div>'}}
 function shRender(html){return new Promise(function(res,rej){
  var host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:760px';host.innerHTML=html;document.body.appendChild(host);
  var card=host.querySelector('.shcard'),W=760,H=Math.ceil(card.getBoundingClientRect().height)+16;var CH=Math.ceil(card.getBoundingClientRect().height);card.style.position='relative';card.style.overflow='hidden';var wm=document.createElement('div');wm.style.cssText='position:absolute;left:0;top:0;width:760px;height:'+CH+'px;overflow:hidden;pointer-events:none';for(var wy=70;wy<CH+60;wy+=230){var ws=document.createElement('span');ws.textContent='Turing IT Job Solution';ws.style.cssText='position:absolute;left:-60px;width:880px;top:'+wy+'px;text-align:center;font-size:44px;font-weight:800;white-space:nowrap;color:rgba(29,78,216,.055);transform:rotate(-25deg);letter-spacing:1px';wm.appendChild(ws)}card.appendChild(wm);var xml=new XMLSerializer().serializeToString(card);host.remove();
@@ -1611,7 +1612,7 @@ var RP_W=794,RP_H=1123,RP_HEAD=100,RP_FOOT=36,RP_AVAIL=1123-100-36-24-8;
 var rpState={days:1};
 var RP_CSS='.rppage{box-sizing:border-box;width:794px;height:1123px;position:relative;overflow:hidden;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Nirmala UI","Kohinoor Bangla","Bangla Sangam MN",Roboto,"Noto Sans Bengali",sans-serif;line-height:1.45}'+
 '.rppage *{box-sizing:border-box}'+
-'.rp-h{position:absolute;left:0;top:0;width:794px;height:100px;background:#1d4ed8;color:#fff;padding:10px 28px}'+
+'.rp-h{position:absolute;left:0;top:0;width:794px;height:100px;background:#1d4ed8;color:#fff;padding:10px 28px 10px 90px;box-sizing:border-box}'+
 '.rp-h .t{font-size:28px;font-weight:800;line-height:1.3;letter-spacing:.3px}'+
 '.rp-h .s{font-size:12.5px;line-height:1.45;margin-top:3px;color:#dbeafe}'+
 '.rp-c{position:absolute;left:0;top:100px;width:794px;height:987px;padding:12px 28px;overflow:hidden}'+
@@ -1721,7 +1722,7 @@ function rpPaginate(units){var T=rpT(),host=document.createElement('div');host.c
  return pages}
 
 function rpPageHtml(items,idx,total,D){var T=rpT(),sub=T.title+' · '+T.writ+' · '+T.per+': '+rpDateY(D.keys[D.keys.length-1])+(D.days>1?' – '+rpDateY(D.keys[0]):'')+' ('+T.dayN(D.days)+') · '+T.gen+': '+shTime();
- return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
+ return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><img src="'+RP_LOGO+'" width="48" height="48" style="position:absolute;left:28px;top:26px;border-radius:11px" alt=""/><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
   '<div class="rp-c">'+items.map(function(x){return x.html}).join('')+'</div>'+
   '<div class="rp-wm"><span style="top:120px">Turing IT Job Solution</span><span style="top:480px">Turing IT Job Solution</span><span style="top:840px">Turing IT Job Solution</span></div>'+
   '<div class="rp-f"><span>Turing IT Job Solution · '+esc(T.title)+'</span><span>'+esc(T.page+' '+(idx+1)+' / '+total)+'</span></div></div>'}
@@ -2045,7 +2046,7 @@ function nrUnits(list){var T=NRT(),u=[],chs={},LVn=LANG==='en'?['Easy','Medium',
   u.push({html:'<div class="nr-qw"><div class="nr-q"><div class="nr-qh"><span class="rp-code">#'+(i+1)+'</span><span>'+esc(T.ch+x.ch+(x.chapter?': '+x.chapter:''))+'</span><span class="rp-lv" style="margin:0">'+esc(LVn[x.d]||'')+'</span>'+(ds?'<span style="margin-left:auto">'+esc(T.added+': '+ds)+'</span>':'')+'</div><div class="rp-qt">'+esc(x.q)+'</div>'+ops+(x.exp?'<div class="nr-e"><b>'+esc(T.exp)+':</b> '+esc(x.exp)+'</div>':'')+'</div></div>'})});
  u.push({html:'<div class="rp-note">'+esc(T.note)+'</div>'});return u}
 function nrPageHtml(items,idx,total,n){var T=NRT(),sub=T.rTitle+' · '+T.nq(n)+' · '+T.gen+': '+shTime();
- return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
+ return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><img src="'+RP_LOGO+'" width="48" height="48" style="position:absolute;left:28px;top:26px;border-radius:11px" alt=""/><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
   '<div class="rp-c">'+items.map(function(x){return x.html}).join('')+'</div>'+
   '<div class="rp-wm"><span style="top:120px">Turing IT Job Solution</span><span style="top:480px">Turing IT Job Solution</span><span style="top:840px">Turing IT Job Solution</span></div>'+
   '<div class="rp-f"><span>Turing IT Job Solution · '+esc(T.rTitle)+'</span><span>'+esc(rpT().page+' '+(idx+1)+' / '+total)+'</span></div></div>'}
