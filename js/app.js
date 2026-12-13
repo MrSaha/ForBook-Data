@@ -1052,7 +1052,7 @@ const HELP = {
   html: `
 <h3>✨ সব ফিচার এক নজরে</h3>
 <ol>
-<li><b>নতুন:</b> 🗓 দৈনিক পরীক্ষা ও পারফরম্যান্স ড্যাশবোর্ড, ⚡ Skim through, 📥 ডাউনলোডস, ♻️ রিসাইকেল বিন, 📦 ডাটা মাইগ্রেশন (বিস্তারিত গাইডের নিচের দিকে)</li>
+<li><b>নতুন:</b> 🗓 দৈনিক পরীক্ষা ও পারফরম্যান্স ড্যাশবোর্ড, ⚡ Skim through, ✍️ শূন্যস্থান পূরণ, ⚖️ কম্পেয়ার কার্ড, 📥 ডাউনলোডস, ♻️ রিসাইকেল বিন, 📦 ডাটা মাইগ্রেশন (বিস্তারিত গাইডের নিচের দিকে)</li>
 <li><b>✍️ Written</b> — Previous Year ও Custom Made (লিখিত প্রশ্ন–উত্তর)</li>
 <li><b>📝 MCQ</b> — Previous Year ও Custom Made</li>
 <li>মোড ও পার্ট বদল (স্লাইডার, সোয়াইপ, Previous Year / Custom Made ট্যাব)</li>
@@ -1253,6 +1253,7 @@ const HELP = {
   html: `
 <h3>✨ All features at a glance</h3>
 <ol>
+<li><b>New:</b> ✍️ Fill in the blanks, ⚖️ Compare cards (details near the end of the guide)</li>
 <li><b>✍️ Written</b> — Previous Year &amp; Custom Made</li>
 <li><b>📝 MCQ</b> — Previous Year &amp; Custom Made</li>
 <li>Mode &amp; part switching (slider, swipe, Previous Year / Custom Made tabs)</li>
