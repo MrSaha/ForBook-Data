@@ -1444,11 +1444,12 @@ function loadPF(k){var v=pfAll()[pfKey(k)];PFK[k].forEach(function(i,n){var e=$(
 /* sub tabs */
 function curKind(){return mcqMode?'m':'w'}
 function nexamVis(){var e=$('nexam'),s=$('nsrc');if(e&&s)e.style.display=s.value==='pyex'?'':'none'}
+function subTabTxt(el,label,n){el.innerHTML='<span class="stl">'+label+'</span><span class="stn">'+n+'</span>'}
 function syncSub(){var k=curKind(),cur=k==='w'?WPART:MPART,pf=k==='w'?partW:partM,src=k==='w'?DB:MCQ_DB;
  var a=$('subPy'),b=$('subCm'),w=$('subWebsite');if(!a||!b)return;var n={py:0,cm:0,website:0},ne=0,nc=0;src.forEach(function(x){n[pf(x)]++;if(k==='w'&&pf(x)==='py'){if(secW(x)==='ex')ne++;else nc++}});
- a.textContent='Previous Year · '+n.py;b.textContent='Custom Made · '+n.cm;
+ subTabTxt(a,'Previous Year',n.py);subTabTxt(b,'Custom Made',n.cm);
  a.className=cur==='py'?'on':'o';b.className=cur==='cm'?'on':'o';
- if(w){w.hidden=k!=='m';w.textContent='Website · '+n.website;w.className=cur==='website'?'on':'o'}
+ if(w){w.hidden=k!=='m';subTabTxt(w,'Website',n.website);w.className=cur==='website'?'on':'o'}
  var st=$('secTabs');if(st){st.hidden=!(k==='w'&&WPART==='py');var e1=$('secEx'),e2=$('secCh');if(e1){e1.textContent='Exam Wise · '+ne;e1.className=WSEC==='ex'?'on':'o'}if(e2){e2.textContent='Chapter Wise · '+nc;e2.className=WSEC==='ch'?'on':'o'}}
  if($('nsrc'))$('nsrc').value=curKeyW();nexamVis();if($('usrc')&&$('usrc').value!==curKeyW()&&!$('udet').open)$('usrc').value=curKeyW()}
 function setPart(p){var k=curKind();savePF(k);if(k==='w')WPART=p;else MPART=p;try{localStorage.setItem(k==='w'?'itqa_wpart':'itqa_mpart',p)}catch(e){}
