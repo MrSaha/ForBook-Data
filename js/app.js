@@ -66,7 +66,20 @@ function admIdleArm(){
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const strip=h=>String(h).replace(/<[^>]+>/g,' ');
 function clean(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)}});return d.body.innerHTML}
-function saveDB(){try{localStorage.setItem('itqa_db',JSON.stringify({adminHash:CFG.adminHash,questions:DB,base:REMOTE_FP}));local=true;return true}catch(e){alert('সেভ করা যায়নি (স্টোরেজ ভরা বা বন্ধ)।');return false}}
+/* ---- বড় প্রশ্নভাণ্ডার IndexedDB-তে (সীমা অনেক বেশি); ছোট অ্যাডমিন হ্যাশ আলাদা ছোট localStorage কী-তে ---- */
+var IDB_NAME='itqa-store-v1',IDB_ST='kv',ADM_KEY='itqa_adm',_idbP=null;
+function idbOpen(){if(_idbP)return _idbP;_idbP=new Promise(function(res,rej){try{var r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=function(){r.result.createObjectStore(IDB_ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.onblocked=function(){rej(new Error('blocked'))}}catch(e){rej(e)}});_idbP.catch(function(){_idbP=null});return _idbP}
+function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction(IDB_ST,'readonly').objectStore(IDB_ST).get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbPut(k,v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction(IDB_ST,'readwrite');t.objectStore(IDB_ST).put(v,k);t.oncomplete=function(){res(true)};t.onerror=t.onabort=function(){rej(t.error||new Error('idb'))}})})}
+function idbDel(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction(IDB_ST,'readwrite');t.objectStore(IDB_ST).delete(k);t.oncomplete=function(){res(true)};t.onerror=t.onabort=function(){rej(t.error||new Error('idb'))}})})}
+var _idbFailAt=0;
+function saveDB(){
+ try{if(CFG.adminHash)localStorage.setItem(ADM_KEY,CFG.adminHash);else localStorage.removeItem(ADM_KEY)}   /* ছোট কী: স্টোরেজ প্রায় ভরা থাকলেও সাধারণত সেভ হয় */
+ catch(e){alert('সেভ করা যায়নি (স্টোরেজ ভরা বা বন্ধ)।');return false}
+ local=true;
+ idbPut('itqa_db',{questions:DB,base:REMOTE_FP}).catch(function(){
+  var n=Date.now();if(n-_idbFailAt>15000){_idbFailAt=n;alert('প্রশ্ন সেভ করা যায়নি (ব্রাউজার ডেটাবেস বন্ধ বা ফোনের জায়গা শেষ)। প্রাইভেট মোড বন্ধ করুন বা জায়গা খালি করুন।')}});
+ return true}
 function saveMarks(){try{S.lastRead=S.lastRead||{};S.time=S.time||{};S.read=S.read||{};S.star=S.star||{};S.rev=S.rev||{};S.dis=S.dis||{};S.rtag=S.rtag||{};localStorage.setItem('itqa',JSON.stringify({read:S.read,star:S.star,rev:S.rev,dis:S.dis,rtag:S.rtag,v2:S.v2,time:S.time,lastRead:S.lastRead}))}catch(e){}}
 const MAX_READ_SEC=600;
 const REM_KEY='itqa_reminisce';
@@ -249,16 +262,28 @@ async function load(){
   else{const t0=((await jcLoad('questions.json').catch(nul))||{}).text;if(t0){const j=JSON.parse(t0);REMOTE_FP=t0.length+':'+H(t0);if(Array.isArray(j.questions)){data=j;JST.src.q='server';jstSet('questions-py.json','legacy');if(!JST.files['questions-cm.json']||JST.files['questions-cm.json'].st!=='ok')jstSet('questions-cm.json','legacy')}if(Array.isArray(j.examWise))window.EXT_EXAM=j.examWise;if(j.syllabus&&typeof j.syllabus==='object')window.EXT_SYL=j.syllabus;if(Array.isArray(j.mcqs))mergeMcqs(j.mcqs)}}
   if(tm){try{const m=JSON.parse(tm);mergeMcqs(Array.isArray(m)?m:m&&m.mcqs);JST.src.m='server'}catch(e){}}
  }catch(e){}
- try{const l=localStorage.getItem('itqa_db');if(l){const j=JSON.parse(l);if(j&&Array.isArray(j.questions)){
-  if(REMOTE_FP&&j.base!==REMOTE_FP){try{localStorage.setItem('itqa_db_backup',l);localStorage.removeItem('itqa_db')}catch(e){}}
-  else{data=j;local=true;JST.src.q='local'}}}}catch(e){}
+ try{
+  let j=null;
+  try{j=await idbGet('itqa_db')}catch(e){}
+  if(!j){   /* পুরনো সংস্করণের localStorage কপি → IndexedDB-তে সরিয়ে localStorage-এর জায়গা খালি করা */
+   try{const l=localStorage.getItem('itqa_db');
+    if(l){const o=JSON.parse(l);
+     if(o&&Array.isArray(o.questions)){
+      if(o.adminHash&&!localStorage.getItem(ADM_KEY))localStorage.setItem(ADM_KEY,o.adminHash);
+      await idbPut('itqa_db',{questions:o.questions,base:o.base});j=o;localStorage.removeItem('itqa_db')}}}catch(e){}
+  }
+  try{const lb=localStorage.getItem('itqa_db_backup');if(lb){const o=JSON.parse(lb);await idbPut('itqa_db_backup',{questions:o.questions,base:o.base});localStorage.removeItem('itqa_db_backup')}}catch(e){}
+  if(j&&Array.isArray(j.questions)){
+   if(REMOTE_FP&&j.base!==REMOTE_FP){try{await idbPut('itqa_db_backup',{questions:j.questions,base:j.base});await idbDel('itqa_db')}catch(e){}}
+   else{data=j;local=true;JST.src.q='local'}}
+ }catch(e){}
  try{const m=localStorage.getItem('itqa');if(m)S=JSON.parse(m)}catch(e){}
  S.read=S.read||{};S.star=S.star||{};S.rev=S.rev||{};S.dis=S.dis||{};S.rtag=(S.rtag&&typeof S.rtag==='object'&&!Array.isArray(S.rtag))?S.rtag:{};S.time=(S.time&&typeof S.time==='object'&&!Array.isArray(S.time))?S.time:{};S.lastRead=(S.lastRead&&typeof S.lastRead==='object'&&!Array.isArray(S.lastRead))?S.lastRead:{};
  if(!S.v2){ // one-time: old versions saved auto-flagged slow questions permanently in S.rev; drop those (questions with recorded time), keep manual ones
   Object.keys(S.rev).forEach(function(k){if(+S.time[k]>0)delete S.rev[k]});
   S.v2=1;
  }
- CFG.adminHash=String(data.adminHash||'').indexOf('pbkdf2$sha256$')===0?data.adminHash:'';DB=data.questions;
+ {let ah=null;try{ah=localStorage.getItem(ADM_KEY)}catch(e){}ah=ah||data.adminHash||'';CFG.adminHash=String(ah).indexOf('pbkdf2$sha256$')===0?String(ah):''}DB=data.questions;
  try{if(Array.isArray(window.EXT_EXAM)&&window.EXT_EXAM.length&&!DB.some(function(x){return x&&x.sec==='ex'})){
   var chn={};DB.forEach(function(x){if(x&&x.ch!=null&&!chn[x.ch])chn[x.ch]=x.chapter});
   var seen=new Set(DB.map(function(x){return x.id}));
@@ -282,7 +307,7 @@ function init(){const o=chapters().map(([n,t])=>'<option value="'+n+'">'+n+'. '+
  $('addBtn').onclick=addQ;$('exp').onclick=expJ;$('imp').onclick=()=>$('file').click();$('file').onchange=impJ;
  $('pw').onclick=()=>{const b=$('pwb');b.hidden=!b.hidden;$('pwm').textContent='';if(b.hidden)blurK();else $('opw').focus()};
  $('pws').onclick=savePw;$('npw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();savePw()}};
- $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন ও সেভ করা JSON ক্যাশ মুছে ফেলবেন? (আপনার পড়ার অগ্রগতি মুছবে না)','মুছুন',async()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup')}catch(e){}await jcClear();location.reload()});
+ $('rst').onclick=()=>appConfirm('এই ব্রাউজারের সব অ্যাডমিন পরিবর্তন ও সেভ করা JSON ক্যাশ মুছে ফেলবেন? (আপনার পড়ার অগ্রগতি মুছবে না)','মুছুন',async()=>{try{localStorage.removeItem('itqa_db');localStorage.removeItem('itqa_db_backup');localStorage.removeItem(ADM_KEY)}catch(e){}try{await idbDel('itqa_db');await idbDel('itqa_db_backup')}catch(e){}await jcClear();location.reload()});
  $('list').onclick=onAct;applyTheme();applyLang();applyFont();render()}
 const uLab=x=>(x.a?'✓ ':'○ ')+x.ch+'.'+(String(x.id).split('-')[1]||'')+' '+(x.q.length>70?x.q.slice(0,70)+'…':x.q);
 function uList(){const v=+$('uch').value,e=$('uemp').checked,prev=$('uq').value,items=DB.filter(x=>keyW(x)===($('usrc')?$('usrc').value:'py')&&(!v||x.ch===v)&&(!e||!x.a));
@@ -381,20 +406,22 @@ function validImport(j){
 }
 function autoBackup(){const d=new Date(),z=n=>String(n).padStart(2,'0');
  dlJson({questions:DB,mcqs:MCQ_DB,syllabus:(window.SylAPI&&SylAPI.get())||undefined},'itqa-backup-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.json')}
-function applyImport(j){   /* সব সেভ হবে, নয়তো কিছুই বদলাবে না */
+async function applyImport(j){   /* সব সেভ হবে, নয়তো কিছুই বদলাবে না */
  const iq=j.questions,sy=j.syllabus&&typeof j.syllabus==='object'&&window.SylAPI?j.syllabus:null,done=[];
- let db=DB,ml=null;
+ let db=DB,ml=null,oldIdb,iqDone=false;
  try{
   const w=[];
   if(iq){iq.forEach(x=>{x.ch=+x.ch;if(x.a)x.a=clean(x.a)});
    const ic=iq.some(x=>x.src==='cm'),ip=iq.some(x=>x.src!=='cm');
    if(ic&&!ip)db=DB.filter(x=>x.src!=='cm').concat(iq);else if(ip&&!ic&&DB.some(x=>x.src==='cm'))db=iq.concat(DB.filter(x=>x.src==='cm'));else db=iq;
-   w.push(['itqa_db',{adminHash:CFG.adminHash,questions:db,base:REMOTE_FP}])}   /* পাসকোড ফাইল থেকে নেওয়া হয় না */
+   }   /* প্রশ্নভাণ্ডার নিচে IndexedDB-তে যায়; পাসকোড ফাইল থেকে নেওয়া হয় না */
   if(j.mcqs){ml=Object.assign({},MCQL);j.mcqs.forEach(x=>{if(x.id)ml[x.id]=x});w.push(['itqa_mcq_local',ml])}
   if(sy)w.push(['itqa_syl',sy]);
+  if(iq){oldIdb=await idbGet('itqa_db').catch(function(){return undefined});await idbPut('itqa_db',{questions:db,base:REMOTE_FP});iqDone=true}
   w.forEach(([k,v])=>{const old=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify(v));done.push([k,old])});
  }catch(e){
   let restored=true;
+  if(iqDone){try{if(oldIdb)await idbPut('itqa_db',oldIdb);else await idbDel('itqa_db')}catch(x){restored=false}}
   done.forEach(([k])=>{try{localStorage.removeItem(k)}catch(x){}});   /* আগে জায়গা খালি, তারপর পুরনো মান */
   done.forEach(([k,old])=>{try{if(old!==null)localStorage.setItem(k,old)}catch(x){restored=false}});
   alert(restored?'ইমপোর্ট ব্যর্থ (স্টোরেজ ভরা বা বন্ধ)। কিছু বদলায়নি।':'ইমপোর্ট ব্যর্থ, আগের ডেটা পুরো ফেরানো যায়নি। ডাউনলোড হওয়া ব্যাকআপটি ইমপোর্ট করুন।');
@@ -404,7 +431,6 @@ function applyImport(j){   /* সব সেভ হবে, নয়তো কি
  if(ml){MCQL=ml;j.mcqs.forEach(x=>{if(x.id)putMcq(x)})}
  if(sy)SylAPI.set(sy);
  if(iq)init();
- if(ml){try{fillMcqCh()}catch(e){} try{if(typeof syncSub==='function')syncSub()}catch(e){} try{if(mcqMode)renderMcq();else if(typeof updateMcqProgress==='function')updateMcqProgress()}catch(e){}}
  alert('ইমপোর্ট সফল');
 }
 function impPreview(j){
@@ -517,7 +543,7 @@ function updateProgress(){
 function render(){const t=(typeof I18N!=='undefined'&&I18N[LANG])||{roleA:'অ্যাডমিন',roleU:'ইউজার',adminLogout:'লগআউট',adminLogin:'অ্যাডমিন লগইন'};$('role').textContent=admin?t.roleA:t.roleU;$('role').className='pill'+(admin?' ad':'');$('adminBtn').textContent=admin?t.adminLogout:t.adminLogin;$('admin').hidden=!admin;if(!admin){$('pwb').hidden=true;$('pwm').textContent=''}
  const v=+$('ch').value,s=$('s').value,df=+$('df').value,st=$('st').value,out=[];
  const _avg=avgReadTime();
- for(const x of DB){if(!inWPart(x))continue;if(v&&x.ch!==v)continue;if(df>=0&&x.d!==df)continue;const r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]||0);const tSpent=+(S.time&&S.time[x.id]||0);if(st==='unread'&&r)continue;if(st==='read'&&!r)continue;if(st==='star'&&!f)continue;if(st==='rev'&&!isRev(x.id,_avg))continue;if(st==='slow'){const isSlow=tSpent>=MAX_READ_SEC||(_avg>0&&tSpent>_avg*1.6);if(!isSlow)continue;}if(/^s[123]$/.test(st)&&f!==+st[1])continue;if(st.indexOf('rt_')===0){if(!isRev(x.id,_avg))continue;const _tg=(S.rtag&&S.rtag[x.id])||[];if(_tg.indexOf(st.slice(3))<0)continue}if(window.VisualizationLab&&VisualizationLab.passWritten&&!VisualizationLab.passWritten(x.id))continue;if(!match(x,s))continue;out.push(x)}
+ for(const x of DB){if(!inWPart(x))continue;if(v&&x.ch!==v)continue;if(df>=0&&x.d!==df)continue;const r=!!S.read[x.id],f=Math.min(3,+S.star[x.id]||0);const tSpent=+(S.time&&S.time[x.id]||0);if(st==='unread'&&r)continue;if(st==='read'&&!r)continue;if(st==='star'&&!f)continue;if(st==='rev'&&!isRev(x.id,_avg))continue;if(st==='slow'){const isSlow=tSpent>=MAX_READ_SEC||(_avg>0&&tSpent>_avg*1.6);if(!isSlow)continue;}if(/^s[123]$/.test(st)&&f!==+st[1])continue;if(st.indexOf('rt_')===0){if(!isRev(x.id,_avg))continue;const _tg=(S.rtag&&S.rtag[x.id])||[];if(_tg.indexOf(st.slice(3))<0)continue}if(!match(x,s))continue;out.push(x)}
  $('list').innerHTML=out.slice(0,limit).map(card).join('');$('more').hidden=out.length<=limit;
  const cnt={};DB.forEach(x=>x.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
  if(WPART==='py'&&WSEC==='ex'){DB.forEach(x=>{if(inWPart(x))examList(x).forEach(e=>{cnt[e]=(cnt[e]||0)+100000})})}
@@ -569,7 +595,32 @@ function onAct(e){const b=e.target.closest('button[data-act]');if(!b)return;cons
 
 
 /* ===== MCQ Practice ===== */
-const MCQ_DB=[]; /* সব MCQ এখন mcqs.json ফাইলে — এখানে কোনো ডিফল্ট প্রশ্ন নেই */
+const MCQ_DB=[
+{id:'m1-1',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:0,q:'System software-এর উদাহরণ কোনটি?',opts:['Microsoft Word','Windows Operating System','Google Chrome','Adobe Photoshop'],ans:1,exp:'OS, driver, compiler ইত্যাদি system software — hardware ও application পরিচালনা করে।'},
+{id:'m1-2',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:0,q:'1 byte-এ কত bit থাকে?',opts:['4','8','16','32'],ans:1,exp:'1 byte = 8 bits — এটি মৌলিক সংজ্ঞা।'},
+{id:'m1-3',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'OMR পূর্ণরূপ কী?',opts:['Optical Mark Recognition','Optical Media Reader','Online Mark Register','Ordered Mark Reader'],ans:0,exp:'OMR = Optical Mark Recognition — পরীক্ষার উত্তরপত্রে বাবল পড়ে।'},
+{id:'m1-4',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'MICR সাধারণত কোথায় ব্যবহৃত হয়?',opts:['স্কুল পরীক্ষা','ব্যাংক চেক','ওয়েব ফর্ম','প্রিন্টার ক্যালিব্রেশন'],ans:1,exp:'MICR (Magnetic Ink Character Recognition) ব্যাংক চেকের নিচের ম্যাগনেটিক অক্ষর পড়ে।'},
+{id:'m1-5',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'ASCII-তে একটি অক্ষর সাধারণত কত bit নেয়?',opts:['4','7 বা 8','16','32'],ans:1,exp:'ঐতিহ্যগত ASCII 7-bit; praktikal ব্যবহার প্রায়ই 8-bit (extended)।'},
+{id:'m1-6',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:2,q:'Signed 8-bit two\'s complement-এর রেঞ্জ কী?',opts:['0 থেকে 255','−127 থেকে 127','−128 থেকে 127','−256 থেকে 255'],ans:2,exp:'8-bit two\'s complement: −128 … +127।'},
+{id:'m1-7',src:'cm',ch:1,chapter:'Computer Fundamentals & Number Systems',d:1,q:'UTF-8 সম্পর্কে সঠিক কোনটি?',opts:['সব অক্ষরই 1 byte','Variable-length encoding','শুধু ইংরেজির জন্য','সবসময় UTF-16-এর চেয়ে বড়'],ans:1,exp:'UTF-8 variable-length (1–4 byte); ASCII অক্ষর 1 byte-এই থাকে।'},
+{id:'m2-1',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'SRAM সাধারণত কোথায় ব্যবহার হয়?',opts:['মেইন মেমোরি','CPU ক্যাশ','হার্ড ডিস্ক','অপটিক্যাল ডিস্ক'],ans:1,exp:'SRAM দ্রুত ও ব্যয়বহুল — সাধারণত cache-এ। DRAM মেইন মেমোরিতে।'},
+{id:'m2-2',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'DRAM-এর বৈশিষ্ট্য কোনটি?',opts:['Refresh লাগে না','Flip-flop সেল','Refresh প্রয়োজন','শুধু ROM-এ থাকে'],ans:2,exp:'DRAM capacitor-ভিত্তিক; charge ধরে রাখতে পর্যায়ক্রমে refresh করতে হয়।'},
+{id:'m2-3',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'RAID 5-এ ৫টি ৪ TB ড্রাইভের usable capacity?',opts:['20 TB','16 TB','12 TB','4 TB'],ans:1,exp:'RAID 5-এ এক ড্রাইভ parity: (5−1)×4 = 16 TB।'},
+{id:'m2-4',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'Pipelining-এর মূল সুবিধা কী?',opts:['প্রতিটি instruction ধীর হয়','Throughput বাড়ে','মেমোরি সরিয়ে দেয়','শুধু CISC-এ কাজ করে'],ans:1,exp:'একসাথে একাধিক instruction-এর ভিন্ন stage চলে — throughput বাড়ে।'},
+{id:'m2-5',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:0,q:'Microprocessor-এ সাধারণত কী থাকে?',opts:['CPU + RAM + ROM + I/O','শুধু CPU','শুধু GPU','শুধু BIOS'],ans:1,exp:'Microprocessor মূলত CPU; microcontroller-এ CPU+মেমোরি+I/O একসাথে থাকে।'},
+{id:'m2-6',src:'cm',ch:2,chapter:'Computer Architecture, Organization & Microprocessors',d:1,q:'Cache hit ratio 90%, t_cache=5ns, t_mem=80ns হলে AMAT?',opts:['5 ns','13 ns','80 ns','85 ns'],ans:1,exp:'AMAT = 0.9×5 + 0.1×(5+80) = 4.5 + 8.5 = 13 ns।'},
+{id:'m3-1',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'OOP-এর চার স্তম্ভের মধ্যে কোনটি নেই?',opts:['Encapsulation','Compilation','Inheritance','Polymorphism'],ans:1,exp:'চার স্তম্ভ: encapsulation, abstraction, inheritance, polymorphism — compilation নয়।'},
+{id:'m3-2',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'Method overloading কখন resolve হয়?',opts:['Runtime','Compile-time','শুধু JVM start-এ','লিংক টাইমে'],ans:1,exp:'Overloading = compile-time (static) polymorphism।'},
+{id:'m3-3',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:1,q:'Java platform-independent কেন?',opts:['সরাসরি machine code','Bytecode + JVM','শুধু Windows-এ চলে','Interpreter নেই'],ans:1,exp:'Source → bytecode; যেকোনো প্ল্যাটফর্মের JVM সেই bytecode চালায়।'},
+{id:'m3-4',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:1,q:'C-তে pointer arithmetic-এ p+1 মানে কী?',opts:['ঠিক 1 byte এগোয়','sizeof(*p) byte এগোয়','সবসময় 4 byte','অবৈধ'],ans:1,exp:'p+1 = পরের element; অ্যাড্রেস sizeof(type) বাড়ে।'},
+{id:'m3-5',src:'cm',ch:3,chapter:'Programming Languages, C/C++/Java & Object-Oriented',d:0,q:'== এবং = এর পার্থক্য?',opts:['একই','== তুলনা, = অ্যাসাইনমেন্ট','দুটোই অ্যাসাইনমেন্ট','== শুধু স্ট্রিং'],ans:1,exp:'= মান বসায়; == সমতা যাচাই করে।'},
+{id:'m15-1',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:0,q:'IaaS-এর উদাহরণ কোন ধরনের সার্ভিস?',opts:['Gmail','Virtual machines / cloud servers','Google Docs শুধু','Photoshop online'],ans:1,exp:'IaaS = infrastructure (VM, storage, network)। SaaS = ready software।'},
+{id:'m15-2',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:1,q:'Container vs VM — সঠিক কোনটি?',opts:['Container-এ পূর্ণ guest OS থাকে','Container হালকা, app+library','VM সেকেন্ডেই সবসময় স্টার্ট','Container-এ isolation নেই'],ans:1,exp:'Container app+deps নিয়ে হালকা; VM-এ পূর্ণ guest OS থাকে।'},
+{id:'m15-3',src:'cm',ch:15,chapter:'Cloud Computing, Virtualization, Data Centers & Storage',d:0,q:'RAID backup-এর বিকল্প নয় কেন?',opts:['দ্রুত','ডিস্ক ফেইলর থেকে বাঁচায় কিন্তু ডিলিট/র‍্যানসমওয়্যার থেকে নয়','সব ডেটা ডুপ্লিকেট করে সবসময়','ক্লাউডে কাজ করে না'],ans:1,exp:'RAID redundancy; deletion, corruption, ransomware-এর জন্য আলাদা backup দরকার।'},
+{id:'m16-1',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:0,q:'Supervised learning-এ ডেটা কেমন?',opts:['লেবেলবিহীন','লেবেলযুক্ত','শুধু রিওয়ার্ড','শুধু ইমেজ'],ans:1,exp:'Supervised = labeled input→output; unsupervised = unlabeled patterns।'},
+{id:'m16-2',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:1,q:'Overfitting মানে কী?',opts:['ট্রেনে ও টেস্টে দুটোই খারাপ','ট্রেনে ভালো, টেস্টে খারাপ','মডেল খুব ছোট','ডেটা নেই'],ans:1,exp:'Overfit: training মুখস্থ, নতুন ডেটায় generalize করতে পারে না।'},
+{id:'m16-3',src:'cm',ch:16,chapter:'Artificial Intelligence, Machine Learning, Big Data & IoT',d:0,q:'Turing Test কী মাপে?',opts:['CPU স্পিড','মানুষের সাথে কথায় machine আলাদা করা যায় কিনা','RAM সাইজ','নেটওয়ার্ক ল্যাটেন্সি'],ans:1,exp:'Turing Test: বিচারক মানুষ/মেশিন আলাদা করতে না পারলে machine পাস।'}
+];
 let mcqMode=false, mcqLimit=20, mcqRevealed={}, mcqPicked={};
 let mcqStar={};
 try{ mcqStar=JSON.parse(localStorage.getItem('itqa_mcqstar')||'{}')||{}; }catch(e){ mcqStar={}; }
@@ -622,18 +673,11 @@ function setMode(mode){
 function fillMcqCh(){
   const sel=$('mcqCh'); if(!sel)return;
   const cur=sel.value;
-  /* chapter count must match what the list will show: same tab + level + status + search filters as mcqFiltered() (chapter itself excluded) */
-  const df=$('mcqDiff')?+$('mcqDiff').value:-1, st=$('mcqSt')?$('mcqSt').value:'all', kw=(typeof mcqKw==='function')?mcqKw():'';
-  const m=new Map(), cnt={}; let tot=0;
-  MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; if(!m.has(x.ch))m.set(x.ch,x.chapter);
-    if((df<0||x.d===df)&&(typeof mcqStOk!=='function'||mcqStOk(x))&&(typeof mcqKwOk!=='function'||mcqKwOk(x,kw))){cnt[x.ch]=(cnt[x.ch]||0)+1;tot++;} });
-  const arr=[...m].sort((a,b)=>a[0]-b[0]);
-  const sig=(typeof MPART!=='undefined'?MPART:'')+'|'+df+'|'+st+'|'+kw+'|'+tot+'|'+(st==='all'?'':(Object.keys(mcqDone||{}).length+':'+Object.keys(mcqStar||{}).length+':'+((typeof nrTotal==='function')?nrTotal():'')))+'|'+arr.map(([n,t])=>n+':'+(cnt[n]||0)+':'+t).join(',')+'|'+LANG;
-  if(sel.getAttribute('data-sig')===sig)return;
-  sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+' ('+tot+')</option>'+
-    arr.map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+(cnt[n]||0)+')</option>').join('');
-  sel.setAttribute('data-sig',sig);
-  sel.value=arr.some(([n])=>String(n)===String(cur))?cur:'0';
+  const m=new Map(), cnt={};
+  MCQ_DB.forEach(x=>{ if(typeof MPART!=='undefined'&&!inMPart(x))return; m.set(x.ch,x.chapter); cnt[x.ch]=(cnt[x.ch]||0)+1; });
+  sel.innerHTML='<option value="0">'+(LANG==='en'?'All chapters':'সব অধ্যায়')+'</option>'+
+    [...m].sort((a,b)=>a[0]-b[0]).map(([n,t])=>'<option value="'+n+'">'+n+'. '+esc(t)+' ('+cnt[n]+')</option>').join('');
+  if([...m].some(([n])=>String(n)===String(cur))) sel.value=cur;
 }
 
 function mcqFiltered(){
@@ -658,7 +702,6 @@ function mcqChHead(x,idx,slice,items){
 let mcqEdit=null;
 function mcqAdminBtn(id){return '<button type="button" class="o" data-act="mcqshare" data-id="'+esc(id)+'">'+(LANG==='en'?'📤 Share':'📤 শেয়ার')+'</button>'+(admin?'<button type="button" class="o" data-act="mcqedit" data-id="'+esc(id)+'">✎ সম্পাদনা / ব্যাখ্যা</button>':'')}
 function renderMcq(){
-  fillMcqCh();
   const items=mcqFiltered();
   const box=$('mcqList'), info=$('mcqInfo'), more=$('mcqMore');
   if(!box)return;
@@ -713,7 +756,7 @@ function refreshMcqInfo(){
   const en=LANG==='en';
   let e0=0,m0=0,h0=0,dn=0;
   items.forEach(x=>{ if(x.d===0)e0++; else if(x.d===2)h0++; else m0++; if(mcqDone[x.id])dn++; });
-  const starN=items.filter(x=>mcqStar[x.id]).length;
+  const starN=Object.keys(mcqStar).filter(k=>mcqStar[k]).length;
   info.textContent=en
     ? (items.length+' MCQs · '+e0+' easy · '+m0+' mid · '+h0+' hard · '+dn+' done · '+(items.length-dn)+' left · '+starN+' starred')
     : (items.length+'টি MCQ · '+e0+' সহজ · '+m0+' মাঝারি · '+h0+' কঠিন · '+dn+'টি করা হয়েছে · '+(items.length-dn)+'টি বাকি · '+starN+'টি স্টার');
@@ -725,8 +768,7 @@ function updateMcqProgress(){
   const done=MPD().filter(x=>mcqDone[x.id]).length;
   const pct=total?Math.round(done*100/total):0;
   const set=(i,v)=>{const e=$(i); if(e) e.textContent=v;};
-  const _df=$('mcqDiff')?+$('mcqDiff').value:-1,_st=$('mcqSt')?$('mcqSt').value:'all',_filt=(_df>=0||_st!=='all'||(typeof mcqKw==='function'&&mcqKw()));
-  set('mpAllLabel',(en?'Overall':'মোট অগ্রগতি')+(_filt?(en?' (all levels)':' (সব লেভেল)'):'')+' · '+pct+'%');
+  set('mpAllLabel',(en?'Overall · ':'মোট অগ্রগতি · ')+pct+'%');
   set('mpAllText',done+'/'+total+(en?' · '+(total-done)+' left':' · বাকি '+(total-done)));
   const af=$('mpAllFill'); if(af) af.style.width=pct+'%';
 
@@ -1444,12 +1486,11 @@ function loadPF(k){var v=pfAll()[pfKey(k)];PFK[k].forEach(function(i,n){var e=$(
 /* sub tabs */
 function curKind(){return mcqMode?'m':'w'}
 function nexamVis(){var e=$('nexam'),s=$('nsrc');if(e&&s)e.style.display=s.value==='pyex'?'':'none'}
-function subTabTxt(el,label,n){el.innerHTML='<span class="stl">'+label+'</span><span class="stn">'+n+'</span>'}
 function syncSub(){var k=curKind(),cur=k==='w'?WPART:MPART,pf=k==='w'?partW:partM,src=k==='w'?DB:MCQ_DB;
  var a=$('subPy'),b=$('subCm'),w=$('subWebsite');if(!a||!b)return;var n={py:0,cm:0,website:0},ne=0,nc=0;src.forEach(function(x){n[pf(x)]++;if(k==='w'&&pf(x)==='py'){if(secW(x)==='ex')ne++;else nc++}});
- subTabTxt(a,'Previous Year',n.py);subTabTxt(b,'Custom Made',n.cm);
+ a.textContent='Previous Year · '+n.py;b.textContent='Custom Made · '+n.cm;
  a.className=cur==='py'?'on':'o';b.className=cur==='cm'?'on':'o';
- if(w){w.hidden=k!=='m';subTabTxt(w,'Website',n.website);w.className=cur==='website'?'on':'o'}
+ if(w){w.hidden=k!=='m';w.textContent='Website · '+n.website;w.className=cur==='website'?'on':'o'}
  var st=$('secTabs');if(st){st.hidden=!(k==='w'&&WPART==='py');var e1=$('secEx'),e2=$('secCh');if(e1){e1.textContent='Exam Wise · '+ne;e1.className=WSEC==='ex'?'on':'o'}if(e2){e2.textContent='Chapter Wise · '+nc;e2.className=WSEC==='ch'?'on':'o'}}
  if($('nsrc'))$('nsrc').value=curKeyW();nexamVis();if($('usrc')&&$('usrc').value!==curKeyW()&&!$('udet').open)$('usrc').value=curKeyW()}
 function setPart(p){var k=curKind();savePF(k);if(k==='w')WPART=p;else MPART=p;try{localStorage.setItem(k==='w'?'itqa_wpart':'itqa_mpart',p)}catch(e){}
@@ -1526,7 +1567,6 @@ function amSave(){var q=$('amQ').value.trim(),o=['amA','amB','amC','amD'].map(fu
 
 
 /* ===== Share answer as image / PDF ===== */
-var RP_LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMGQxYTJlIi8+PGc+PHBhdGggZD0iTTIwLjAgMjIuMEw4MC4wIDIyLjBMODIuMCAzOS4wTDc5LjAgMzkuMEw3OS4wIDM5LjBMNzguMiAzNi45TDc3LjQgMzUuMEw3Ni41IDMzLjNMNzUuNSAzMS45TDc0LjQgMzAuN0w3My4xIDI5LjZMNzEuNyAyOC44TDcwLjIgMjguMUw2OC41IDI3LjZMNjYuNSAyNy4zTDY0LjQgMjcuMUw2Mi4wIDI3LjBMNTUuMCAyNy4wTDU1LjAgNzIuMEw1NS4wIDcyLjBMNTUuMCA3My4yTDU1LjIgNzQuMkw1NS40IDc1LjFMNTUuOCA3NS44TDU2LjMgNzYuNUw1Ni45IDc3LjBMNTcuNiA3Ny41TDU4LjYgNzcuOUw1OS42IDc4LjJMNjAuOSA3OC41TDYyLjQgNzguN0w2NC4wIDc5LjBMNjQuMCA4Mi4wTDM2LjAgODIuMEwzNi4wIDc5LjBMMzYuMCA3OS4wTDM3LjYgNzguN0wzOS4xIDc4LjVMNDAuNCA3OC4yTDQxLjQgNzcuOUw0Mi40IDc3LjVMNDMuMSA3Ny4wTDQzLjcgNzYuNUw0NC4yIDc1LjhMNDQuNiA3NS4xTDQ0LjggNzQuMkw0NS4wIDczLjJMNDUuMCA3Mi4wTDQ1LjAgMjcuMEwzOC4wIDI3LjBMMzguMCAyNy4wTDM1LjYgMjcuMUwzMy41IDI3LjNMMzEuNSAyNy42TDI5LjggMjguMUwyOC4zIDI4LjhMMjYuOSAyOS42TDI1LjYgMzAuN0wyNC41IDMxLjlMMjMuNSAzMy4zTDIyLjYgMzUuMEwyMS44IDM2LjlMMjEuMCAzOS4wTDE4LjAgMzkuMFoiIGZpbGw9IiNjOWE0NWMiLz48L2c+PC9zdmc+';
 var SH_CSS='.shcard{box-sizing:border-box;width:760px;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Nirmala UI","Kohinoor Bangla","Bangla Sangam MN",Roboto,"Noto Sans Bengali",sans-serif;border:1px solid #e2e8f0;padding-bottom:12px}'+
 '.shcard .sh-h{background:#1d4ed8;color:#fff;padding:22px 28px;font-size:30px;font-weight:800;letter-spacing:.3px;line-height:1.3}'+
 '.shcard .sh-b{padding:22px 28px 6px}'+
@@ -1554,7 +1594,7 @@ function shData(kind,id){var en=LANG==='en',L=en?{ch:'Chapter ',q:'Question',a:'
    '<div class="sh-l" style="margin-top:14px">'+L.a+': '+'ABCD'[x.ans]+'</div>'+(x.exp?'<div class="sh-l">'+L.ex+'</div><div class="sh-a pl">'+esc(x.exp)+'</div>':'');
   txt=[L.q+': '+x.q,''].concat(x.opts.map(function(o,i){return 'ABCD'[i]+'. '+o+(i===x.ans?' ✓':'')}),['',L.a+': '+'ABCD'[x.ans]]).concat(x.exp?['',L.ex+': '+x.exp]:[]).join('\n')}
  var chLine=L.ch+x.ch+(x.chapter?': '+x.chapter:'');
- return {id:id,title:x.q,text:'Turing IT Job Solution\n\n'+chLine+'\n\n'+txt+'\n\n'+L.when+': '+tm,html:'<div class="shcard" xmlns="http://www.w3.org/1999/xhtml"><style>'+SH_CSS+'</style><div class="sh-h"><img src="'+RP_LOGO+'" width="44" height="44" style="border-radius:10px;margin-right:14px;vertical-align:middle" alt=""/>Turing IT Job Solution</div><div class="sh-b"><div class="sh-ch">'+esc(chLine)+'</div>'+body+'</div><div class="sh-f">'+L.when+': '+tm+'</div></div>'}}
+ return {id:id,title:x.q,text:'Turing IT Job Solution\n\n'+chLine+'\n\n'+txt+'\n\n'+L.when+': '+tm,html:'<div class="shcard" xmlns="http://www.w3.org/1999/xhtml"><style>'+SH_CSS+'</style><div class="sh-h">Turing IT Job Solution</div><div class="sh-b"><div class="sh-ch">'+esc(chLine)+'</div>'+body+'</div><div class="sh-f">'+L.when+': '+tm+'</div></div>'}}
 function shRender(html){return new Promise(function(res,rej){
  var host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:760px';host.innerHTML=html;document.body.appendChild(host);
  var card=host.querySelector('.shcard'),W=760,H=Math.ceil(card.getBoundingClientRect().height)+16;var CH=Math.ceil(card.getBoundingClientRect().height);card.style.position='relative';card.style.overflow='hidden';var wm=document.createElement('div');wm.style.cssText='position:absolute;left:0;top:0;width:760px;height:'+CH+'px;overflow:hidden;pointer-events:none';for(var wy=70;wy<CH+60;wy+=230){var ws=document.createElement('span');ws.textContent='Turing IT Job Solution';ws.style.cssText='position:absolute;left:-60px;width:880px;top:'+wy+'px;text-align:center;font-size:44px;font-weight:800;white-space:nowrap;color:rgba(29,78,216,.055);transform:rotate(-25deg);letter-spacing:1px';wm.appendChild(ws)}card.appendChild(wm);var xml=new XMLSerializer().serializeToString(card);host.remove();
@@ -1613,7 +1653,7 @@ var RP_W=794,RP_H=1123,RP_HEAD=100,RP_FOOT=36,RP_AVAIL=1123-100-36-24-8;
 var rpState={days:1};
 var RP_CSS='.rppage{box-sizing:border-box;width:794px;height:1123px;position:relative;overflow:hidden;background:#fff;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI","Nirmala UI","Kohinoor Bangla","Bangla Sangam MN",Roboto,"Noto Sans Bengali",sans-serif;line-height:1.45}'+
 '.rppage *{box-sizing:border-box}'+
-'.rp-h{position:absolute;left:0;top:0;width:794px;height:100px;background:#1d4ed8;color:#fff;padding:10px 28px 10px 90px;box-sizing:border-box}'+
+'.rp-h{position:absolute;left:0;top:0;width:794px;height:100px;background:#1d4ed8;color:#fff;padding:10px 28px}'+
 '.rp-h .t{font-size:28px;font-weight:800;line-height:1.3;letter-spacing:.3px}'+
 '.rp-h .s{font-size:12.5px;line-height:1.45;margin-top:3px;color:#dbeafe}'+
 '.rp-c{position:absolute;left:0;top:100px;width:794px;height:987px;padding:12px 28px;overflow:hidden}'+
@@ -1723,7 +1763,7 @@ function rpPaginate(units){var T=rpT(),host=document.createElement('div');host.c
  return pages}
 
 function rpPageHtml(items,idx,total,D){var T=rpT(),sub=T.title+' · '+T.writ+' · '+T.per+': '+rpDateY(D.keys[D.keys.length-1])+(D.days>1?' – '+rpDateY(D.keys[0]):'')+' ('+T.dayN(D.days)+') · '+T.gen+': '+shTime();
- return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><img src="'+RP_LOGO+'" width="48" height="48" style="position:absolute;left:28px;top:26px;border-radius:11px" alt=""/><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
+ return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
   '<div class="rp-c">'+items.map(function(x){return x.html}).join('')+'</div>'+
   '<div class="rp-wm"><span style="top:120px">Turing IT Job Solution</span><span style="top:480px">Turing IT Job Solution</span><span style="top:840px">Turing IT Job Solution</span></div>'+
   '<div class="rp-f"><span>Turing IT Job Solution · '+esc(T.title)+'</span><span>'+esc(T.page+' '+(idx+1)+' / '+total)+'</span></div></div>'}
@@ -1836,9 +1876,7 @@ $('subPy')&&($('subPy').onclick=function(){setPart('py')});$('subCm')&&($('subCm
 $('usrc')&&($('usrc').onchange=function(){uList()});
 $('amType')&&($('amType').onchange=amList);$('amSel')&&($('amSel').onchange=amLoad);$('amSave')&&($('amSave').onclick=amSave);
 $('amdet')&&($('amdet').ontoggle=function(){if($('amdet').open){amChFill();amList()}});
-var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();
- try{var _jf=(typeof JST!=='undefined')&&JST.files['mcqs.json'];if(_jf&&(_jf.st==='ok'||_jf.st==='cache')){if(_jf.st==='ok')_jf.info=MCQ_DB.length;else _jf.count=MCQ_DB.length;if(typeof jstRender==='function')jstRender();}}catch(e){}
- loadPF('w');loadPF('m');fillMcqCh();amChFill();relabel();
+var _in=init;init=function(){_in.apply(this,arguments);applyMcqLocal();fillMcqCh();loadPF('w');loadPF('m');amChFill();relabel();
  if($('usrc'))$('usrc').onchange=function(){uList()};
  if(mcqMode)renderMcq();else render();try{renderRem()}catch(e){}};
 
@@ -1885,7 +1923,7 @@ function progChFill(id,key,items){
 /* reset EVERYTHING: search box + written/MCQ filters + progress selectors */
 function resetAllFilters(){
   var set=function(id,v){var e=$(id);if(e)e.value=v};
-  set('s','');set('ch','0');set('df','-1');set('st','all');set('vzWFilter','');set('vzFilter','');
+  set('s','');set('ch','0');set('df','-1');set('st','all');
   set('mcqCh','0');set('mcqDiff','-1');set('mcqSt','all');set('progCh','0');set('mpCh','0');
   try{localStorage.removeItem('itqa_pgch_w');localStorage.removeItem('itqa_pgch_m')}catch(e){}
   try{savePF('w');savePF('m')}catch(e){}
@@ -2047,7 +2085,7 @@ function nrUnits(list){var T=NRT(),u=[],chs={},LVn=LANG==='en'?['Easy','Medium',
   u.push({html:'<div class="nr-qw"><div class="nr-q"><div class="nr-qh"><span class="rp-code">#'+(i+1)+'</span><span>'+esc(T.ch+x.ch+(x.chapter?': '+x.chapter:''))+'</span><span class="rp-lv" style="margin:0">'+esc(LVn[x.d]||'')+'</span>'+(ds?'<span style="margin-left:auto">'+esc(T.added+': '+ds)+'</span>':'')+'</div><div class="rp-qt">'+esc(x.q)+'</div>'+ops+(x.exp?'<div class="nr-e"><b>'+esc(T.exp)+':</b> '+esc(x.exp)+'</div>':'')+'</div></div>'})});
  u.push({html:'<div class="rp-note">'+esc(T.note)+'</div>'});return u}
 function nrPageHtml(items,idx,total,n){var T=NRT(),sub=T.rTitle+' · '+T.nq(n)+' · '+T.gen+': '+shTime();
- return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><img src="'+RP_LOGO+'" width="48" height="48" style="position:absolute;left:28px;top:26px;border-radius:11px" alt=""/><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
+ return '<div class="rppage" xmlns="http://www.w3.org/1999/xhtml"><style>'+RP_CSS+'</style><div class="rp-h"><div class="t">Turing IT Job Solution</div><div class="s">'+esc(sub)+'</div></div>'+
   '<div class="rp-c">'+items.map(function(x){return x.html}).join('')+'</div>'+
   '<div class="rp-wm"><span style="top:120px">Turing IT Job Solution</span><span style="top:480px">Turing IT Job Solution</span><span style="top:840px">Turing IT Job Solution</span></div>'+
   '<div class="rp-f"><span>Turing IT Job Solution · '+esc(T.rTitle)+'</span><span>'+esc(rpT().page+' '+(idx+1)+' / '+total)+'</span></div></div>'}
