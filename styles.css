@@ -1216,10 +1216,12 @@ h1 #appName{min-width:0}
 .ctl select{width:100%;min-width:0;margin:0;-webkit-appearance:none;appearance:none;background-image:none;padding:8px 2px 8px 23px;font-size:12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 /* ===== Sub tabs / misc ===== */
 .subtabs{display:flex;gap:6px;max-width:380px;margin:0 auto 10px}
-.subtabs button{flex:1;padding:8px 6px;font-size:13px;border-radius:12px;white-space:nowrap}
+.subtabs button{flex:1;padding:8px 6px;font-size:13px;border-radius:12px;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.subtabs .stl{font-size:clamp(12.5px,3.6vw,15px)}
+.subtabs .stn{font-size:clamp(11.5px,3.2vw,13.5px);font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
 .subtabs[hidden]{display:none}
 .subtabs.sec{margin-top:-4px}
-.subtabs.sec button{font-size:12px;padding:6px 6px;border-radius:10px}
+.subtabs.sec button{font-size:12px;padding:6px 6px;border-radius:10px;white-space:nowrap}
 .qmeta .exm{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;font-size:10px;line-height:1.5;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);letter-spacing:.2px}
 .mcq-toolbar{flex-wrap:nowrap!important;gap:6px!important}
 .mcq-toolbar select{min-width:0!important;font-size:13px;text-overflow:ellipsis;touch-action:manipulation}
