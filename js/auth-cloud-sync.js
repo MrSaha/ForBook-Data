@@ -229,7 +229,7 @@
     flushing = true; firstDirtyAt = 0; clearTimeout(tmr); setStatus('syncing');
     var failed = false;
     for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
+      var k = keys[i]; pgF(i / keys.length, 'ডেটা পাঠানো হচ্ছে…');
       try {
         var v = lget(k), cv = v === null ? null : cview(k, v);
         if (v === null) { await delRemote(k); delete lastPushed[k]; }
@@ -238,7 +238,7 @@
         if (lget(k) === v) delete META.dirty[k];          // পাঠানোর মাঝে মান বদলালে dirty থেকে যাবে
       } catch (e) { failed = true; break; }
     }
-    saveMeta(); flushing = false;
+    saveMeta(); flushing = false; pgF(1);
     if (failed) { setStatus('err'); clearTimeout(tmr); tmr = setTimeout(flush, 30000); return; }
     setStatus('ok'); touchProfile(false);
     if (again || Object.keys(META.dirty).some(function (k) { return !CONF[k]; })) { again = false; schedule(); }
@@ -269,7 +269,9 @@
 
   /* ---------------- pull (ক্লাউড → লোকাল) ---------------- */
   async function pull() {
+    pgCF(0.55, 'ক্লাউড থেকে ডেটা আনা হচ্ছে…');
     var snap = await M.fs.getDocs(col());
+    pgF(0.6, 'ডেটা সাজানো হচ্ছে…');
     var parts = {};
     snap.forEach(function (d) {
       var x = d.data(); if (!x || typeof x.k !== 'string') return;
@@ -284,16 +286,19 @@
       if (ok && syncable(k)) remote[k] = { v: s, t: p.t, dev: p.dev };
     });
 
-    lastRemote = remote;
+    lastRemote = remote; pgF(0.7);
     if (META.uid && META.uid !== st.uid) {         // অন্য অ্যাকাউন্টের ডেটা এই ডিভাইসে থাকলে মুছে ফেলা
       wipeLocal(); META = { uid: null, mod: {}, dirty: {}, del: {} }; lastPushed = {};
     }
     var first = !META.uid, changed = false;
     META.uid = st.uid;
+    pgF(0.74, 'আপডেট যাচাই হচ্ছে…');
     if (await checkPurge(remote, first)) changed = true;
 
     var all = {}; Object.keys(remote).forEach(function (k) { all[k] = 1; }); localKeys().forEach(function (k) { all[k] = 1; });
-    Object.keys(all).forEach(function (k) {
+    var allK = Object.keys(all), nDone = 0; pgF(0.78, 'ডেটা মেলানো হচ্ছে…');
+    allK.forEach(function (k) {
+      pgF(0.78 + 0.2 * (++nDone / allK.length));
       var r = remote[k], l = lget(k);
       META.base = META.base || {};
       if (r && isConf(k, r, l)) { CONF[k] = r; return; }
@@ -322,6 +327,7 @@
       }
     });
     saveMeta(); if (Object.keys(CONF).length) setTimeout(showConf, 0);
+    pgF(1, 'প্রায় শেষ…');
     return changed;
   }
 
@@ -361,16 +367,18 @@
   async function syncNow(forceReload) {
     if (!st.uid || !M) return;
     setStatus('syncing');
+    pgPill('সিঙ্ক শুরু হচ্ছে…');
     try {
-      await flush();
-      var changed = await pull();
-      if (changed && !Object.keys(CONF).length && canReload()) { location.reload(); return; }
+      pgRange(0, 28); await flush(); pgF(1);
+      pgRange(28, 92); var changed = await pull(); pgF(1);
+      if (changed && !Object.keys(CONF).length && canReload()) { pgEnd(); location.reload(); return; }
       clearReloadGuard();
-      await flush(); setStatus('ok');
+      pgRange(92, 99); pgF(0.3, 'আপলোড যাচাই হচ্ছে…'); await flush(); setStatus('ok');
       trimCloud().catch(function () {});
+      pgFinish('সম্পন্ন ✓', 800).then(pgEnd);
       if (!forceReload && !Object.keys(CONF).length) toast('✓ সবকিছু আপ-টু-ডেট');
       var b = $('agBanner'); if (b) b.remove();
-    } catch (e) { setStatus(navigator.onLine ? 'err' : 'off'); toast('সিঙ্ক করা যায়নি'); }
+    } catch (e) { pgEnd(); setStatus(navigator.onLine ? 'err' : 'off'); toast('সিঙ্ক করা যায়নি'); }
   }
 
 
@@ -616,6 +624,120 @@
     }, function () {});
   }
 
+  /* ======================================================================
+     ডেটা সিঙ্ক / লোড প্রগ্রেস অ্যানিমেশন (০–১০০%)
+     - গেট স্ক্রিনে বড় রিং; ম্যানুয়াল "এখনই সিঙ্ক"-এ উপরে ছোট পিল
+     - শতাংশ আসল ধাপ (SDK লোড → লগইন → ক্লাউড থেকে আনা → মেলানো → শেষ) অনুযায়ী এগোয়
+     - নেটওয়ার্কের অপেক্ষায় থাকলে ধীরে ধীরে এগোয় (cap পর্যন্ত), ৯৯%-এর বেশি শুধু শেষ হলেই
+     ====================================================================== */
+  var PG = { root: null, mode: '', id: 0, s: 0, t: 0, cap: 0, lo: 0, hi: 100, lb: '', raf: 0, iv: 0, fin: null };
+  var BN_D = '০১২৩৪৫৬৭৮৯';
+  function bnum(n) { return String(n).replace(/\d/g, function (d) { return BN_D.charAt(+d); }); }
+  function pgCss() {
+    if ($('agpgCss')) return;
+    var s = document.createElement('style'); s.id = 'agpgCss';
+    s.textContent = [
+      '.agpg{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0}',
+      '.agpg-ring{position:relative;width:128px;height:128px}',
+      '.agpg-halo{position:absolute;inset:-9px;border-radius:50%;border:2px solid transparent;border-top-color:rgba(201,164,92,.6);border-right-color:rgba(201,164,92,.2);animation:agpgSpin 1.7s linear infinite}',
+      '.agpg-ring svg{position:relative;width:100%;height:100%;transform:rotate(-90deg)}',
+      '.agpg-tr{fill:none;stroke:rgba(128,140,160,.25);stroke-width:7}',
+      '.agpg-fl{fill:none;stroke:url(#agpgG);stroke-width:7;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;filter:drop-shadow(0 0 5px rgba(201,164,92,.55))}',
+      '.agpg-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}',
+      '.agpg-num span{display:flex;align-items:baseline}',
+      '.agpg-num b{font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}',
+      '.agpg-num i{font-style:normal;font-size:16px;font-weight:700;opacity:.65;margin-left:2px}',
+      '.agpg-lb{margin:0;font-size:14px;font-weight:600;min-height:20px;opacity:.9}',
+      '.agpg-lb.sw{animation:agpgFade .35s ease}',
+      '.agpg-bar{width:min(240px,72vw);height:6px;border-radius:99px;background:rgba(128,140,160,.22);overflow:hidden}',
+      '.agpg-w{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c9a45c,#f3d98e,#c9a45c);background-size:200% 100%;animation:agpgShine 1.3s linear infinite}',
+      '.agpg.ok .agpg-fl{stroke:#34d399;filter:drop-shadow(0 0 7px rgba(52,211,153,.6))}',
+      '.agpg.ok .agpg-halo{animation:none;border-color:rgba(52,211,153,.35)}',
+      '.agpg.ok .agpg-ring{animation:agpgPop .5s ease}',
+      '.agpg.ok .agpg-w,.agpill.ok .agpg-w{background:#34d399;animation:none}',
+      '.agpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-150%);z-index:2147483000;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;background:#0d1a2e;color:#f4e7c2;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;font-weight:700;width:min(320px,92vw);box-sizing:border-box;pointer-events:none;transition:transform .38s cubic-bezier(.2,.9,.3,1.15)}',
+      '.agpill.on{transform:translate(-50%,0)}',
+      '.agpill .agpg-lb{font-size:12.5px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;opacity:1}',
+      '.agpill-b{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;min-width:50px}',
+      '.agpill .agpg-pn{min-width:40px;text-align:right;font-variant-numeric:tabular-nums}',
+      '@keyframes agpgSpin{to{transform:rotate(360deg)}}',
+      '@keyframes agpgShine{to{background-position:-200% 0}}',
+      '@keyframes agpgFade{from{opacity:0;transform:translateY(4px)}to{opacity:.9;transform:none}}',
+      '@keyframes agpgPop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}',
+      '@media (prefers-reduced-motion:reduce){.agpg-halo,.agpg-w{animation:none}.agpg.ok .agpg-ring{animation:none}.agpill{transition:none}}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+  function pgLabel(text) {
+    var l = PG.root && PG.root.querySelector('.agpg-lb');
+    if (!l || PG.lb === text) return;
+    PG.lb = text; l.textContent = text; l.classList.remove('sw'); void l.offsetWidth; l.classList.add('sw');
+  }
+  function pgPaint() {
+    var r = PG.root; if (!r) return;
+    if (!r.isConnected) { pgEnd(); return; }
+    var p = Math.min(100, Math.round(PG.s)), q;
+    q = r.querySelector('.agpg-pn'); if (q) q.textContent = bnum(p) + (PG.mode === 'pill' ? '%' : '');
+    q = r.querySelector('.agpg-fl'); if (q) q.style.strokeDashoffset = (326.73 * (1 - PG.s / 100)).toFixed(2);
+    q = r.querySelector('.agpg-w'); if (q) q.style.width = PG.s.toFixed(1) + '%';
+    r.setAttribute('aria-valuenow', p);
+  }
+  function pgLoop() {
+    PG.raf = 0; if (!PG.root) return;
+    var d = PG.t - PG.s;
+    if (d > 0.04) { PG.s += Math.max(d * 0.1, 0.25); if (PG.s > PG.t) PG.s = PG.t; } else PG.s = PG.t;
+    pgPaint();
+    if (!PG.root) return;
+    if (PG.s < PG.t) PG.raf = requestAnimationFrame(pgLoop);
+    else if (PG.s >= 100 && PG.fin) { var f = PG.fin; PG.fin = null; f(); }
+  }
+  function pgKick() { if (PG.root && !PG.raf) PG.raf = requestAnimationFrame(pgLoop); }
+  function pgTick() {
+    if (!PG.root) return;
+    if (PG.cap && PG.t < PG.cap) { PG.t = Math.min(PG.cap, PG.t + Math.max(0.05, (PG.cap - PG.t) * 0.04)); pgKick(); }
+  }
+  function pgInit(mode, label, from) {
+    PG.mode = mode; PG.id++; PG.s = PG.t = from || 0; PG.cap = 0; PG.lo = 0; PG.hi = 100; PG.lb = label; PG.fin = null;
+    clearInterval(PG.iv); PG.iv = setInterval(pgTick, 140); pgPaint();
+  }
+  function pgSet(p, label) { if (!PG.root) return; if (p > PG.t) PG.t = Math.min(99, p); PG.cap = 0; if (label) pgLabel(label); pgKick(); }
+  function pgCap(p, label) { if (!PG.root) return; PG.cap = Math.min(98, p); if (label) pgLabel(label); }
+  function pgRange(lo, hi) { PG.lo = lo; PG.hi = hi; }
+  function pgF(f, label) { if (PG.root) pgSet(PG.lo + (PG.hi - PG.lo) * Math.max(0, Math.min(1, f)), label); }
+  function pgCF(f, label) { if (PG.root) pgCap(PG.lo + (PG.hi - PG.lo) * Math.max(0, Math.min(1, f)), label); }
+  function pgEnd() {
+    clearInterval(PG.iv); PG.iv = 0; if (PG.raf) { cancelAnimationFrame(PG.raf); PG.raf = 0; }
+    var r = PG.root; PG.root = null; PG.fin = null; PG.cap = 0;
+    if (r && PG.mode === 'pill') { r.classList.remove('on'); setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 450); }
+  }
+  function pgGate(label, from) {
+    pgEnd(); pgCss(); showGate(true);
+    body('<div class="agpg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+      '<div class="agpg-ring"><i class="agpg-halo"></i><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="agpgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d98e"/><stop offset="1" stop-color="#c9a45c"/></linearGradient></defs><circle class="agpg-tr" cx="60" cy="60" r="52"/><circle class="agpg-fl" cx="60" cy="60" r="52"/></svg>' +
+      '<div class="agpg-num"><span><b class="agpg-pn">০</b><i>%</i></span></div></div>' +
+      '<p class="agpg-lb">' + esc(label) + '</p><div class="agpg-bar"><span class="agpg-w"></span></div></div>');
+    var b = $('agBody'); PG.root = b && b.querySelector('.agpg'); if (PG.root) pgInit('gate', label, from);
+  }
+  function pgPill(label) {
+    if (PG.root && PG.mode === 'gate') return false;
+    pgEnd(); pgCss();
+    var el = document.createElement('div'); el.className = 'agpill';
+    el.setAttribute('role', 'progressbar'); el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100');
+    el.innerHTML = '<span class="agpg-lb">' + esc(label) + '</span><div class="agpill-b"><span class="agpg-w"></span></div><b class="agpg-pn">০%</b>';
+    document.body.appendChild(el); PG.root = el; pgInit('pill', label, 0);
+    requestAnimationFrame(function () { el.classList.add('on'); });
+    return true;
+  }
+  // ১০০%-এ পৌঁছে ✓ দেখিয়ে তারপর resolve (ট্যাব ব্যাকগ্রাউন্ডে থাকলেও ২ সেকেন্ডে resolve হবে)
+  function pgFinish(label, hold) {
+    return new Promise(function (res) {
+      var r = PG.root; if (!r) { res(); return; }
+      PG.cap = 0; r.classList.add('ok'); pgLabel(label || 'সম্পন্ন ✓'); PG.t = 100;
+      var done = false, fin = function () { if (done) return; done = true; setTimeout(res, hold == null ? 480 : hold); };
+      PG.fin = fin; setTimeout(fin, 2000); pgKick();
+    });
+  }
+
   /* ---------------- gate UI ---------------- */
   var flow = { email: '', sent: undefined };
   var resendLeft = 0, resendTimer = null;
@@ -756,14 +878,16 @@
   var booted = false;
   async function onUser(u) {
     st.joined = Date.parse((u.metadata && u.metadata.creationTime) || '') || 0;
-    if (!u.emailVerified) { st.uid = null; st.armed = false; viewVerify(u); return; }
+    if (!u.emailVerified) { pgEnd(); st.uid = null; st.armed = false; viewVerify(u); return; }
     stopPoll(); st.uid = u.uid; st.email = u.email || ''; clearInterval(resendTimer);
-    splash('ডেটা সিঙ্ক হচ্ছে…');
+    if (!PG.root || PG.mode !== 'gate') pgGate('ডেটা সিঙ্ক হচ্ছে…', 0);
+    pgSet(40, 'ডেটা সিঙ্ক শুরু হচ্ছে…'); pgRange(40, 97);
     var changed = false;
     try { changed = await pull(); }
     catch (e) {
       if (META.uid === u.uid) { st.offline = true; }                         // এই ডিভাইসে আগে সিঙ্ক হয়েছে → অফলাইনেই চলবে
       else {
+        pgEnd();
         splash('ডেটা আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
           '<div class="agrow"><button class="agbtn" id="agRetry" type="button">আবার চেষ্টা</button><button class="agbtn ghost" id="agOut" type="button">লগআউট</button></div>');
         bindLinks({ agRetry: function () { onUser(u); }, agOut: function () { M.auth.signOut(auth).then(function () { location.reload(); }); } });
@@ -774,12 +898,14 @@
     if (!changed) clearReloadGuard();
     st.armed = true;
     try { lset(LAST_KEY, JSON.stringify({ uid: u.uid, email: st.email })); } catch (e) {}
+    await pgFinish(st.offline ? 'অফলাইন মোডে খোলা হচ্ছে…' : 'সম্পন্ন ✓');
     showGate(false); renderAcct();
     if (!st.offline) { listen(); listenMig(); flush(); logEv('login'); touchProfile(true); postLogin(); } else setStatus('off');
     try { window.dispatchEvent(new Event('itqa-auth')); } catch (e) {}
     if (st.offline) toast('অফলাইন মোড — ইন্টারনেট এলে সিঙ্ক হবে');
   }
   function onNoUser() {
+    pgEnd();
     stopPoll(); st.armed = false; st.uid = null; st.offline = false; st.email = '';
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
     if (unsubP) { try { unsubP(); } catch (e) {} unsubP = null; }
@@ -830,10 +956,13 @@
   async function boot() {
     if (booted) return; 
     var V = '10.14.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+    pgGate('অ্যাপ প্রস্তুত হচ্ছে…', 0); pgCap(14);
+    var nImp = 0, imp = function (u) { return importer(u).then(function (m) { pgSet(6 + 8 * (++nImp), 'সার্ভারের সাথে যুক্ত হচ্ছে…'); pgCap(6 + 8 * nImp + 6); return m; }); };
     try {
-      var r = await Promise.all([importer(B + 'firebase-app.js'), importer(B + 'firebase-auth.js'), importer(B + 'firebase-firestore.js')]);
+      var r = await Promise.all([imp(B + 'firebase-app.js'), imp(B + 'firebase-auth.js'), imp(B + 'firebase-firestore.js')]);
       M = { app: r[0], auth: r[1], fs: r[2] };
     } catch (e) {
+      pgEnd();
       // SDK লোড হয়নি (সম্ভবত অফলাইন)
       var last = null; try { last = JSON.parse(lget(LAST_KEY) || 'null'); } catch (x) {}
       if (last && last.uid && META.uid === last.uid) {
@@ -849,6 +978,7 @@
     booted = true; st.offline = false;
     var app = M.app.initializeApp(CFG);
     auth = M.auth.getAuth(app); fdb = M.fs.getFirestore(app);
+    pgSet(34, 'পরিচয় যাচাই হচ্ছে…'); pgCap(39);
     M.auth.onAuthStateChanged(auth, function (u) { if (u) onUser(u); else onNoUser(); });
   }
   window.ITQA_CLOUD = {
