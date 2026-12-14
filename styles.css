@@ -1216,12 +1216,10 @@ h1 #appName{min-width:0}
 .ctl select{width:100%;min-width:0;margin:0;-webkit-appearance:none;appearance:none;background-image:none;padding:8px 2px 8px 23px;font-size:12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 /* ===== Sub tabs / misc ===== */
 .subtabs{display:flex;gap:6px;max-width:380px;margin:0 auto 10px}
-.subtabs button{flex:1;padding:8px 6px;font-size:13px;border-radius:12px;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
-.subtabs .stl{font-size:clamp(12.5px,3.6vw,15px)}
-.subtabs .stn{font-size:clamp(11.5px,3.2vw,13.5px);font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.subtabs button{flex:1;padding:8px 6px;font-size:13px;border-radius:12px;white-space:nowrap}
 .subtabs[hidden]{display:none}
 .subtabs.sec{margin-top:-4px}
-.subtabs.sec button{font-size:12px;padding:6px 6px;border-radius:10px;white-space:nowrap}
+.subtabs.sec button{font-size:12px;padding:6px 6px;border-radius:10px}
 .qmeta .exm{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;font-size:10px;line-height:1.5;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);letter-spacing:.2px}
 .mcq-toolbar{flex-wrap:nowrap!important;gap:6px!important}
 .mcq-toolbar select{min-width:0!important;font-size:13px;text-overflow:ellipsis;touch-action:manipulation}
@@ -2114,3 +2112,46 @@ header .mcq-toolbar select,header .book-toolbar select{width:100%!important;min-
 .vis-md .vis-top{flex:none}
 .vis-md .vis-frame{flex:1;width:100%;min-height:0;border:0;max-width:none}
 @media(max-height:500px){.vis-md .vis-top{padding:2px 10px!important}.vis-md .vis-top button{min-height:30px;padding:2px 10px}}
+
+/* ===== ফ্ল্যাশকার্ড: মোবাইল রেসপন্সিভ ও স্ক্রোল ফিক্স ===== */
+#fcRoot{-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#fcRoot .fc-bk-body{overscroll-behavior:auto;touch-action:pan-y;min-height:0}
+/* উল্টো দিকের অদৃশ্য পাশ যেন টাচ আটকে না দেয় */
+#fcRoot .fc-card:not(.flip) .fc-back,#fcRoot .fc-card.flip .fc-front{pointer-events:none}
+@media(max-width:700px){
+  #fcRoot .fc-wrap{padding:8px 10px 24px;gap:8px}
+  #fcRoot .fc-blob{display:none}
+  #fcRoot .fc-logo{width:34px;height:34px;font-size:18px;border-radius:11px}
+  #fcRoot .fc-title b{font-size:16px}
+  #fcRoot .fc-title small,#fcRoot .fc-title span{font-size:11px}
+  #fcRoot .fc-x{width:36px;height:36px}
+  #fcRoot .fc-modes button{padding:6px}
+  #fcRoot .fc-chip2{padding:5px 10px;font-size:12px}
+  #fcRoot .fc-card,#fcRoot .fc-empty{height:46vh;height:46dvh;min-height:250px;max-height:420px}
+  #fcRoot .fc-face{border-radius:20px}
+  #fcRoot .fc-front{padding:40px 14px 36px;gap:6px}
+  #fcRoot .fc-ic{width:58px;height:58px;font-size:29px;border-radius:19px}
+  #fcRoot .fc-term{font-size:clamp(20px,6vw,28px);margin:2px 0 0;overflow-wrap:anywhere}
+  #fcRoot .fc-cat{top:10px;left:10px}
+  #fcRoot .fc-no{top:14px;right:12px}
+  #fcRoot .fc-hint{bottom:10px}
+  #fcRoot .fc-bk-top{padding:9px 12px}
+  #fcRoot .fc-bk-body{padding:12px}
+  #fcRoot .fc-def{font-size:14.5px;line-height:1.65}
+  #fcRoot .fc-b{padding:9px 6px;font-size:13px;border-radius:13px}
+  #fcRoot .fc-s{padding:6px 11px;font-size:12px}
+}
+/* খুব ছোট স্ক্রিন: আইকন ও অতিরিক্ত লেখা বাদ */
+@media(max-width:700px) and (max-height:620px){
+  #fcRoot .fc-ic,#fcRoot .fc-seen{display:none}
+  #fcRoot .fc-card,#fcRoot .fc-empty{min-height:220px}
+}
+/* টাচ ডিভাইসে 3D ফ্লিপের ভেতরে স্ক্রোল আটকে যায়, তাই সমতল (2D) ফ্লিপ */
+@media(max-width:700px),(pointer:coarse){
+  #fcRoot .fc-card,#fcRoot .fc-card.flip{transform:none;transform-style:flat;transition:none}
+  #fcRoot .fc-face{backface-visibility:visible;-webkit-backface-visibility:visible}
+  #fcRoot .fc-back{transform:none;visibility:hidden}
+  #fcRoot .fc-card.flip .fc-back{visibility:visible;animation:fcTurn .25s ease}
+  #fcRoot .fc-card.flip .fc-front{visibility:hidden}
+}
+@keyframes fcTurn{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
