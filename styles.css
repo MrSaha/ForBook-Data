@@ -2089,11 +2089,7 @@ main pre,main table{max-width:100%;overflow-x:auto}
   body.side-off.rail-gone #railPeek{display:flex!important;left:0!important}
   body.side-off.rail-gone main{padding-left:24px!important}
 }
-/* full-screen tools lock body scroll: keep the menu handle off them */
-body[style*="overflow: hidden"] #railPeek{display:none!important}
 @media(max-width:700px){main .mcq-q{text-align:left!important}}
-/* workspace-sidebar.js sets inline !important on the handle, so hide it with transform */
-body[style*="overflow: hidden"] #railPeek{transform:scale(0)!important}
 /* narrow sidebar: filter dropdowns sit two per row */
 header .mcq-toolbar,header .book-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
 header .mcq-toolbar select,header .book-toolbar select{width:100%!important;min-width:0!important;margin:0!important}
