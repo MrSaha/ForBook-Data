@@ -12,7 +12,10 @@
  function placePeek(on){
   if(!peek)return;
   if(on){
-   peek.style.removeProperty('width');peek.style.removeProperty('transform');
+   peek.style.removeProperty('width');
+   /* মোবাইল/ট্যাবে কোনো CSS যেন হ্যান্ডেলকে scale(0) করে লুকাতে না পারে */
+   if(window.matchMedia('(max-width:1099px)').matches)peek.style.setProperty('transform','translateY(-50%)','important');
+   else peek.style.removeProperty('transform');
    /* রেল খোলা থাকলেও পিক বাটন দেখা যাবে, রেলের ঠিক পাশে */
    var rr=rail.getBoundingClientRect();
    var w=(rr&&rr.right)?rr.right:70;
@@ -22,10 +25,10 @@
    peek.style.setProperty('pointer-events','auto','important');
    peek.style.setProperty('left',(w+2)+'px','important');
    peek.style.setProperty('right','auto','important');
-   peek.style.setProperty('z-index','2147482600','important');
+   peek.style.setProperty('z-index','2147482900','important');
   }else{
    /* রেল লুকানো থাকলে বাঁ কিনারায় হ্যান্ডেল সবসময় থাকবে, যাতে ফিরিয়ে আনা যায় */
-   [['display','flex'],['visibility','visible'],['opacity','1'],['pointer-events','auto'],['left','0px'],['right','auto'],['width','18px'],['transform','translateY(-50%)'],['z-index','2147482600']].forEach(function(p){peek.style.setProperty(p[0],p[1],'important')});
+   [['display','flex'],['visibility','visible'],['opacity','1'],['pointer-events','auto'],['left','0px'],['right','auto'],['width','18px'],['transform','translateY(-50%)'],['z-index','2147482900']].forEach(function(p){peek.style.setProperty(p[0],p[1],'important')});
   }
  }
  function setRail(on,remember){
@@ -421,4 +424,27 @@
  var saved=null;try{saved=localStorage.getItem(RAIL_KEY)}catch(e){}
  setRail(saved!=='0');
  window.addEventListener('resize',function(){if(body.classList.contains('rail-on'))placePeek(true)});
+
+ /* ===== হ্যান্ডেল ও রেল সব মডিউলের ওপরে রাখা =====
+    modal <dialog> বা fullscreen মডিউল z-index মানে না, তাই এদের ভেতরে সরিয়ে নিতে হয়। বন্ধ হলে body-তে ফেরে। */
+ function topHost(){
+  var f=document.fullscreenElement;
+  if(f&&f!==document.documentElement&&!/^(IFRAME|VIDEO|CANVAS|IMG)$/.test(f.tagName))return f;
+  var d=[];
+  try{d=document.querySelectorAll('dialog:modal')}catch(e){}
+  for(var i=d.length-1;i>=0;i--){if(d[i].getBoundingClientRect().width>=innerWidth*0.5)return d[i]}
+  return body;
+ }
+ var keepQueued=false;
+ function keepHandle(){
+  if(keepQueued)return;keepQueued=true;
+  requestAnimationFrame(function(){
+   keepQueued=false;
+   var host=topHost();
+   [rail,peek].forEach(function(el){if(el&&(el.parentNode!==host||!el.isConnected))host.appendChild(el)});
+  });
+ }
+ if(window.MutationObserver)new MutationObserver(keepHandle).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+ document.addEventListener('fullscreenchange',keepHandle);
+ keepHandle();
 })();
