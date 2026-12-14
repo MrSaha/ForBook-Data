@@ -282,6 +282,8 @@
   el.style.setProperty('right','0','important');
   el.style.setProperty('width','auto','important');
   el.style.setProperty('max-width','none','important');
+  /* গাইডের CSS-এ রেলের জন্য আলাদা padding আছে; ডক করলে সেটা দ্বিগুণ ফাঁকা হয় */
+  if(el.id==='guideRoot')el.style.setProperty('padding-left','0px','important');
  }
  function closeModule(){
   var m=current;if(!m)return;
